@@ -1,26 +1,26 @@
 {
   "schema": 1,
   "kind": "ledger",
-  "updatedAt": "2026-11-28T08:18:33.243Z",
-  "asOf": "2026-11-27",
+  "updatedAt": "2026-11-29T07:51:19.937Z",
+  "asOf": "2026-11-28",
   "basisNote": "再分析判「气象条件是否成立」，不代表有人亲眼看到；用户打卡另计。",
   "totals": {
-    "days": 26,
-    "forecastEntries": 6447,
-    "verifiedEntries": 3113,
-    "primaryEntries": 540,
+    "days": 27,
+    "forecastEntries": 6699,
+    "verifiedEntries": 3197,
+    "primaryEntries": 552,
     "pendingDays": 0
   },
-  "brier": 0.12764555091551763,
-  "hitRate": 0.1493735946032766,
+  "brier": 0.12476431029089964,
+  "hitRate": 0.14544885830466062,
   "calibration": [
     {
       "bin": "0–19%",
       "lo": 0,
       "hi": 19,
-      "n": 1852,
-      "predicted": 0.0863606911447078,
-      "observed": 0.07937365010799136
+      "n": 1936,
+      "predicted": 0.08835227272727224,
+      "observed": 0.0759297520661157
     },
     {
       "bin": "20–39%",
@@ -58,24 +58,24 @@
   "byLead": [
     {
       "label": "当天/次日",
-      "n": 966,
-      "predicted": 0.20317805383022852,
-      "observed": 0.16873706004140787,
-      "brier": 0.1269810559006216
+      "n": 990,
+      "predicted": 0.20097979797979895,
+      "observed": 0.16464646464646465,
+      "brier": 0.12421040404040452
     },
     {
       "label": "提前 2–3 天",
-      "n": 902,
-      "predicted": 0.20717294900221714,
-      "observed": 0.14745011086474502,
-      "brier": 0.11109235033259432
+      "n": 926,
+      "predicted": 0.2054535637149027,
+      "observed": 0.14362850971922247,
+      "brier": 0.10874805615550762
     },
     {
       "label": "提前 4–6 天",
-      "n": 1245,
-      "predicted": 0.21243373493975914,
-      "observed": 0.1357429718875502,
-      "brier": 0.1401538955823295
+      "n": 1281,
+      "predicted": 0.21039032006245106,
+      "observed": 0.13192818110850899,
+      "brier": 0.1367701014832164
     }
   ],
   "byMode": [
@@ -95,120 +95,120 @@
     },
     {
       "mode": "stars",
-      "n": 1405,
-      "predicted": 0.2008113879003551,
-      "observed": 0.14590747330960854,
-      "brier": 0.12871088967971508
+      "n": 1489,
+      "predicted": 0.19694425789120165,
+      "observed": 0.13767629281396912,
+      "brier": 0.12246453995970424
     }
   ],
   "byMountain": [
     {
       "mountainId": "wutong",
       "mountain": "梧桐山",
-      "n": 253,
-      "predicted": 0.2487351778656126,
-      "observed": 0.2845849802371542,
-      "brier": 0.19819881422924893
+      "n": 260,
+      "predicted": 0.24557692307692303,
+      "observed": 0.27692307692307694,
+      "brier": 0.19333653846153834
     },
     {
       "mountainId": "qiniang",
       "mountain": "七娘山",
-      "n": 253,
-      "predicted": 0.20909090909090924,
-      "observed": 0.16205533596837945,
-      "brier": 0.13308221343873491
+      "n": 260,
+      "predicted": 0.20676923076923096,
+      "observed": 0.1576923076923077,
+      "brier": 0.12992307692307659
     },
     {
       "mountainId": "maluan",
       "mountain": "马峦山",
-      "n": 253,
-      "predicted": 0.1930434782608696,
-      "observed": 0.1067193675889328,
-      "brier": 0.10976916996047432
+      "n": 260,
+      "predicted": 0.19142307692307695,
+      "observed": 0.10384615384615385,
+      "brier": 0.10730192307692309
     },
     {
       "mountainId": "paiya",
       "mountain": "排牙山",
-      "n": 253,
-      "predicted": 0.1950197628458498,
-      "observed": 0.08695652173913043,
-      "brier": 0.09987826086956518
+      "n": 260,
+      "predicted": 0.19315384615384612,
+      "observed": 0.08461538461538462,
+      "brier": 0.09762846153846151
     },
     {
       "mountainId": "meishajian",
       "mountain": "梅沙尖",
-      "n": 253,
-      "predicted": 0.20750988142292495,
-      "observed": 0.23715415019762845,
-      "brier": 0.17335256916996022
+      "n": 260,
+      "predicted": 0.20550000000000002,
+      "observed": 0.23076923076923078,
+      "brier": 0.1691734615384613
     },
     {
       "mountainId": "tanglang",
       "mountain": "塘朗山",
-      "n": 264,
-      "predicted": 0.18037878787878786,
-      "observed": 0.09090909090909091,
-      "brier": 0.08765378787878786
+      "n": 271,
+      "predicted": 0.17907749077490773,
+      "observed": 0.08856088560885608,
+      "brier": 0.08583431734317341
     },
     {
       "mountainId": "fenghuang",
       "mountain": "凤凰山",
-      "n": 264,
-      "predicted": 0.17674242424242415,
-      "observed": 0.0946969696969697,
-      "brier": 0.10139772727272722
+      "n": 271,
+      "predicted": 0.17542435424354233,
+      "observed": 0.09225092250922509,
+      "brier": 0.09919704797047967
     },
     {
       "mountainId": "yangtaishan",
       "mountain": "阳台山",
-      "n": 264,
-      "predicted": 0.18829545454545454,
-      "observed": 0.13257575757575757,
-      "brier": 0.11228825757575762
+      "n": 271,
+      "predicted": 0.18678966789667895,
+      "observed": 0.12915129151291513,
+      "brier": 0.10983247232472329
     },
     {
       "mountainId": "dananshan",
       "mountain": "大南山",
-      "n": 264,
-      "predicted": 0.17632575757575747,
-      "observed": 0.09090909090909091,
-      "brier": 0.08704886363636356
+      "n": 271,
+      "predicted": 0.17516605166051646,
+      "observed": 0.08856088560885608,
+      "brier": 0.08525498154981542
     },
     {
       "mountainId": "luofu",
       "mountain": "罗浮山",
-      "n": 264,
-      "predicted": 0.2834090909090906,
-      "observed": 0.29924242424242425,
-      "brier": 0.19223333333333326
+      "n": 271,
+      "predicted": 0.27977859778597763,
+      "observed": 0.2915129151291513,
+      "brier": 0.18780516605166042
     },
     {
       "mountainId": "nankun",
       "mountain": "南昆山",
-      "n": 264,
-      "predicted": 0.2578409090909086,
-      "observed": 0.16666666666666666,
-      "brier": 0.1687041666666666
+      "n": 271,
+      "predicted": 0.25505535055350514,
+      "observed": 0.16236162361623616,
+      "brier": 0.16494833948339474
     },
     {
       "mountainId": "yinhu",
       "mountain": "银湖山",
-      "n": 264,
-      "predicted": 0.18060606060606055,
-      "observed": 0.045454545454545456,
-      "brier": 0.07130833333333324
+      "n": 271,
+      "predicted": 0.1793357933579335,
+      "observed": 0.04428044280442804,
+      "brier": 0.06992103321033201
     }
   ],
   "userFeedback": null,
   "health": {
-    "sourceFile": "2026-11-28.json",
+    "sourceFile": "2026-11-29.json",
     "entries": 84,
-    "withLayer": 19,
+    "withLayer": 27,
     "marginPositive": 25,
-    "marginAbove50": 22,
-    "marginMedian": -243,
-    "marginMin": -986,
-    "marginMax": 793,
+    "marginAbove50": 19,
+    "marginMedian": -232,
+    "marginMin": -1083,
+    "marginMax": 846,
     "structurallyImpossible": 0,
     "impossibleMountains": [],
     "headroom": [
@@ -430,129 +430,62 @@
       "date": "2026-11-27",
       "entries": 84,
       "observed": 7
+    },
+    {
+      "date": "2026-11-28",
+      "entries": 84,
+      "observed": 0
     }
   ],
   "recent": [
     {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
       "mountain": "梧桐山",
       "mode": "stars",
-      "probability": 9,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "七娘山",
-      "mode": "stars",
-      "probability": 10,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "马峦山",
-      "mode": "stars",
-      "probability": 9,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "排牙山",
-      "mode": "stars",
-      "probability": 10,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "梅沙尖",
-      "mode": "stars",
-      "probability": 9,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "塘朗山",
-      "mode": "stars",
-      "probability": 9,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "凤凰山",
-      "mode": "stars",
-      "probability": 9,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "阳台山",
-      "mode": "stars",
-      "probability": 9,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "大南山",
-      "mode": "stars",
-      "probability": 10,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "罗浮山",
-      "mode": "stars",
-      "probability": 12,
-      "observed": 1,
-      "predictedOn": "2026-11-21",
-      "verdict": "成立"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "南昆山",
-      "mode": "stars",
-      "probability": 12,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "银湖山",
-      "mode": "stars",
-      "probability": 9,
-      "observed": 0,
-      "predictedOn": "2026-11-21",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "梧桐山",
-      "mode": "stars",
-      "probability": 10,
+      "probability": 14,
       "observed": 0,
       "predictedOn": "2026-11-22",
       "verdict": "未成立（云量通透）"
     },
     {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
       "mountain": "七娘山",
+      "mode": "stars",
+      "probability": 14,
+      "observed": 0,
+      "predictedOn": "2026-11-22",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-22",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "probability": 14,
+      "observed": 0,
+      "predictedOn": "2026-11-22",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-22",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "塘朗山",
       "mode": "stars",
       "probability": 13,
       "observed": 0,
@@ -560,80 +493,8 @@
       "verdict": "未成立（云量通透）"
     },
     {
-      "date": "2026-11-27",
-      "mountain": "马峦山",
-      "mode": "stars",
-      "probability": 10,
-      "observed": 0,
-      "predictedOn": "2026-11-22",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "排牙山",
-      "mode": "stars",
-      "probability": 12,
-      "observed": 0,
-      "predictedOn": "2026-11-22",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "梅沙尖",
-      "mode": "stars",
-      "probability": 10,
-      "observed": 0,
-      "predictedOn": "2026-11-22",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "塘朗山",
-      "mode": "stars",
-      "probability": 11,
-      "observed": 0,
-      "predictedOn": "2026-11-22",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
       "mountain": "凤凰山",
-      "mode": "stars",
-      "probability": 11,
-      "observed": 0,
-      "predictedOn": "2026-11-22",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "阳台山",
-      "mode": "stars",
-      "probability": 11,
-      "observed": 0,
-      "predictedOn": "2026-11-22",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "大南山",
-      "mode": "stars",
-      "probability": 12,
-      "observed": 0,
-      "predictedOn": "2026-11-22",
-      "verdict": "未成立（云量通透）"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "罗浮山",
-      "mode": "stars",
-      "probability": 12,
-      "observed": 1,
-      "predictedOn": "2026-11-22",
-      "verdict": "成立"
-    },
-    {
-      "date": "2026-11-27",
-      "mountain": "南昆山",
       "mode": "stars",
       "probability": 13,
       "observed": 0,
@@ -641,66 +502,210 @@
       "verdict": "未成立（云量通透）"
     },
     {
-      "date": "2026-11-27",
-      "mountain": "银湖山",
+      "date": "2026-11-28",
+      "mountain": "阳台山",
       "mode": "stars",
-      "probability": 11,
+      "probability": 13,
       "observed": 0,
       "predictedOn": "2026-11-22",
       "verdict": "未成立（云量通透）"
     },
     {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
+      "mountain": "大南山",
+      "mode": "stars",
+      "probability": 14,
+      "observed": 0,
+      "predictedOn": "2026-11-22",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-22",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "probability": 14,
+      "observed": 0,
+      "predictedOn": "2026-11-22",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "probability": 14,
+      "observed": 0,
+      "predictedOn": "2026-11-22",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
       "mountain": "梧桐山",
       "mode": "stars",
-      "probability": 8,
+      "probability": 15,
       "observed": 0,
       "predictedOn": "2026-11-23",
       "verdict": "未成立（云量通透）"
     },
     {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "probability": 14,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "大南山",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "probability": 16,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "probability": 18,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "probability": 15,
+      "observed": 0,
+      "predictedOn": "2026-11-23",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "probability": 13,
+      "observed": 0,
+      "predictedOn": "2026-11-24",
+      "verdict": "未成立（云量通透）"
+    },
+    {
+      "date": "2026-11-28",
       "mountain": "七娘山",
       "mode": "stars",
       "probability": 10,
       "observed": 0,
-      "predictedOn": "2026-11-23",
+      "predictedOn": "2026-11-24",
       "verdict": "未成立（云量通透）"
     },
     {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
       "mountain": "马峦山",
       "mode": "stars",
-      "probability": 9,
+      "probability": 12,
       "observed": 0,
-      "predictedOn": "2026-11-23",
+      "predictedOn": "2026-11-24",
       "verdict": "未成立（云量通透）"
     },
     {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
       "mountain": "排牙山",
       "mode": "stars",
-      "probability": 9,
+      "probability": 12,
       "observed": 0,
-      "predictedOn": "2026-11-23",
+      "predictedOn": "2026-11-24",
       "verdict": "未成立（云量通透）"
     },
     {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
       "mountain": "梅沙尖",
       "mode": "stars",
-      "probability": 9,
+      "probability": 12,
       "observed": 0,
-      "predictedOn": "2026-11-23",
+      "predictedOn": "2026-11-24",
       "verdict": "未成立（云量通透）"
     },
     {
-      "date": "2026-11-27",
+      "date": "2026-11-28",
       "mountain": "塘朗山",
       "mode": "stars",
-      "probability": 8,
+      "probability": 13,
       "observed": 0,
-      "predictedOn": "2026-11-23",
+      "predictedOn": "2026-11-24",
       "verdict": "未成立（云量通透）"
     }
   ]
