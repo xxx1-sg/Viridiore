@@ -16,8 +16,13 @@ const Native = registerPlugin('BackgroundLocation');
 /** 当前运行环境是否具备原生后台定位能力 */
 export function nativeBackgroundAvailable() {
   try {
-    return !!(Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() &&
-      Capacitor.isPluginAvailable && Capacitor.isPluginAvailable('BackgroundLocation'));
+    return !!(
+      Capacitor &&
+      Capacitor.isNativePlatform &&
+      Capacitor.isNativePlatform() &&
+      Capacitor.isPluginAvailable &&
+      Capacitor.isPluginAvailable('BackgroundLocation')
+    );
   } catch {
     return false;
   }

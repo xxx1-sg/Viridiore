@@ -230,7 +230,10 @@ export class CanvasMap {
   }
 
   zoomBy(delta) {
-    const next = Math.max(this.options.minZoom, Math.min(this.options.maxZoom, this.view.zoom + delta));
+    const next = Math.max(
+      this.options.minZoom,
+      Math.min(this.options.maxZoom, this.view.zoom + delta)
+    );
     if (next === this.view.zoom) return;
     this.view.zoom = next;
     this.render();
@@ -320,7 +323,10 @@ export class CanvasMap {
       e.preventDefault();
       const delta = e.deltaY > 0 ? -0.5 : 0.5;
       const before = this.unproject(e.offsetX, e.offsetY);
-      const next = Math.max(this.options.minZoom, Math.min(this.options.maxZoom, this.view.zoom + delta));
+      const next = Math.max(
+        this.options.minZoom,
+        Math.min(this.options.maxZoom, this.view.zoom + delta)
+      );
       if (next === this.view.zoom) return;
       this.view.zoom = next;
       // 让光标下的地理点保持不动
@@ -484,7 +490,14 @@ export class CanvasMap {
     if (hasTiles) this._attribution(c);
 
     // 暗角（有底图时更轻）
-    const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.36, w / 2, h / 2, Math.max(w, h) * 0.8);
+    const vg = ctx.createRadialGradient(
+      w / 2,
+      h / 2,
+      Math.min(w, h) * 0.36,
+      w / 2,
+      h / 2,
+      Math.max(w, h) * 0.8
+    );
     vg.addColorStop(0, 'transparent');
     vg.addColorStop(1, hasTiles ? 'rgba(3,10,6,0.26)' : 'rgba(3,10,6,0.5)');
     ctx.fillStyle = vg;
@@ -495,7 +508,8 @@ export class CanvasMap {
   _tileUrl(provider, z, x, y) {
     let url = provider.url.replace('{z}', z).replace('{x}', x).replace('{y}', y);
     if (url.includes('{s}')) {
-      const subs = provider.subdomains && provider.subdomains.length ? provider.subdomains : ['a', 'b', 'c'];
+      const subs =
+        provider.subdomains && provider.subdomains.length ? provider.subdomains : ['a', 'b', 'c'];
       url = url.replace('{s}', subs[(x + y) % subs.length]);
     }
     return url;
@@ -564,6 +578,38 @@ export class CanvasMap {
         }
       }
     }
+  }
+
+  /** 预热当前视野的瓦片：触发图片请求，由 Service Worker 写入离线缓存 */
+  prefetchView() {
+    const provider = this.options.tile;
+    if (!provider) return 0;
+    const maxZ = provider.maxZoom || this.options.maxZoom;
+    const z = Math.max(0, Math.min(maxZ, Math.round(this.view.zoom)));
+    const scale = Math.pow(2, this.view.zoom - z);
+    const center = this._centerWorld(z);
+    const originX = center.x - this.width / 2 / scale;
+    const originY = center.y - this.height / 2 / scale;
+    const startX = Math.floor(originX / TILE);
+    const endX = Math.floor((originX + this.width / scale) / TILE);
+    const startY = Math.floor(originY / TILE);
+    const endY = Math.floor((originY + this.height / scale) / TILE);
+    const n = Math.pow(2, z);
+    this._prefetch = this._prefetch || [];
+    let count = 0;
+    for (let ty = startY; ty <= endY; ty++) {
+      if (ty < 0 || ty >= n) continue;
+      for (let tx0 = startX; tx0 <= endX; tx0++) {
+        const tx = ((tx0 % n) + n) % n;
+        const img = new Image();
+        img.src = this._tileUrl(provider, z, tx, ty);
+        // 保留引用，避免图片尚在加载时就被 GC 取消请求
+        this._prefetch.push(img);
+        count++;
+      }
+    }
+    if (this._prefetch.length > 400) this._prefetch.splice(0, this._prefetch.length - 400);
+    return count;
   }
 
   _attribution() {
@@ -654,7 +700,11 @@ export class CanvasMap {
     const showLabel =
       m.label &&
       !isPoi &&
-      (selected || m.kind === 'peak' || m.kind === 'self' || this.markers.length <= 4 || this.view.zoom >= 13.2) &&
+      (selected ||
+        m.kind === 'peak' ||
+        m.kind === 'self' ||
+        this.markers.length <= 4 ||
+        this.view.zoom >= 13.2) &&
       this._labelRects.length < 8;
 
     if (showLabel) {
@@ -694,9 +744,10 @@ export class CanvasMap {
     const mpp = metersPerPixel(this.view.lat, this.view.zoom);
     const targetPx = 80;
     const meters = mpp * targetPx;
-    const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find(
-      (v) => v >= meters / 2
-    ) || 50000;
+    const nice =
+      [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find(
+        (v) => v >= meters / 2
+      ) || 50000;
     const px = nice / mpp;
 
     const x = 14;

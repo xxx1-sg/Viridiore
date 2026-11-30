@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag（如 v2.6.3）'
+        description: 'Release tag（如 v2.6.9）'
         required: true
-        default: 'v2.6.3'
+        default: 'v2.6.9'
 
 permissions:
   contents: write
@@ -43,7 +43,7 @@ jobs:
           "MOSSY_RCEDIT=$((Get-Location).Path)\rcedit-x64.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build web assets
         run: npm run build
@@ -67,11 +67,10 @@ jobs:
           body: |
             晓山青 Viridiore ${{ github.event.inputs.tag }}
 
+            - **启动闪屏「破晓山谷」**：首帧内联渲染的山谷加载动画，尊重系统「减少动态效果」
+            - **Android 2.6.9**：CI 侧载 APK 构建（构建时移除 Capgo 原生插件以适配 SDK 34）
             - **桌面应用内更新**：内置 electron-updater，从 GitHub Releases 检查并后台下载、重启安装（NSIS 安装版；便携版需手动更新）
             - **手机端**：应用内检查更新 + 一键下载；可选 Capgo 静默热更新网页层（Android / iOS）
-            - 追光分级改为「按模式可行区间」：云海 / 星空的高位也能显示「值得去」，概率数值本身不变
-            - 台账新增先验重估机制（`npm run ledger:prior`，样本达标才生效）
-            - 新增 版本比较 / 更新 / 先验 相关单元测试
           files: |
             release/XiaoShanQing-*-Setup-x64.exe
             release/XiaoShanQing-*-Portable-x64.exe

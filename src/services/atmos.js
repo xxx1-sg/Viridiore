@@ -130,9 +130,22 @@ export function inversionProfile(s = {}) {
   const absolute = coldest.lapse < 0;
 
   const label =
-    coldest.lapse < 0 ? '逆温' : coldest.lapse < 3 ? '强逆温倾向' : coldest.lapse < 5.5 ? '偏稳定' : coldest.lapse < 6.5 ? '接近中性' : '不稳定';
+    coldest.lapse < 0
+      ? '逆温'
+      : coldest.lapse < 3
+        ? '强逆温倾向'
+        : coldest.lapse < 5.5
+          ? '偏稳定'
+          : coldest.lapse < 6.5
+            ? '接近中性'
+            : '不稳定';
 
-  const layerText = coldest.tag === '925' ? '地面到 925 hPa' : coldest.tag === '850' ? '925—850 hPa' : '地面到 850 hPa';
+  const layerText =
+    coldest.tag === '925'
+      ? '地面到 925 hPa'
+      : coldest.tag === '850'
+        ? '925—850 hPa'
+        : '地面到 850 hPa';
 
   const note =
     coldest.lapse < 0

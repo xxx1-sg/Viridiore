@@ -61,6 +61,10 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- 当地通知（追光提醒）：精确闹钟 + 重启后恢复 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- 无 GPS 硬件的设备同样可以安装（用网络定位兜底） -->
     <uses-feature
         android:name="android.hardware.location.gps"

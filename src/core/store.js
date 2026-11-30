@@ -116,8 +116,15 @@ export const cacheRepo = {
 
 /** 一键清除 */
 export async function clearAllData() {
-  for (const store of ['trails', 'feedback', 'cache']) {
+  for (const store of ['trails', 'feedback', 'cache', 'predictions', 'photos']) {
     await idb.clear(store).catch(() => {});
+  }
+  try {
+    localStorage.removeItem('mossy.customMountains');
+    localStorage.removeItem('mossy.reminders');
+    localStorage.removeItem('mossy.dismissedPredictions');
+  } catch {
+    /* ignore */
   }
   prefsStore.set({ onboarded: true });
 }

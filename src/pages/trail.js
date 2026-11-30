@@ -5,17 +5,101 @@ import { TrailTracker } from '../services/tracker.js';
 import { watchPosition, getPosition, haversine } from '../services/geo.js';
 import { trailRepo, bus } from '../core/store.js';
 import { config } from '../config.js';
-import { formatDate, formatTime, formatDistance, formatDuration, humanDuration, relTime } from '../core/format.js';
+import {
+  formatDate,
+  formatTime,
+  formatDistance,
+  formatDuration,
+  humanDuration,
+  relTime
+} from '../core/format.js';
 import { download, toGPX } from '../services/exporter.js';
 import { buildNarrative, compareWithPrevious } from '../services/narrative.js';
 import { mountainRemembers } from '../services/companion.js';
 import { renderCard, downloadCard, shareCard } from '../services/sharecard.js';
 import { confirmDialog, formDialog, openModal } from '../core/modal.js';
+import { addPhoto, listPhotos, removePhoto } from '../services/photoStore.js';
 import { toastOk, toastError, toastWarn } from '../core/toast.js';
 import { escapeHtml } from '../core/dom.js';
-import { appState, currentMountain, setMyPosition, MOUNTAINS } from '../state.js';
+import { appState, currentMountain, setMyPosition, allMountains } from '../state.js';
 
 let tracker = null;
+
+/** 读取图片并压缩成不超过 1280px 的 JPEG DataURL，避免 IndexedDB 被原图撑爆 */
+async function fileToDataUrl(file) {
+  const raw = await new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result));
+    fr.onerror = () => reject(fr.error);
+    fr.readAsDataURL(file);
+  });
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = raw;
+    });
+    const max = 1280;
+    const scale = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * scale));
+    c.height = Math.max(1, Math.round(img.height * scale));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  } catch {
+    return raw;
+  }
+}
+
+/** 照片墙弹窗：只存在本机 */
+function openPhotos() {
+  const { el: modalEl } = openModal({
+    title: '照片墙',
+    wide: true,
+    body: `<div id="photoGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px"></div>
+      <div style="margin-top:14px">
+        <input type="file" id="photoInput" accept="image/*" hidden />
+        <button class="btn btn--sm btn--primary" type="button" id="photoAdd">添加照片</button>
+        <span class="muted" style="font-size:12px;margin-left:8px">只保存在本机，不上传</span>
+      </div>`,
+    actions: [{ label: '关闭', variant: 'ghost' }]
+  });
+  const grid = modalEl.querySelector('#photoGrid');
+  const input = modalEl.querySelector('#photoInput');
+  const renderGrid = async () => {
+    const list = await listPhotos();
+    grid.innerHTML = list.length
+      ? list
+          .map(
+            (p) =>
+              `<div style="position:relative"><img src="${p.dataUrl}" alt="照片" style="width:100%;border-radius:8px;display:block" /><button type="button" data-photo-del="${p.id}" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer;line-height:1">×</button></div>`
+          )
+          .join('')
+      : '<p class="muted">还没有照片。上山拍的照片可以存在这里，只保存在本机。</p>';
+  };
+  modalEl.querySelector('#photoAdd').addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      await addPhoto({ dataUrl });
+      renderGrid();
+    } catch {
+      toastWarn('照片读取失败');
+    }
+  });
+  grid.addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-photo-del]');
+    if (del) {
+      await removePhoto(del.dataset.photoDel);
+      renderGrid();
+    }
+  });
+  renderGrid();
+}
 
 /**
  * 把点序列切成多段：时间断档或异常跳变处断开。
@@ -57,7 +141,10 @@ function demoPoints() {
     pts.push({
       lat: base.lat + Math.cos(angle) * radius + Math.sin(t * 9) * 0.0012,
       lon: base.lon + Math.sin(angle) * radius * 0.9,
-      altitude: base.elevation * 0.35 + base.elevation * 0.6 * Math.sin(Math.min(1, t * 1.25) * Math.PI) + Math.sin(t * 30) * 6,
+      altitude:
+        base.elevation * 0.35 +
+        base.elevation * 0.6 * Math.sin(Math.min(1, t * 1.25) * Math.PI) +
+        Math.sin(t * 30) * 6,
       accuracy: 8,
       ts: start + i * 72000
     });
@@ -80,6 +167,8 @@ export default {
         <div class="page-head__actions">
           <button class="icon-btn" type="button" data-action="card" title="生成光之卡片">${icon('sparkles', 19)}</button>
           <button class="icon-btn" type="button" data-action="export" title="导出 GPX">${icon('download', 19)}</button>
+          <button class="icon-btn" type="button" data-action="cache-map" title="缓存当前视野（离线地图）">${icon('layers', 19)}</button>
+          <button class="icon-btn" type="button" data-action="photos" title="照片墙">${icon('sparkles', 19)}</button>
         </div>
       </div>
 
@@ -223,16 +312,30 @@ export default {
       const m = currentMountain();
       const markers = [];
       // 其余山峰作为小点，帮助判断方位
-      MOUNTAINS.forEach((p) => {
+      allMountains().forEach((p) => {
         if (p.id === m.id) return;
         markers.push({ id: `poi-${p.id}`, lat: p.lat, lon: p.lon, kind: 'poi', color: '#a7cdb4' });
       });
       // 任务所在的山峰
-      markers.push({ id: 'peak', lat: m.lat, lon: m.lon, label: m.name, color: '#e5a457', kind: 'peak' });
+      markers.push({
+        id: 'peak',
+        lat: m.lat,
+        lon: m.lon,
+        label: m.name,
+        color: '#e5a457',
+        kind: 'peak'
+      });
       // 我当前的位置（实时定位优先，其次取最后轨迹点）
       const here = myPos || (currentPoints.length ? currentPoints[currentPoints.length - 1] : null);
       if (here && Number.isFinite(here.lat) && Number.isFinite(here.lon)) {
-        markers.push({ id: 'self', lat: here.lat, lon: here.lon, label: '我', color: '#7fd39a', kind: 'self' });
+        markers.push({
+          id: 'self',
+          lat: here.lat,
+          lon: here.lon,
+          label: '我',
+          color: '#7fd39a',
+          kind: 'self'
+        });
       }
       map.setMarkers(markers);
     };
@@ -283,7 +386,10 @@ export default {
     /* ---------- 绘制 ---------- */
     const drawProfile = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(80, profileCanvas.clientWidth || profileCanvas.parentElement.clientWidth - 28);
+      const w = Math.max(
+        80,
+        profileCanvas.clientWidth || profileCanvas.parentElement.clientWidth - 28
+      );
       const h = 74;
       profileCanvas.width = Math.max(1, w * dpr);
       profileCanvas.height = h * dpr;
@@ -444,8 +550,18 @@ export default {
         title: '保存轨迹',
         desc: `共 ${formatDistance(stats.distance)}，累计爬升 ${stats.elevation?.gain || 0} m`,
         fields: [
-          { name: 'name', label: '轨迹名称', value: `${currentMountain().name} · ${new Date().getMonth() + 1}/${new Date().getDate()}`, required: true },
-          { name: 'note', label: '备注（可选）', type: 'textarea', placeholder: '路况、天气、同行的人…' }
+          {
+            name: 'name',
+            label: '轨迹名称',
+            value: `${currentMountain().name} · ${new Date().getMonth() + 1}/${new Date().getDate()}`,
+            required: true
+          },
+          {
+            name: 'note',
+            label: '备注（可选）',
+            type: 'textarea',
+            placeholder: '路况、天气、同行的人…'
+          }
         ],
         submitText: '保存'
       });
@@ -607,7 +723,9 @@ export default {
         return;
       }
 
-      const target = e.target.closest('[data-action], [data-preview], [data-gpx], [data-share], [data-del]');
+      const target = e.target.closest(
+        '[data-action], [data-preview], [data-gpx], [data-share], [data-del]'
+      );
       if (!target) return;
 
       if (target.id === 'recordBtn') return;
@@ -641,7 +759,12 @@ export default {
       }
       if (action === 'zoom-in') map.zoomBy(1);
       if (action === 'zoom-out') map.zoomBy(-1);
-      if (action === 'fit') map.fitBounds(currentPoints.length ? currentPoints : [{ lat: currentMountain().lat, lon: currentMountain().lon }]);
+      if (action === 'fit')
+        map.fitBounds(
+          currentPoints.length
+            ? currentPoints
+            : [{ lat: currentMountain().lat, lon: currentMountain().lon }]
+        );
       if (action === 'pause') {
         if (tracker.paused) tracker.resume();
         else tracker.pause();
@@ -651,9 +774,22 @@ export default {
           toastWarn('当前没有可导出的轨迹');
           return;
         }
-        download(`track-${Date.now()}.gpx`, toGPX({ name: '晓山青轨迹', points: currentPoints, startedAt: currentPoints[0]?.ts }), 'application/gpx+xml');
+        download(
+          `track-${Date.now()}.gpx`,
+          toGPX({ name: '晓山青轨迹', points: currentPoints, startedAt: currentPoints[0]?.ts }),
+          'application/gpx+xml'
+        );
         toastOk('GPX 已导出');
       }
+      if (action === 'cache-map') {
+        try {
+          const n = map.prefetchView();
+          toastOk(`已缓存当前视野约 ${n} 张瓦片，离线可看`);
+        } catch {
+          toastWarn('当前底图不支持离线缓存');
+        }
+      }
+      if (action === 'photos') openPhotos();
       if (action === 'card') {
         if (!currentPoints.length) {
           toastWarn('还没有轨迹可以生成卡片');
@@ -673,7 +809,10 @@ export default {
         const points = demoPoints();
         const fake = await new Promise((resolve) => {
           const worker = tracker.worker;
-          worker.analyze(points).then(resolve).catch(() => resolve(null));
+          worker
+            .analyze(points)
+            .then(resolve)
+            .catch(() => resolve(null));
         });
         if (!fake) {
           toastError('示例计算失败');

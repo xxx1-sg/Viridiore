@@ -82,7 +82,9 @@ async function main() {
 
   await writeJson(OUT, payload);
   log(`\n写入 data/feedback/merged.json`);
-  log(`  共 ${merged.length} 条（本次新增 ${added} 条）· 命中率 ${summary.hitRate == null ? '—' : Math.round(summary.hitRate * 100) + '%'} · Brier ${summary.brier == null ? '—' : summary.brier.toFixed(3)}`);
+  log(
+    `  共 ${merged.length} 条（本次新增 ${added} 条）· 命中率 ${summary.hitRate == null ? '—' : Math.round(summary.hitRate * 100) + '%'} · Brier ${summary.brier == null ? '—' : summary.brier.toFixed(3)}`
+  );
 }
 
 main().catch((err) => {

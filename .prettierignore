@@ -1,0 +1,14 @@
+node_modules
+dist
+release
+site/app
+site/ota
+.tmp
+.video
+android
+ios
+public
+docs/screenshots
+package-lock.json
+*.min.js
+*.min.css

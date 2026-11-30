@@ -12,6 +12,7 @@ import { ensureWeather } from './state.js';
 import { toastError } from './core/toast.js';
 import { escapeHtml } from './core/dom.js';
 import { initUpdater } from './services/updater.js';
+import { processDue as processReminders } from './services/reminder.js';
 
 import home from './pages/home.js';
 import weather from './pages/weather.js';
@@ -44,13 +45,14 @@ function hideSplash() {
 }
 
 function registerServiceWorker() {
-  const isHttp = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const isHttp =
+    location.protocol === 'https:' ||
+    location.hostname === 'localhost' ||
+    location.hostname === '127.0.0.1';
   if (!isHttp || !('serviceWorker' in navigator)) return;
 
   window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('./sw.js')
-      .catch((err) => console.warn('[sw] 注册失败', err));
+    navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('[sw] 注册失败', err));
   });
 }
 
@@ -76,10 +78,9 @@ async function boot() {
   hideSplash();
   registerServiceWorker();
   initUpdater();
+  processReminders();
   if (window.Capacitor?.isNativePlatform?.()) {
-    import('./services/liveupdate.js')
-      .then((m) => m.initLiveUpdate())
-      .catch(() => {});
+    import('./services/liveupdate.js').then((m) => m.initLiveUpdate()).catch(() => {});
   }
 
   // 全局错误提示
@@ -95,7 +96,8 @@ window.addEventListener('error', (e) => {
 boot().catch((err) => {
   console.error('[boot] 启动失败', err);
   const splash = document.getElementById('boot-splash');
-  if (splash) splash.innerHTML = `<div style="color:#fff;text-align:center;padding:24px">
+  if (splash)
+    splash.innerHTML = `<div style="color:#fff;text-align:center;padding:24px">
     <div style="font-size:18px;margin-bottom:8px">应用启动失败</div>
     <div style="font-size:12px;opacity:.75;max-width:320px">${escapeHtml(err.message || '')}</div>
   </div>`;

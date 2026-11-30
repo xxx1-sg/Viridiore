@@ -11,7 +11,7 @@
  * 已知局限：山峰数据集里没有"停车场""水源""门票"这些字段，
  * 所以不会假装能按这些条件筛选——宁可少答，不能编。
  */
-import { MOUNTAINS } from '../data/mountains.js';
+import { allMountains } from '../data/customMountains.js';
 
 const CN_NUM = { 一: 1, 两: 2, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 
@@ -91,6 +91,7 @@ export function parseIntent(input = '') {
   };
   const understood = [];
   const unsupported = [];
+  const facilityAsk = [];
 
   for (const rule of TAG_RULES) {
     if (rule.re.test(text)) constraints.tags.add(rule.key);
@@ -115,9 +116,7 @@ export function parseIntent(input = '') {
     constraints.kidAge = kid ? Number(kid[1]) : null;
     constraints.difficultyMax = constraints.kidAge && constraints.kidAge <= 8 ? 2 : 3;
     if (constraints.maxHours == null) constraints.maxHours = 4;
-    understood.push(
-      constraints.kidAge ? `带 ${constraints.kidAge} 岁小孩` : '带孩子'
-    );
+    understood.push(constraints.kidAge ? `带 ${constraints.kidAge} 岁小孩` : '带孩子');
   } else if (hasElder) {
     constraints.audience = 'elder';
     constraints.difficultyMax = 2;
@@ -133,9 +132,12 @@ export function parseIntent(input = '') {
     understood.push('想要有强度');
   }
 
-  if (/停车场|停车/.test(text)) unsupported.push('停车场信息暂未收录');
-  if (/门票|收费/.test(text)) unsupported.push('门票价格暂未收录');
-  if (/水源|补水/.test(text)) unsupported.push('沿途水源点暂未收录');
+  if (/停车场|停车/.test(text)) facilityAsk.push('停车');
+  if (/门票|收费/.test(text)) facilityAsk.push('门票');
+  if (/水源|补水/.test(text)) facilityAsk.push('水源');
+  if (/厕所|卫生间/.test(text)) facilityAsk.push('厕所');
+  if (facilityAsk.length)
+    unsupported.push('停车 / 门票 / 水源 / 厕所见各山「追光 → 出行」页（部分暂未收录）');
 
   return { constraints, understood, unsupported, query: text };
 }
@@ -153,23 +155,31 @@ export function describeIntent({ understood, unsupported }) {
  */
 export function matchRoutes(intent) {
   const c = intent.constraints;
-  const scored = MOUNTAINS.map((m) => {
+  const scored = allMountains().map((m) => {
     const tagHits = [...c.tags].filter((t) => mountainHasTag(m, t)).length;
     const overHours = c.maxHours ? m.route.hours - c.maxHours : 0;
     const overAscent = c.maxAscent ? m.route.ascent - c.maxAscent : 0;
 
     let difDelta = 0;
     if (c.difficultyMax != null) difDelta = Math.max(0, m.difficulty - c.difficultyMax);
-    if (c.difficultyMin != null) difDelta = Math.max(difDelta, Math.max(0, c.difficultyMin - m.difficulty));
+    if (c.difficultyMin != null)
+      difDelta = Math.max(difDelta, Math.max(0, c.difficultyMin - m.difficulty));
 
     // 云海/日出偏好高海拔：给一点海拔加权
     const elevBonus = c.tags.has('云海') || c.tags.has('星空') ? (m.elevation - 400) / 600 : 0;
 
-    const score = tagHits * 3 - Math.max(0, overHours) * 1.6 - Math.max(0, overAscent) / 180 - difDelta * 2 + elevBonus;
+    const score =
+      tagHits * 3 -
+      Math.max(0, overHours) * 1.6 -
+      Math.max(0, overAscent) / 180 -
+      difDelta * 2 +
+      elevBonus;
     return { mountain: m, score, tagHits, overHours, overAscent, difDelta };
   });
 
-  const strict = scored.filter((s) => s.overHours <= 0.25 && s.overAscent <= 60 && s.difDelta === 0);
+  const strict = scored.filter(
+    (s) => s.overHours <= 0.25 && s.overAscent <= 60 && s.difDelta === 0
+  );
   const pool = strict.length ? strict : scored.filter((s) => s.overHours <= 1.5 && s.difDelta <= 1);
   const relaxed = !strict.length;
 
@@ -195,10 +205,18 @@ export function matchRoutes(intent) {
 function reasonsFor(s, c) {
   const r = [];
   if (c.maxHours) {
-    r.push(s.overHours <= 0 ? `约 ${s.mountain.route.hours} 小时，在 ${c.maxHours} 小时内` : `约 ${s.mountain.route.hours} 小时，比你说的多 ${s.overHours.toFixed(1)} 小时`);
+    r.push(
+      s.overHours <= 0
+        ? `约 ${s.mountain.route.hours} 小时，在 ${c.maxHours} 小时内`
+        : `约 ${s.mountain.route.hours} 小时，比你说的多 ${s.overHours.toFixed(1)} 小时`
+    );
   }
   if (c.maxAscent) {
-    r.push(s.overAscent <= 0 ? `爬升 ${s.mountain.route.ascent} 米` : `爬升 ${s.mountain.route.ascent} 米，略超 ${Math.round(s.overAscent)} 米`);
+    r.push(
+      s.overAscent <= 0
+        ? `爬升 ${s.mountain.route.ascent} 米`
+        : `爬升 ${s.mountain.route.ascent} 米，略超 ${Math.round(s.overAscent)} 米`
+    );
   }
   if (c.difficultyMax != null && s.mountain.difficulty <= c.difficultyMax) {
     r.push(`难度 ${s.mountain.difficulty}/5，适合当前水平`);
@@ -228,7 +246,11 @@ export async function parseWithLLM(text, llmAnswer) {
 用户说：${text}`;
   try {
     const raw = await llmAnswer({ system: '只输出 JSON。', user: prompt });
-    const json = JSON.parse(String(raw).replace(/```json|```/g, '').trim());
+    const json = JSON.parse(
+      String(raw)
+        .replace(/```json|```/g, '')
+        .trim()
+    );
     return json;
   } catch {
     return null;

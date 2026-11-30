@@ -111,7 +111,9 @@ async function main() {
   };
 
   await writeFile(OUT_FILE, renderPriorsModule(priors, meta, BUILTIN_PRIORS), 'utf8');
-  log(`\n已重写 ${path.relative(ROOT, OUT_FILE)}（${entries.length} 条，覆盖 ${monthsCovered.length} 个月）。`);
+  log(
+    `\n已重写 ${path.relative(ROOT, OUT_FILE)}（${entries.length} 条，覆盖 ${monthsCovered.length} 个月）。`
+  );
   log('提醒：先验改变后，建议重跑 calibrate.mjs 重新拟合校准（否则旧的 b 偏移会重复修正）。');
 }
 

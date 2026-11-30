@@ -43,10 +43,11 @@ function auc(rows) {
   const neg = rows.filter((r) => !r.observed).map((r) => r.probability);
   if (!pos.length || !neg.length) return null;
   let w = 0;
-  for (const p of pos) for (const q of neg) {
-    if (p > q) w += 1;
-    else if (p === q) w += 0.5;
-  }
+  for (const p of pos)
+    for (const q of neg) {
+      if (p > q) w += 1;
+      else if (p === q) w += 0.5;
+    }
   return w / (pos.length * neg.length);
 }
 
@@ -56,7 +57,8 @@ function fit(rows) {
   for (let a = 0; a <= 2.0001; a += 0.05) {
     for (let b = -3; b <= 3.0001; b += 0.05) {
       const v = brier(rows, a, b);
-      if (v < best.brier) best = { a: Math.round(a * 100) / 100, b: Math.round(b * 100) / 100, brier: v };
+      if (v < best.brier)
+        best = { a: Math.round(a * 100) / 100, b: Math.round(b * 100) / 100, brier: v };
     }
   }
   return best;
@@ -84,8 +86,12 @@ async function main() {
     }
   }
 
-  log(`读取 ${files.length} 天，共 ${all} 条（${files[0].slice(0, 10)} ~ ${files[files.length - 1].slice(0, 10)}）\n`);
-  log('| 模式 | 样本 | 基准率 | 平均预测 | AUC | Brier(前) | 拟合 a | 拟合 b | Brier(后) | 恒定基准 Brier |');
+  log(
+    `读取 ${files.length} 天，共 ${all} 条（${files[0].slice(0, 10)} ~ ${files[files.length - 1].slice(0, 10)}）\n`
+  );
+  log(
+    '| 模式 | 样本 | 基准率 | 平均预测 | AUC | Brier(前) | 拟合 a | 拟合 b | Brier(后) | 恒定基准 Brier |'
+  );
   log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 
   const platt = {};
@@ -101,13 +107,23 @@ async function main() {
     const constBrier = rows.reduce((s, r) => s + (br - r.observed) ** 2, 0) / n;
 
     if (n < MIN_SAMPLES) {
-      log(`| ${mode} | ${n} | ${pct(br)} | ${pct(meanPred)} | — | ${fixed(before)} | — | — | — | 样本不足 |`);
+      log(
+        `| ${mode} | ${n} | ${pct(br)} | ${pct(meanPred)} | — | ${fixed(before)} | — | — | — | 样本不足 |`
+      );
       continue;
     }
     const best = fit(rows);
     platt[mode] = { a: best.a, b: best.b };
     const aucVal = auc(rows);
-    detail[mode] = { n, baseRate: br, meanPredicted: meanPred, auc: aucVal, brierBefore: before, brierAfter: best.brier, constBrier };
+    detail[mode] = {
+      n,
+      baseRate: br,
+      meanPredicted: meanPred,
+      auc: aucVal,
+      brierBefore: before,
+      brierAfter: best.brier,
+      constBrier
+    };
     log(
       `| ${mode} | ${n} | ${pct(br)} | ${pct(meanPred)} | ${fixed(aucVal)} | ${fixed(before)} | ${best.a} | ${best.b} | ${fixed(best.brier)} | ${fixed(constBrier)} |`
     );

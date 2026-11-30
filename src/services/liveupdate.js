@@ -16,7 +16,10 @@ import { CapacitorHttp } from '@capacitor/core';
 const DEFAULT_FEED = 'https://xxx1-sg.github.io/Viridiore/ota/updates.json';
 
 function isNative() {
-  return typeof window !== 'undefined' && !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  return (
+    typeof window !== 'undefined' &&
+    !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())
+  );
 }
 
 async function loadPlugin() {

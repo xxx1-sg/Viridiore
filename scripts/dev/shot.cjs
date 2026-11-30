@@ -12,7 +12,10 @@ const DIST = path.join(ROOT, 'dist');
 const OUT = path.join(ROOT, 'shots');
 
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }
+  {
+    scheme: 'app',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true }
+  }
 ]);
 
 const MIME = {
@@ -45,7 +48,9 @@ app.whenReady().then(async () => {
     try {
       const data = await fsp.readFile(target);
       return new Response(data, {
-        headers: { 'Content-Type': MIME[path.extname(target).toLowerCase()] || 'application/octet-stream' }
+        headers: {
+          'Content-Type': MIME[path.extname(target).toLowerCase()] || 'application/octet-stream'
+        }
       });
     } catch {
       const html = await fsp.readFile(path.join(DIST, 'index.html'));

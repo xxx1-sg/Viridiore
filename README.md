@@ -4,7 +4,7 @@
 
 四端同源（浏览器 PWA / Windows / Android / iOS），离线可用。
 
-![version](https://img.shields.io/badge/version-2.6.3-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
+![version](https://img.shields.io/badge/version-2.6.9-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/xxx1-sg/Viridiore/main/docs/screenshots/cover.png" alt="晓山青 Viridiore" width="720" />
@@ -180,8 +180,8 @@ npm run desktop:build
 
   ```bash
   npm run build
-  cd dist && zip -r "../site/ota/bundle-2.6.3.zip" . && cd ..
-  node scripts/live-update/manifest.mjs --version 2.6.3 --zip site/ota/bundle-2.6.3.zip
+  cd dist && zip -r "../site/ota/bundle-2.6.9.zip" . && cd ..
+  node scripts/live-update/manifest.mjs --version 2.6.9 --zip site/ota/bundle-2.6.9.zip
   # 提交 site/ota/；Pages 会发布 https://xxx1-sg.github.io/Viridiore/ota/updates.json
   ```
 
@@ -366,6 +366,24 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 ---
 
 ## 九、更新日志
+
+### 新增功能（四端通用 · 本地优先）
+
+- **追光提醒**：设置页可开启，明早有好窗口时提前一晚提醒。Android / iOS 原生端已接入 `@capacitor/local-notifications`，**App 关闭也能按时提醒**（需在原生工程执行 `npx cap sync` 打包）；浏览器 / 桌面端退化为 Web 通知，仅在应用打开或后台存活时生效
+- **分钟级降水**：天气页新增「未来 2 小时降水」，取 Open-Meteo 的 15 分钟一档；地区不支持时按逐小时近似
+- **数据导入 / 恢复**：与「导出全部数据」配套的「导入 / 恢复备份」，换机、误删可找回（账号云同步需后端，列为后续项）
+- **自定义山峰 + 就近推荐**：可添加自己的山头，并按当前位置推荐最近的山
+- **昨日打卡 + 成就 + 照片墙**：次日主动询问「去看了吗」并写入反馈；成就由真实轨迹 / 反馈推导；照片只存本机
+- **离线地图**：浏览过的瓦片由 Service Worker 缓存，无信号时可显示已缓存区域；轨迹页可「缓存当前视野」
+- **上山计划分享卡**：追光页可生成一张「哪座山 / 几点出发 / 多大几率」的分享图
+- **登山口信息**：出行页展示停车 / 门票 / 水源 / 厕所（人工整理，未收录的明确写「暂无」）
+
+> 说明：原生端的追光提醒已落地（Capacitor 本地通知）；账号云同步、服务端 Web Push、雷达瓦片、系统桌面小组件仍依赖服务端 / 原生能力，未落地，已在对应位置标注为后续项。
+
+### v2.6.9
+
+- **启动闪屏「破晓山谷」**：`index.html` 内联关键 CSS 绘制山谷 / 日出加载动画，首帧即渲染、无样式闪烁，并遵循系统「减少动态效果」设置
+- **Android 2.6.9**：CI 构建侧载 APK 时移除 `@capgo/capacitor-updater` 原生插件（其依赖 `androidx.work` 要求 compileSdk 35，本项目为 34），不影响 debug 侧载包
 
 ### v2.6.3
 

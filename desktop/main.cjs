@@ -106,14 +106,20 @@ function setupUpdater(win) {
   };
 
   autoUpdater.on('checking-for-update', () => send({ state: 'checking' }));
-  autoUpdater.on('update-available', (info) => send({ state: 'available', version: info?.version }));
+  autoUpdater.on('update-available', (info) =>
+    send({ state: 'available', version: info?.version })
+  );
   autoUpdater.on('update-not-available', (info) => send({ state: 'none', version: info?.version }));
-  autoUpdater.on('download-progress', (p) => send({ state: 'downloading', percent: Math.round(p?.percent || 0) }));
+  autoUpdater.on('download-progress', (p) =>
+    send({ state: 'downloading', percent: Math.round(p?.percent || 0) })
+  );
   autoUpdater.on('update-downloaded', (info) => send({ state: 'ready', version: info?.version }));
   autoUpdater.on('error', (err) => send({ state: 'error', message: String(err?.message || err) }));
 
   const check = () =>
-    autoUpdater.checkForUpdates().catch((e) => send({ state: 'error', message: String(e?.message || e) }));
+    autoUpdater
+      .checkForUpdates()
+      .catch((e) => send({ state: 'error', message: String(e?.message || e) }));
 
   // 启动后 8 秒静默检查一次，之后每 6 小时一次
   setTimeout(check, 8000);
@@ -157,7 +163,9 @@ async function registerAppProtocol() {
       // SPA 兜底
       try {
         const html = await fsp.readFile(path.join(DIST_DIR, 'index.html'));
-        return new Response(html, { headers: { 'Content-Type': MIME['.html'], ...SECURITY_HEADERS } });
+        return new Response(html, {
+          headers: { 'Content-Type': MIME['.html'], ...SECURITY_HEADERS }
+        });
       } catch {
         return new Response('Not found', { status: 404 });
       }
@@ -236,14 +244,24 @@ if (!gotLock) {
     if (process.platform === 'win32') app.setAppUserModelId('com.mossydawn.viridiore');
 
     // 定位 / 通知 / 剪贴板权限：只授予可信来源（app:// 自身页面；dev 额外允许 Vite dev server）
-    session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
-      const origin = details?.requestingUrl || webContents?.getURL?.() || '';
-      const trusted =
-        origin.startsWith('app://') ||
-        (isDev && !!process.env.VITE_DEV_SERVER_URL && origin.startsWith(process.env.VITE_DEV_SERVER_URL));
-      const allowed = ['geolocation', 'notifications', 'clipboard-read', 'clipboard-sanitized-write', 'fullscreen'];
-      callback(trusted && allowed.includes(permission));
-    });
+    session.defaultSession.setPermissionRequestHandler(
+      (webContents, permission, callback, details) => {
+        const origin = details?.requestingUrl || webContents?.getURL?.() || '';
+        const trusted =
+          origin.startsWith('app://') ||
+          (isDev &&
+            !!process.env.VITE_DEV_SERVER_URL &&
+            origin.startsWith(process.env.VITE_DEV_SERVER_URL));
+        const allowed = [
+          'geolocation',
+          'notifications',
+          'clipboard-read',
+          'clipboard-sanitized-write',
+          'fullscreen'
+        ];
+        callback(trusted && allowed.includes(permission));
+      }
+    );
 
     await registerAppProtocol();
     Menu.setApplicationMenu(null);

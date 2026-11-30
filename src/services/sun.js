@@ -46,8 +46,7 @@ export function sunTimes(date, lat, lon) {
   const zenith = 90.833 * RAD;
 
   const cosHa =
-    Math.cos(zenith) / (Math.cos(latRad) * Math.cos(decl)) -
-    Math.tan(latRad) * Math.tan(decl);
+    Math.cos(zenith) / (Math.cos(latRad) * Math.cos(decl)) - Math.tan(latRad) * Math.tan(decl);
 
   if (cosHa > 1) return { polar: 'night', sunrise: null, sunset: null };
   if (cosHa < -1) return { polar: 'day', sunrise: null, sunset: null };
@@ -101,7 +100,7 @@ const AZIMUTH_SECTORS = [
 
 /** 把方位角翻译成中文方位 */
 export function azimuthLabel(deg) {
-  const d = ((Number(deg) || 0) % 360 + 360) % 360;
+  const d = (((Number(deg) || 0) % 360) + 360) % 360;
   for (const [max, label] of AZIMUTH_SECTORS) {
     if (d < max) return label;
   }
