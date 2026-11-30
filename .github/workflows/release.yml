@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag（如 v2.6.9）'
+        description: 'Release tag（如 v2.6.10）'
         required: true
-        default: 'v2.6.9'
+        default: 'v2.6.10'
 
 permissions:
   contents: write
@@ -67,10 +67,18 @@ jobs:
           body: |
             晓山青 Viridiore ${{ github.event.inputs.tag }}
 
-            - **启动闪屏「破晓山谷」**：首帧内联渲染的山谷加载动画，尊重系统「减少动态效果」
-            - **Android 2.6.9**：CI 侧载 APK 构建（构建时移除 Capgo 原生插件以适配 SDK 34）
-            - **桌面应用内更新**：内置 electron-updater，从 GitHub Releases 检查并后台下载、重启安装（NSIS 安装版；便携版需手动更新）
-            - **手机端**：应用内检查更新 + 一键下载；可选 Capgo 静默热更新网页层（Android / iOS）
+            **本次更新（四端通用 · 本地优先）**
+            - **追光提醒**：Android / iOS 接入 Capacitor 本地通知，App 关闭也能按时提醒；浏览器 / 桌面端退化为应用存活时提醒
+            - **分钟级降水**：天气页「未来 2 小时降水」，Open-Meteo 15 分钟一档，地区不支持时回退逐小时
+            - **数据导入 / 恢复**：与「导出全部数据」配套，换机、误删可找回
+            - **自定义山峰 + 就近推荐**：可添加自己的山头，并按定位推荐最近的山
+            - **昨日打卡 + 成就 + 照片墙**：次日一键打卡（可「忽略」），成就由真实数据推导，照片只存本机
+            - **离线地图**：浏览过的瓦片离线可看，轨迹页可「缓存当前视野」
+            - **上山计划分享卡**：追光页生成可分享的出发计划图
+            - **登山口信息**：出行页展示停车 / 门票 / 水源 / 厕所（人工整理）
+            - **修复**：提醒重复触发、打卡日期口径、清除数据残留、瓦片预取中断等
+
+            桌面：Setup 安装版支持应用内自动更新；便携版需手动更新。安装包未签名，首次运行 SmartScreen 选「仍要运行」。
           files: |
             release/XiaoShanQing-*-Setup-x64.exe
             release/XiaoShanQing-*-Portable-x64.exe
