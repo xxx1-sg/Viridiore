@@ -1,7 +1,7 @@
 /** 设置页：数据源、样本、外观、数据管理 */
 import { icon, brandMark } from '../core/icons.js';
 import { config } from '../config.js';
-import { prefsStore, clearAllData, bus, trailRepo } from '../core/store.js';
+import { prefsStore, clearAllData, bus } from '../core/store.js';
 import { themeManager } from '../core/theme.js';
 import { ensureWeather } from '../state.js';
 import { qweather } from '../services/qweather.js';

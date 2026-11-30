@@ -18,11 +18,88 @@ import { buildNarrative, compareWithPrevious } from '../services/narrative.js';
 import { mountainRemembers } from '../services/companion.js';
 import { renderCard, downloadCard, shareCard } from '../services/sharecard.js';
 import { confirmDialog, formDialog, openModal } from '../core/modal.js';
+import { addPhoto, listPhotos, removePhoto } from '../services/photoStore.js';
 import { toastOk, toastError, toastWarn } from '../core/toast.js';
 import { escapeHtml } from '../core/dom.js';
 import { appState, currentMountain, setMyPosition, allMountains } from '../state.js';
 
 let tracker = null;
+
+/** 读取图片并压缩成不超过 1280px 的 JPEG DataURL，避免 IndexedDB 被原图撑爆 */
+async function fileToDataUrl(file) {
+  const raw = await new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result));
+    fr.onerror = () => reject(fr.error);
+    fr.readAsDataURL(file);
+  });
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = raw;
+    });
+    const max = 1280;
+    const scale = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * scale));
+    c.height = Math.max(1, Math.round(img.height * scale));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  } catch {
+    return raw;
+  }
+}
+
+/** 照片墙弹窗：只存在本机 */
+function openPhotos() {
+  const { el: modalEl } = openModal({
+    title: '照片墙',
+    wide: true,
+    body: `<div id="photoGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px"></div>
+      <div style="margin-top:14px">
+        <input type="file" id="photoInput" accept="image/*" hidden />
+        <button class="btn btn--sm btn--primary" type="button" id="photoAdd">添加照片</button>
+        <span class="muted" style="font-size:12px;margin-left:8px">只保存在本机，不上传</span>
+      </div>`,
+    actions: []
+  });
+  const grid = modalEl.querySelector('#photoGrid');
+  const input = modalEl.querySelector('#photoInput');
+  const renderGrid = async () => {
+    const list = await listPhotos();
+    grid.innerHTML = list.length
+      ? list
+          .map(
+            (p) =>
+              `<div style="position:relative"><img src="${p.dataUrl}" alt="照片" style="width:100%;border-radius:8px;display:block" /><button type="button" data-photo-del="${p.id}" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer;line-height:1">×</button></div>`
+          )
+          .join('')
+      : '<p class="muted">还没有照片。上山拍的照片可以存在这里，只保存在本机。</p>';
+  };
+  modalEl.querySelector('#photoAdd').addEventListener('click', () => input.click());
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      await addPhoto({ dataUrl });
+      renderGrid();
+    } catch {
+      toastWarn('照片读取失败');
+    }
+  });
+  grid.addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-photo-del]');
+    if (del) {
+      await removePhoto(del.dataset.photoDel);
+      renderGrid();
+    }
+  });
+  renderGrid();
+}
 
 /**
  * 把点序列切成多段：时间断档或异常跳变处断开。
@@ -90,6 +167,8 @@ export default {
         <div class="page-head__actions">
           <button class="icon-btn" type="button" data-action="card" title="生成光之卡片">${icon('sparkles', 19)}</button>
           <button class="icon-btn" type="button" data-action="export" title="导出 GPX">${icon('download', 19)}</button>
+          <button class="icon-btn" type="button" data-action="cache-map" title="缓存当前视野（离线地图）">${icon('layers', 19)}</button>
+          <button class="icon-btn" type="button" data-action="photos" title="照片墙">${icon('sparkles', 19)}</button>
         </div>
       </div>
 
@@ -702,6 +781,15 @@ export default {
         );
         toastOk('GPX 已导出');
       }
+      if (action === 'cache-map') {
+        try {
+          const n = map.prefetchView();
+          toastOk(`已缓存当前视野约 ${n} 张瓦片，离线可看`);
+        } catch {
+          toastWarn('当前底图不支持离线缓存');
+        }
+      }
+      if (action === 'photos') openPhotos();
       if (action === 'card') {
         if (!currentPoints.length) {
           toastWarn('还没有轨迹可以生成卡片');

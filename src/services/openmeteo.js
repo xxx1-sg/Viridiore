@@ -296,7 +296,7 @@ function deriveIndices({ temp, humidity, cloud, uv, precip, windScale }) {
  * @returns {Promise<object>} 与和风 normalize() 同构，外加 soundings（层结数据）
  */
 export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts = {}) {
-  const [forecast, air] = await Promise.all([
+  const [forecast, air, mini] = await Promise.all([
     getJson(FORECAST_URL, {
       latitude: Number(lat).toFixed(4),
       longitude: Number(lon).toFixed(4),
@@ -321,7 +321,16 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
       current: 'pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone',
       timezone: TIMEZONE,
       forecast_days: 1
-    }).catch(() => null) // 空气质量是补充项，失败不影响主流程
+    }).catch(() => null), // 空气质量是补充项，失败不影响主流程
+    // 分钟级降水：单独请求，地区不支持时整段失败也不影响主预报
+    getJson(FORECAST_URL, {
+      latitude: Number(lat).toFixed(4),
+      longitude: Number(lon).toFixed(4),
+      minutely_15: 'precipitation',
+      timezone: TIMEZONE,
+      forecast_days: 1,
+      cell_selection: 'land'
+    }).catch(() => null)
   ]);
 
   const h = forecast.hourly || {};
@@ -572,6 +581,21 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
     }
   }
 
+  /* ---- 分钟级降水（未来约 3 小时，步长 15 分钟）---- */
+  let minutely = null;
+  const mt = mini?.minutely_15?.time || [];
+  const mp = mini?.minutely_15?.precipitation || [];
+  if (mt.length) {
+    const pts = [];
+    for (let i = 0; i < mt.length; i++) {
+      const t = parseLocal(mt[i]);
+      if (!t) continue;
+      pts.push({ time: t, precip: Number(mp[i]) || 0 });
+    }
+    const future = pts.filter((p) => p.time.getTime() >= now.getTime() - 15 * 60e3).slice(0, 12);
+    if (future.length) minutely = future;
+  }
+
   const sun = sunTimes(now, lat, lon);
   const phase = moonPhase(now);
 
@@ -585,6 +609,7 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
     now: { ...nowBlock, text: '' }, // text 由页面用 weatherText(code) 补
     hourly,
     daily,
+    minutely,
     air: airBlock,
     // Open-Meteo 不提供中国气象预警。没有就返回空，不编造。
     warnings: [],

@@ -580,6 +580,34 @@ export class CanvasMap {
     }
   }
 
+  /** 预热当前视野的瓦片：触发图片请求，由 Service Worker 写入离线缓存 */
+  prefetchView() {
+    const provider = this.options.tile;
+    if (!provider) return 0;
+    const maxZ = provider.maxZoom || this.options.maxZoom;
+    const z = Math.max(0, Math.min(maxZ, Math.round(this.view.zoom)));
+    const scale = Math.pow(2, this.view.zoom - z);
+    const center = this._centerWorld(z);
+    const originX = center.x - this.width / 2 / scale;
+    const originY = center.y - this.height / 2 / scale;
+    const startX = Math.floor(originX / TILE);
+    const endX = Math.floor((originX + this.width / scale) / TILE);
+    const startY = Math.floor(originY / TILE);
+    const endY = Math.floor((originY + this.height / scale) / TILE);
+    const n = Math.pow(2, z);
+    let count = 0;
+    for (let ty = startY; ty <= endY; ty++) {
+      if (ty < 0 || ty >= n) continue;
+      for (let tx0 = startX; tx0 <= endX; tx0++) {
+        const tx = ((tx0 % n) + n) % n;
+        const img = new Image();
+        img.src = this._tileUrl(provider, z, tx, ty);
+        count++;
+      }
+    }
+    return count;
+  }
+
   _attribution() {
     const { ctx } = this;
     const provider = this.options.tile;

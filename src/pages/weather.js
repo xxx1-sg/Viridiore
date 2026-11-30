@@ -90,6 +90,14 @@ export default {
         </div>
       </section>
 
+      <section class="section" id="wxNowcast" hidden>
+        <div class="section__head">
+          <div><h2 class="section__title">未来 2 小时降水</h2></div>
+          <span class="badge" id="wxNowcastBadge">${icon('droplet', 12)} 临近预报</span>
+        </div>
+        <div class="card" id="wxNowcastCard" style="padding:14px 16px"></div>
+      </section>
+
       <section class="section">
         <div class="section__head">
           <div><h2 class="section__title">7 日预报</h2></div>
@@ -138,6 +146,42 @@ export default {
   async mount(el) {
     const $ = (sel) => el.querySelector(sel);
 
+    /* ---------------- 未来 2 小时降水 ---------------- */
+    const renderNowcast = (wx) => {
+      const section = $('#wxNowcast');
+      const host = $('#wxNowcastCard');
+      if (!section || !host) return;
+      let points = Array.isArray(wx.minutely) ? wx.minutely : null;
+      let label = '分钟级（15 分钟一档）';
+      if (!points || !points.length) {
+        const hourPts = (wx.hourly || [])
+          .slice(0, 2)
+          .map((h) => ({ time: h.time, precip: Number(h.precip) || 0 }));
+        points = hourPts.length ? hourPts : null;
+        label = '该地区暂无分钟级数据，按逐小时近似';
+      }
+      if (!points || !points.length) {
+        section.hidden = true;
+        return;
+      }
+      const max = Math.max(0.2, ...points.map((p) => Number(p.precip) || 0));
+      const cols = points
+        .map((p) => {
+          const v = Number(p.precip) || 0;
+          const h = Math.round((v / max) * 56) + 4;
+          const t = p.time instanceof Date ? p.time : new Date(p.time);
+          const hh = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+          return `<div title="${hh} · ${v.toFixed(1)}mm" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:38px;height:100%">
+            <span style="width:16px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#8ec5ff,#4a86e8);height:${h}px;display:block"></span>
+            <span style="font-size:10px;color:var(--muted,#8a9);margin-top:4px">${hh}</span>
+          </div>`;
+        })
+        .join('');
+      host.innerHTML = `<div style="display:flex;align-items:flex-end;gap:6px;height:82px;overflow-x:auto">${cols}</div>
+        <div class="muted" style="font-size:11px;margin-top:8px">${escapeHtml(label)} · 柱子越高雨越大，仅供参考</div>`;
+      section.hidden = false;
+    };
+
     const render = (wx) => {
       if (!wx) return;
       const { now, hourly, daily, air, indices, sun, moon } = wx;
@@ -179,6 +223,8 @@ export default {
       $('#wxFeel').textContent =
         `体感 ${now.feels}° · 今日 ${daily[0]?.min ?? '--'}~${daily[0]?.max ?? '--'}°`;
       $('#wxIcon').innerHTML = weatherIcon(now.code, 84);
+
+      renderNowcast(wx);
 
       /* 四指标：主值下面补一行真实的附加信息，不留空格子 */
       const delta = Number(now.pressureDelta);

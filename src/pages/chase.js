@@ -18,6 +18,11 @@ import { renderCard, downloadCard, shareCard } from '../services/sharecard.js';
 import { buildTravelPlan } from '../services/travel.js';
 import { getPosition } from '../services/geo.js';
 import { allMountains } from '../data/customMountains.js';
+import { trailheadInfo } from '../data/trailheads.js';
+import { sharePlanCard } from '../services/planCard.js';
+import { logPrediction, ymd } from '../services/predictionLog.js';
+import { maybeAutoRemind } from '../services/reminder.js';
+import { prefsStore } from '../core/store.js';
 import { formatTime, formatDate } from '../core/format.js';
 import { openSheet, openModal } from '../core/modal.js';
 import { toastError, toastOk, toastWarn } from '../core/toast.js';
@@ -187,6 +192,9 @@ export default {
         <button class="btn btn--dawn btn--block btn--lg" type="button" data-action="share">
           ${icon('share', 17)} 生成预测卡
         </button>
+        <button class="btn btn--ghost btn--block" type="button" data-action="plan-share" style="margin-top:10px">
+          ${icon('share', 17)} 分享上山计划
+        </button>
       </section>
     `;
   },
@@ -234,6 +242,24 @@ export default {
       const dateObj = best.day.dateObj instanceof Date ? best.day.dateObj : new Date(best.day.date);
       const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
       const az = sunriseAzimuth(dateObj, mountain.lat);
+
+      // 记录本地预测（供次日打卡）+ 好窗口且开启提醒时自动排提醒
+      logPrediction({
+        mountainId: mountain.id,
+        mode,
+        date: ymd(dateObj),
+        probability: best.probability
+      });
+      if (prefsStore.get('reminderEnabled') && best.index >= 1) {
+        maybeAutoRemind({
+          mountainId: mountain.id,
+          mountainName: mountain.name,
+          mode,
+          date: ymd(dateObj),
+          probability: best.probability,
+          threshold: prefsStore.get('reminderThreshold', 60)
+        });
+      }
 
       $('#chaseBestK').textContent =
         mode === 'stars'
@@ -389,6 +415,21 @@ export default {
           </div>`
         : '';
 
+      const th = trailheadInfo(mountain.id);
+      const facilities = [
+        ['停车', mountain.travel?.drive?.parking || ''],
+        ['门票', th.ticket],
+        ['水源', th.water],
+        ['厕所', th.toilet]
+      ].filter(([, v]) => v);
+      const facilitiesHtml = `<div class="travel-sub">
+          <div class="travel-sub__title">${icon('info', 14)} 登山口信息</div>
+          <ul class="travel-list">${facilities
+            .map(([k, v]) => `<li><b>${k}</b>：${escapeHtml(v)}</li>`)
+            .join('')}</ul>
+          <div class="muted" style="font-size:11px;margin-top:4px">${escapeHtml(th.note)}</div>
+        </div>`;
+
       const warnHtml = tp.warnings.length
         ? `<div class="travel-warns">${tp.warnings
             .map(
@@ -429,6 +470,7 @@ export default {
         <div class="travel__timeline">${timelineHtml || '<p class="muted">暂无可用时间信息</p>'}</div>
         <div class="travel__modes">${modesHtml}</div>
         ${trailheadsHtml}
+        ${facilitiesHtml}
       `;
 
       const advice = $('#travelAdvice');
@@ -568,6 +610,34 @@ export default {
       });
     };
 
+    /* ---------------- 分享上山计划 ---------------- */
+    const sharePlan = () => {
+      const mountain = currentMountain();
+      const best = lastBest;
+      if (!best) return;
+      const dateObj = best.day.dateObj instanceof Date ? best.day.dateObj : new Date(best.day.date);
+      const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
+      const from = appState.myPosition || appState.location;
+      let plan = null;
+      try {
+        plan = buildTravelPlan({ mountain, day: best.day, mode, from }).plan;
+      } catch {
+        plan = null;
+      }
+      sharePlanCard({
+        mountainName: mountain.name,
+        area: mountain.area,
+        date: best.day.date,
+        modeName: MODES[mode].name,
+        probability: best.probability,
+        gradeLabel: best.grade?.label || '',
+        bestTime: mode === 'stars' ? '日落后' : sun.sunrise ? formatTime(sun.sunrise) : '--:--',
+        departure: plan?.homeAt ? formatTime(plan.homeAt) : '--:--',
+        trailhead: plan?.trailheadAt ? formatTime(plan.trailheadAt) : '--:--',
+        gear: (mountain.travel?.gear || []).slice(0, 4)
+      });
+    };
+
     /* ---------------- 反馈 ---------------- */
     const submitFeedback = async (observed) => {
       const target = ranked.all.find((d) => d.index === 0);
@@ -659,6 +729,10 @@ export default {
       if (action.dataset.action === 'share') {
         if (!ranked) return toastWarn('数据还没加载完');
         makeCard();
+      }
+      if (action.dataset.action === 'plan-share') {
+        if (!lastBest) return toastWarn('数据还没加载完');
+        sharePlan();
       }
     });
 
