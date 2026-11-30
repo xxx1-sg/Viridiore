@@ -38,14 +38,22 @@ const template = `/* 晓山青 Service Worker — 自动生成，请勿手改 */
 const VERSION = '${VERSION}';
 const STATIC_CACHE = 'mossy-static-' + VERSION;
 const RUNTIME_CACHE = 'mossy-runtime-' + VERSION;
+const TILE_CACHE = 'mossy-tiles-' + VERSION;
 
 const PRECACHE = ${JSON.stringify(urls, null, 2)};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
+      .then(async (cache) => {
+        // 逐条预缓存：单个资源失败（例如某张图 404）不应让整个离线缓存作废
+        await Promise.all(
+          PRECACHE.map((url) =>
+            cache.add(url).catch((err) => console.warn('[sw] 预缓存跳过', url, err))
+          )
+        );
+        await self.skipWaiting();
+      })
       .catch((err) => console.warn('[sw] 预缓存失败', err))
   );
 });
@@ -62,6 +70,13 @@ self.addEventListener('activate', (event) => {
 
 function isWeatherApi(url) {
   return /(qweather|qweatherapi|open-meteo)/i.test(url.hostname + url.pathname) && url.hostname !== self.location.hostname;
+}
+
+// 离线地图：把浏览过的瓦片缓存下来，没信号时仍能显示去过的区域
+function isTile(url) {
+  return /(is\.autonavi\.com|webst\d*\.is\.autonavi\.com|tile\.openstreetmap\.org|openstreetmap)/i.test(
+    url.hostname
+  );
 }
 
 self.addEventListener('fetch', (event) => {
@@ -100,6 +115,24 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match(request).then((r) => r || Response.error()))
+    );
+    return;
+  }
+
+  // 地图瓦片：Cache First（opaque 响应也照样缓存，离线回退）
+  if (isTile(url)) {
+    event.respondWith(
+      caches.open(TILE_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          if (cached) return cached;
+          return fetch(request)
+            .then((res) => {
+              if (res && (res.status === 200 || res.type === 'opaque')) cache.put(request, res.clone());
+              return res;
+            })
+            .catch(() => cached || Response.error());
+        })
+      )
     );
     return;
   }

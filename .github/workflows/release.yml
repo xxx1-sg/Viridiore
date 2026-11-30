@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag（如 v2.5.0）'
+        description: 'Release tag（如 v2.6.10）'
         required: true
-        default: 'v2.5.0'
+        default: 'v2.6.10'
 
 permissions:
   contents: write
@@ -43,7 +43,7 @@ jobs:
           "MOSSY_RCEDIT=$((Get-Location).Path)\rcedit-x64.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build web assets
         run: npm run build
@@ -57,7 +57,7 @@ jobs:
 
       - name: List artifacts
         shell: pwsh
-        run: Get-ChildItem release | Where-Object { $_.Name -match '\.(exe|zip)$' } | Select-Object Name, Length | Format-Table -AutoSize
+        run: Get-ChildItem release -Filter '*.exe' | Select-Object Name, Length | Format-Table -AutoSize
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -67,16 +67,23 @@ jobs:
           body: |
             晓山青 Viridiore ${{ github.event.inputs.tag }}
 
-            本版新增「出行方案」：在追光页选定山头后，给出出发地 → 登山口 → 山顶的时间线，自驾 / 公共交通 / 打车三种方式与参考里程耗时，以及随天气变化的装备与安全提示。
+            **本次更新（四端通用 · 本地优先）**
+            - **追光提醒**：Android / iOS 接入 Capacitor 本地通知，App 关闭也能按时提醒；浏览器 / 桌面端退化为应用存活时提醒
+            - **分钟级降水**：天气页「未来 2 小时降水」，Open-Meteo 15 分钟一档，地区不支持时回退逐小时
+            - **数据导入 / 恢复**：与「导出全部数据」配套，换机、误删可找回
+            - **自定义山峰 + 就近推荐**：可添加自己的山头，并按定位推荐最近的山
+            - **昨日打卡 + 成就 + 照片墙**：次日一键打卡（可「忽略」），成就由真实数据推导，照片只存本机
+            - **离线地图**：浏览过的瓦片离线可看，轨迹页可「缓存当前视野」
+            - **上山计划分享卡**：追光页生成可分享的出发计划图
+            - **登山口信息**：出行页展示停车 / 门票 / 水源 / 厕所（人工整理）
+            - **修复**：提醒重复触发、打卡日期口径、清除数据残留、瓦片预取中断等
 
-            - 出发时间由真实日出 / 日落时间倒推
-            - 降水概率、风力、山顶温度自动追加装备与提醒
-            - 距离与耗时为参考估算，公交 / 地铁站点为人工整理，以导航与实时班次为准
-
-            Windows：Setup 为安装包，Portable 为免安装单文件版，ZIP 为解压即用的绿色版（若杀毒软件误报，可优先尝试 ZIP）。
+            桌面：Setup 安装版支持应用内自动更新；便携版需手动更新。安装包未签名，首次运行 SmartScreen 选「仍要运行」。
           files: |
             release/XiaoShanQing-*-Setup-x64.exe
             release/XiaoShanQing-*-Portable-x64.exe
-            release/XiaoShanQing-*-x64.zip
+            release/latest.yml
+            release/*.blockmap
+          fail_on_unmatched_files: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

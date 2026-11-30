@@ -12,7 +12,8 @@ const path = require('node:path');
 
 /** 在 electron-builder 缓存里找一个可用的 rcedit */
 function findRcedit() {
-  if (process.env.MOSSY_RCEDIT && existsSync(process.env.MOSSY_RCEDIT)) return process.env.MOSSY_RCEDIT;
+  if (process.env.MOSSY_RCEDIT && existsSync(process.env.MOSSY_RCEDIT))
+    return process.env.MOSSY_RCEDIT;
 
   const cacheRoot = path.join(os.homedir(), '.cache', 'electron-builder', 'winCodeSign');
   const candidates = [path.join(cacheRoot, '2.6.0', 'rcedit-x64.exe')];
@@ -43,7 +44,9 @@ exports.default = async function afterPack(context) {
 
   const rcedit = findRcedit();
   if (!rcedit) {
-    console.warn('[after-pack] 未找到 rcedit，跳过图标与版本信息写入（可设置 MOSSY_RCEDIT 指向 rcedit 可执行文件）');
+    console.warn(
+      '[after-pack] 未找到 rcedit，跳过图标与版本信息写入（可设置 MOSSY_RCEDIT 指向 rcedit 可执行文件）'
+    );
     return;
   }
 
@@ -54,13 +57,25 @@ exports.default = async function afterPack(context) {
 
   const args = [
     exePath,
-    '--set-file-version', version,
-    '--set-product-version', version,
-    '--set-version-string', 'ProductName', pkg.productName || '晓山青',
-    '--set-version-string', 'FileDescription', pkg.description || '晓山青',
-    '--set-version-string', 'CompanyName', pkg.author || 'Mossy Dawn',
-    '--set-version-string', 'LegalCopyright', 'Copyright © 2026 Mossy Dawn',
-    '--set-version-string', 'OriginalFilename', `${appName}.exe`
+    '--set-file-version',
+    version,
+    '--set-product-version',
+    version,
+    '--set-version-string',
+    'ProductName',
+    pkg.productName || '晓山青',
+    '--set-version-string',
+    'FileDescription',
+    pkg.description || '晓山青',
+    '--set-version-string',
+    'CompanyName',
+    pkg.author || 'Mossy Dawn',
+    '--set-version-string',
+    'LegalCopyright',
+    'Copyright © 2026 Mossy Dawn',
+    '--set-version-string',
+    'OriginalFilename',
+    `${appName}.exe`
   ];
 
   if (existsSync(iconPath)) {

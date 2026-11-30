@@ -14,7 +14,9 @@ const DEFAULTS = {
   app: {
     version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.1.0',
     city: '深圳',
-    location: { lat: 22.5431, lon: 114.0579, name: '深圳' }
+    location: { lat: 22.5431, lon: 114.0579, name: '深圳' },
+    // 分享链接指向的线上网页版地址（可在设置/环境里覆盖）
+    shareBase: 'https://xxx1-sg.github.io/Viridiore/app/'
   },
   /**
    * 轨迹地图底图。默认高德（国内加载快、中文标注）。

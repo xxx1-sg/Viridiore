@@ -1,16 +1,33 @@
 /** 设置页：数据源、样本、外观、数据管理 */
 import { icon, brandMark } from '../core/icons.js';
 import { config } from '../config.js';
-import { prefsStore, clearAllData, bus, trailRepo } from '../core/store.js';
+import { prefsStore, clearAllData, bus } from '../core/store.js';
 import { themeManager } from '../core/theme.js';
 import { ensureWeather } from '../state.js';
 import { qweather } from '../services/qweather.js';
 import { feedbackStats, invalidateCalibrationCache } from '../services/calibration.js';
 import { buildExportBundle } from '../services/feedback.js';
 import { toastOk, toastError, toastWarn } from '../core/toast.js';
-import { confirmDialog } from '../core/modal.js';
+import { confirmDialog, formDialog } from '../core/modal.js';
 import { download } from '../services/exporter.js';
 import { escapeHtml } from '../core/dom.js';
+import { manualCheck, hasDesktopUpdater } from '../services/updater.js';
+import { computeAchievements } from '../services/achievements.js';
+import {
+  customMountains,
+  addCustomMountain,
+  removeCustomMountain,
+  nearestMountains
+} from '../data/customMountains.js';
+import { buildFullBackup, restoreBackup } from '../services/dataTransfer.js';
+import {
+  notifySupported,
+  requestPermission,
+  reminderList,
+  removeReminder,
+  addReminder
+} from '../services/reminder.js';
+import { getPosition } from '../services/geo.js';
 
 function detectPlatform() {
   const ua = navigator.userAgent;
@@ -45,9 +62,14 @@ export default {
 
       <div class="card" style="padding:12px 16px;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start">
         <span style="color:var(--moss-400);flex:0 0 auto;margin-top:1px">${icon('sparkles', 16)}</span>
-        <span style="font-size:13px;line-height:1.55">无需注册即可使用：预报走 Open-Meteo，打开就是真实数据。下方的和风天气只是<strong>可选增强</strong>，可以跳过。</span>
+        <span style="font-size:13px;line-height:1.55">无需注册即可使用：预报走 Open-Meteo，打开就是真实数据。下方「高级设置」里的和风天气只是<strong>可选增强</strong>，可以跳过。</span>
       </div>
 
+      <details class="settings-adv">
+        <summary class="settings-adv__summary">
+          <span>${icon('settings', 16)} 高级设置 · 和风天气 / 模型校准</span>
+          <span class="settings-adv__hint">可选，普通使用可跳过</span>
+        </summary>
       <section class="section">
         <div class="settings-group">
           <div class="settings-group__title">和风天气 <span style="font-size:11px;font-weight:600;color:var(--moss-400);border:1px solid var(--moss-400);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">可选 · 可跳过</span></div>
@@ -111,6 +133,7 @@ export default {
           </button>
         </div>
       </section>
+      </details>
 
       <section class="section">
         <div class="settings-group">
@@ -136,7 +159,59 @@ export default {
 
       <section class="section">
         <div class="settings-group">
+          <div class="settings-group__title">追光提醒</div>
+          <p class="field__hint" style="margin:-6px 0 14px">
+            <strong>只在应用打开或后台存活时生效</strong>：没有后端推送，无法在完全关闭时主动唤醒；真正定时推送需服务端 / 原生能力。
+          </p>
+          <div class="setting-row">
+            <div class="setting-row__main">
+              <div class="setting-row__title">开启追光提醒</div>
+              <div class="setting-row__desc" id="reminderDesc">明早有好窗口时，提前一晚用系统通知提醒你</div>
+            </div>
+            <button class="btn btn--sm ${prefsStore.get('reminderEnabled') ? 'btn--primary' : 'btn--ghost'}" type="button" id="reminderToggle" data-action="reminder-toggle">
+              ${prefsStore.get('reminderEnabled') ? '已开启' : '开启'}
+            </button>
+          </div>
+          <label class="field" style="margin:14px 0 0">
+            <span class="field__label">提醒阈值：概率 ≥ <b id="remThVal">${prefsStore.get('reminderThreshold', 60)}</b>%</span>
+            <input class="input" id="remThreshold" type="range" min="40" max="90" step="5" value="${prefsStore.get('reminderThreshold', 60)}" />
+          </label>
+          <div class="row" style="gap:8px;margin-top:12px">
+            <button class="btn btn--sm btn--ghost" type="button" data-action="reminder-test">发送测试提醒</button>
+          </div>
+          <div id="remList" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="settings-group">
+          <div class="settings-group__title">我的山峰</div>
+          <p class="field__hint" style="margin:-6px 0 12px">内置 12 座之外，可添加自己的山头，会出现在首页 / 追光的选山横排。</p>
+          <div id="customList"></div>
+          <div class="row" style="gap:8px;margin-top:10px">
+            <button class="btn btn--sm btn--primary" type="button" data-action="custom-add">添加山峰</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-action="custom-nearest">按定位推荐</button>
+          </div>
+          <div id="nearestList" style="margin-top:10px"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="settings-group">
+          <div class="settings-group__title">我的成就</div>
+          <div id="achieveList"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="settings-group">
           <div class="settings-group__title">数据</div>
+          <button class="list-row" type="button" data-action="import-data">
+            <span class="list-row__icon">${icon('download', 18)}</span>
+            <span class="list-row__main"><span class="list-row__title">导入 / 恢复备份</span><span class="list-row__sub">从导出的 JSON 恢复轨迹、反馈、偏好与自定义山峰</span></span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden />
           <button class="list-row" type="button" data-action="export-data">
             <span class="list-row__icon">${icon('download', 18)}</span>
             <span class="list-row__main"><span class="list-row__title">导出全部数据</span><span class="list-row__sub">轨迹、追光反馈、偏好（JSON）</span></span>
@@ -151,6 +226,20 @@ export default {
             <span class="list-row__icon" style="color:var(--danger)">${icon('trash', 18)}</span>
             <span class="list-row__main"><span class="list-row__title" style="color:var(--danger)">清除全部数据</span><span class="list-row__sub">不可恢复，请先导出备份</span></span>
             <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="settings-group">
+          <div class="settings-group__title">更新</div>
+          <button class="list-row" type="button" data-action="check-update">
+            <span class="list-row__icon">${icon('refresh', 18)}</span>
+            <span class="list-row__main">
+              <span class="list-row__title">检查更新</span>
+              <span class="list-row__sub" id="updateSub">当前版本 v${__APP_VERSION__}</span>
+            </span>
+            <span class="list-row__tail" id="updateState">--</span>
           </button>
         </div>
       </section>
@@ -202,10 +291,24 @@ export default {
     };
 
     el.addEventListener('click', async (e) => {
+      const rmCustom = e.target.closest('[data-custom-remove]');
+      if (rmCustom) {
+        removeCustomMountain(rmCustom.dataset.customRemove);
+        renderCustom();
+        return;
+      }
+      const rmRem = e.target.closest('[data-rem-remove]');
+      if (rmRem) {
+        removeReminder(rmRem.dataset.remRemove);
+        refreshReminderUI();
+        return;
+      }
       const themeBtn = e.target.closest('[data-theme-set]');
       if (themeBtn) {
         themeManager.set(themeBtn.dataset.themeSet);
-        el.querySelectorAll('[data-theme-set]').forEach((b) => b.classList.toggle('is-active', b === themeBtn));
+        el.querySelectorAll('[data-theme-set]').forEach((b) =>
+          b.classList.toggle('is-active', b === themeBtn)
+        );
         $('#themeDesc').textContent = themeManager.label();
         return;
       }
@@ -284,7 +387,8 @@ export default {
             danger: true
           });
           if (ok) {
-            const { idb } = await import('../core/db.js');            await idb.clear('feedback').catch(() => {});
+            const { idb } = await import('../core/db.js');
+            await idb.clear('feedback').catch(() => {});
             invalidateCalibrationCache();
             refreshFeedback();
             toastOk('已重置');
@@ -292,23 +396,13 @@ export default {
           break;
         }
         case 'export-data': {
-          const [trails, fb] = await Promise.all([trailRepo.list(), feedbackStats()]);
+          const bundle = await buildFullBackup();
           download(
             `xiaoshanqing-backup-${new Date().toISOString().slice(0, 10)}.json`,
-            JSON.stringify(
-              {
-                exportedAt: new Date().toISOString(),
-                version: __APP_VERSION__,
-                trails,
-                feedback: fb.rows,
-                prefs: prefsStore.all
-              },
-              null,
-              2
-            ),
+            JSON.stringify(bundle, null, 2),
             'application/json'
           );
-          toastOk('已导出 JSON 备份');
+          toastOk('已导出 JSON 备份（可日后「导入 / 恢复」）');
           break;
         }
         case 'install': {
@@ -316,7 +410,8 @@ export default {
             window.__installPrompt.prompt();
             const choice = await window.__installPrompt.userChoice;
             window.__installPrompt = null;
-            $('#installState').textContent = choice.outcome === 'accepted' ? '已发起安装' : '已取消';
+            $('#installState').textContent =
+              choice.outcome === 'accepted' ? '已发起安装' : '已取消';
           } else if (window.matchMedia('(display-mode: standalone)').matches) {
             toastOk('已在独立窗口中运行');
           } else {
@@ -338,6 +433,127 @@ export default {
           }
           break;
         }
+        case 'check-update': {
+          const sub = $('#updateSub');
+          if (window.Capacitor?.isNativePlatform?.()) {
+            try {
+              const m = await import('../services/liveupdate.js');
+              const r = await m.manualLiveCheck();
+              if (sub)
+                sub.textContent = r.available
+                  ? `发现 v${r.version}（下次启动生效）`
+                  : '已是最新版本';
+              if (r.available) toastOk(`已下载 v${r.version}，下次启动生效`);
+              else toastOk('已是最新版本');
+            } catch (err) {
+              toastError(`检查更新失败：${err?.message || err}`);
+            }
+          } else {
+            const r = await manualCheck();
+            if (sub && r && !r.error)
+              sub.textContent = r.available ? `发现新版本 v${r.version}` : '已是最新版本';
+          }
+          break;
+        }
+        case 'reminder-toggle': {
+          const on = !prefsStore.get('reminderEnabled');
+          if (on) {
+            const perm = await requestPermission();
+            if (perm !== 'granted') {
+              toastWarn(
+                perm === 'unsupported'
+                  ? '当前环境不支持系统通知'
+                  : '通知权限被拒绝，请在系统设置里允许'
+              );
+              return;
+            }
+          }
+          prefsStore.set({ reminderEnabled: on });
+          refreshReminderUI();
+          toastOk(on ? '已开启追光提醒' : '已关闭追光提醒');
+          break;
+        }
+        case 'reminder-test': {
+          const perm = await requestPermission();
+          if (perm !== 'granted') {
+            toastWarn('通知权限未开启，无法发送');
+            return;
+          }
+          addReminder({
+            title: '晓山青提醒',
+            body: '这是一条测试提醒，明早有好窗口时我会这样叫你。',
+            fireAt: Date.now() + 1500
+          });
+          toastOk('约 1.5 秒后发送测试提醒');
+          break;
+        }
+        case 'custom-add': {
+          const data = await formDialog({
+            title: '添加自定义山峰',
+            fields: [
+              { name: 'name', label: '山名', required: true, placeholder: '例如：塘朗山' },
+              {
+                name: 'lat',
+                label: '纬度',
+                type: 'number',
+                required: true,
+                placeholder: '22.58',
+                step: '0.0001'
+              },
+              {
+                name: 'lon',
+                label: '经度',
+                type: 'number',
+                required: true,
+                placeholder: '114.02',
+                step: '0.0001'
+              },
+              { name: 'elevation', label: '海拔（米）', type: 'number', placeholder: '430' },
+              { name: 'hours', label: '预计单程小时', type: 'number', placeholder: '3' },
+              {
+                name: 'difficulty',
+                label: '难度 1-5',
+                type: 'number',
+                min: 1,
+                max: 5,
+                placeholder: '3'
+              }
+            ],
+            submitText: '保存'
+          });
+          if (!data) break;
+          try {
+            addCustomMountain(data);
+            renderCustom();
+            toastOk('已添加，可在首页选山横排里看到');
+          } catch (err) {
+            toastError(err.message || '添加失败');
+          }
+          break;
+        }
+        case 'custom-nearest': {
+          try {
+            const pos = await getPosition();
+            const near = nearestMountains(pos.lat, pos.lon, 3);
+            $('#nearestList').innerHTML = near
+              .map(
+                (n) =>
+                  `<div class="list-row"><span class="list-row__main"><span class="list-row__title">${escapeHtml(
+                    n.mountain.name
+                  )}</span><span class="list-row__sub">约 ${(n.distance / 1000).toFixed(1)} km</span></span></div>`
+              )
+              .join('');
+            toastOk('已按当前位置排序');
+          } catch (err) {
+            toastWarn(err.message || '定位失败');
+          }
+          break;
+        }
+        case 'import-data': {
+          const input = $('#importFile');
+          if (input) input.click();
+          break;
+        }
         default:
           break;
       }
@@ -350,7 +566,116 @@ export default {
         ? '已安装'
         : '不可用';
 
+    const updateState = $('#updateState');
+    if (updateState) updateState.textContent = hasDesktopUpdater() ? '桌面自动更新' : 'GitHub 检查';
+
+    const refreshReminderUI = () => {
+      const btn = $('#reminderToggle');
+      const on = !!prefsStore.get('reminderEnabled');
+      if (btn) {
+        btn.textContent = on ? '已开启' : '开启';
+        btn.className = `btn btn--sm ${on ? 'btn--primary' : 'btn--ghost'}`;
+      }
+      const desc = $('#reminderDesc');
+      if (desc) {
+        desc.textContent = !notifySupported()
+          ? '当前环境不支持系统通知（桌面版 / 受支持浏览器可用）'
+          : on
+            ? '已开启：明早有好窗口时提前一晚提醒你（需保持通知权限）'
+            : '明早有好窗口时，提前一晚用系统通知提醒你';
+      }
+      const listHost = $('#remList');
+      if (listHost) {
+        const items = reminderList();
+        listHost.innerHTML = items.length
+          ? '<div class="muted" style="font-size:12px;margin-bottom:6px">待发送提醒</div>' +
+            items
+              .slice(0, 5)
+              .map(
+                (r) =>
+                  `<div class="list-row"><span class="list-row__main"><span class="list-row__title">${escapeHtml(
+                    r.title
+                  )}</span><span class="list-row__sub">${new Date(
+                    r.fireAt
+                  ).toLocaleString()}</span></span><button class="btn btn--sm btn--ghost" type="button" data-rem-remove="${r.id}">取消</button></div>`
+              )
+              .join('')
+          : '';
+      }
+    };
+
+    const renderCustom = () => {
+      const host = $('#customList');
+      if (!host) return;
+      const list = customMountains();
+      host.innerHTML = list.length
+        ? list
+            .map(
+              (m) =>
+                `<div class="list-row"><span class="list-row__icon">${icon(
+                  'mountain',
+                  18
+                )}</span><span class="list-row__main"><span class="list-row__title">${escapeHtml(
+                  m.name
+                )} <span class="muted" style="font-weight:400">${m.elevation}m</span></span><span class="list-row__sub">${escapeHtml(
+                  m.area
+                )} · ${m.lat.toFixed(4)}, ${m.lon.toFixed(
+                  4
+                )}</span></span><button class="btn btn--sm btn--ghost" type="button" data-custom-remove="${m.id}">删除</button></div>`
+            )
+            .join('')
+        : '<p class="field__hint">还没有自定义山峰。</p>';
+    };
+
+    const renderAchievements = async () => {
+      const host = $('#achieveList');
+      if (!host) return;
+      const list = await computeAchievements();
+      host.innerHTML = list
+        .map(
+          (a) =>
+            `<div class="setting-row" style="align-items:center">
+              <div class="setting-row__main">
+                <div class="setting-row__title" style="${a.earned ? '' : 'opacity:.55'}">${a.earned ? '🏅 ' : ''}${escapeHtml(a.title)}</div>
+                <div class="setting-row__desc">${escapeHtml(a.desc)} · ${a.value}/${a.goal}</div>
+              </div>
+              <div class="setting-row__tail muted">${a.earned ? '已达成' : '进行中'}</div>
+            </div>`
+        )
+        .join('');
+    };
+
+    const remThreshold = $('#remThreshold');
+    if (remThreshold) {
+      remThreshold.addEventListener('input', (e) => {
+        const v = Number(e.target.value) || 60;
+        prefsStore.set({ reminderThreshold: v });
+        const val = $('#remThVal');
+        if (val) val.textContent = String(v);
+      });
+    }
+
+    const importFile = $('#importFile');
+    if (importFile) {
+      importFile.addEventListener('change', async () => {
+        const file = importFile.files?.[0];
+        importFile.value = '';
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const r = await restoreBackup(text);
+          toastOk(`已恢复：轨迹 ${r.trails} 条，反馈 ${r.feedback} 条`);
+          setTimeout(() => location.reload(), 900);
+        } catch (err) {
+          toastError(err.message || '导入失败');
+        }
+      });
+    }
+
     refreshFeedback();
+    refreshReminderUI();
+    renderCustom();
+    renderAchievements();
 
     const off = bus.on('config:change', () => {});
     return () => off();

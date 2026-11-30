@@ -1,20 +1,29 @@
 /** 首页：只回答一个问题——最近哪个清晨值得上山 */
 import { icon } from '../core/icons.js';
-import { appState, ensureWeather, currentMountain, setMountain } from '../state.js';
+import { appState, ensureWeather, currentMountain, setMountain, setMyPosition } from '../state.js';
 import { loadWeather } from '../services/weather.js';
-import { bus, trailRepo } from '../core/store.js';
+import { bus, trailRepo, prefsStore } from '../core/store.js';
 import { formatDate, formatTime, formatDistance, relTime } from '../core/format.js';
-import { rankDays, advice, compensation, MODES, summitTemp } from '../services/chase.js';
-import { calibrationFor } from '../services/calibration.js';
+import { rankDays, advice, compensation, MODES, summitTemp, relativeDay } from '../services/chase.js';
+import { rankAcrossMountains } from '../services/mountainRank.js';
+import { calibrationFor, recordFeedback } from '../services/calibration.js';
 import { parseIntent, matchRoutes, describeIntent, QUICK_INTENTS } from '../services/intent.js';
 import { annualRecap, compareWithPrevious } from '../services/narrative.js';
 import { companionLine } from '../services/companion.js';
 import { sunTimes } from '../services/sun.js';
-import { MOUNTAINS } from '../data/mountains.js';
+import { allMountains, nearestMountains } from '../data/customMountains.js';
+import {
+  pendingCheckins,
+  logPrediction,
+  ymd,
+  dismissPrediction
+} from '../services/predictionLog.js';
+import { maybeAutoRemind } from '../services/reminder.js';
+import { getPosition } from '../services/geo.js';
 import { openSheet } from '../core/modal.js';
 import { navigate } from '../router.js';
 import { countUp, escapeHtml } from '../core/dom.js';
-import { toastWarn } from '../core/toast.js';
+import { toastWarn, toastOk } from '../core/toast.js';
 
 const MODE_ORDER = ['cloudsea', 'sunrise', 'stars'];
 
@@ -84,13 +93,17 @@ export default {
         </div>
 
         <div class="mountain-strip" id="mountainStrip" role="group" aria-label="选择山峰">
-          ${MOUNTAINS.map(
-            (mm) =>
-              `<button class="chip chip--sm${mm.id === m.id ? ' is-active' : ''}" type="button"
+          ${allMountains()
+            .map(
+              (mm) =>
+                `<button class="chip chip--sm${mm.id === m.id ? ' is-active' : ''}" type="button"
                 aria-pressed="${mm.id === m.id}" data-mountain-pick="${mm.id}"
                 title="${mm.area} · 海拔 ${mm.elevation}m">${mm.name}</button>`
-          ).join('')}
+            )
+            .join('')}
         </div>
+
+        <div class="nearest-hint" id="nearestHint" style="margin: 4px 0 12px" hidden></div>
 
         <div class="verdict__main">
           <div class="verdict__prob">
@@ -113,6 +126,26 @@ export default {
       </section>
 
       <div class="mini-modes" id="miniModes"></div>
+
+      <section class="section" id="rankSection">
+        <div class="section__head">
+          <div>
+            <h2 class="section__title">今晚 / 明早去哪座山</h2>
+            <p class="section__desc" id="rankDesc">全城山头按即时概率排序 · 点一座直接看详情</p>
+          </div>
+        </div>
+        <div class="segmented" style="margin-bottom:12px" id="rankModes">
+          ${['cloudsea', 'sunrise', 'stars']
+            .map(
+              (k, i) =>
+                `<button type="button" data-rank-mode="${k}" class="${i === 0 ? 'is-active' : ''}">${MODES[k].name}</button>`
+            )
+            .join('')}
+        </div>
+        <div class="card card--flush" id="rankList">
+          <div class="loading-inline"><span class="spinner"></span>正在计算全城山头…</div>
+        </div>
+      </section>
 
       <section class="section">
         <div class="section__head">
@@ -140,13 +173,15 @@ export default {
       <section class="section">
         <div class="section__head">
           <div>
-            <h2 class="section__title">三个功能</h2>
-            <p class="section__desc">能用的只有这三个，其他都下架了</p>
+            <h2 class="section__title">专注三件事</h2>
+            <p class="section__desc">追光、轨迹、天气——把这三件事做到能用</p>
           </div>
         </div>
         <div class="feature-grid feature-grid--3">
           ${FEATURES.map(
-            (f) => `<button class="feature ${f.tone ? `feature--${f.tone}` : ''}" type="button" data-go="${f.id}">
+            (
+              f
+            ) => `<button class="feature ${f.tone ? `feature--${f.tone}` : ''}" type="button" data-go="${f.id}">
               <span class="feature__icon">${icon(f.icon, 18)}</span>
               <span class="feature__name">${f.name}</span>
               <span class="feature__desc">${f.desc}</span>
@@ -172,6 +207,16 @@ export default {
         </div>
       </section>
 
+      <section class="section" id="checkinSection" hidden>
+        <div class="section__head">
+          <div>
+            <h2 class="section__title">昨日打卡</h2>
+            <p class="section__desc">昨天预测过的窗口去看了吗？一条真实结果就能帮模型更准</p>
+          </div>
+        </div>
+        <div id="checkinCard" style="display: grid; gap: 10px"></div>
+      </section>
+
       <footer class="center muted" style="font-size:11px;padding:10px 0 4px">
         晓山青 Viridiore · <span id="homeVersion">v2.0</span> · 无痕山林，只带走照片
       </footer>
@@ -191,6 +236,49 @@ export default {
       const pick = e.target.closest('[data-mountain-pick]');
       if (pick) {
         applyMountain(pick.dataset.mountainPick);
+        return;
+      }
+      const locate = e.target.closest('[data-nearest-locate]');
+      if (locate) {
+        locate.disabled = true;
+        getPosition()
+          .then((pos) => {
+            setMyPosition(pos);
+            renderNearest();
+          })
+          .catch((err) => toastWarn(err.message || '定位失败'))
+          .finally(() => {
+            if (locate) locate.disabled = false;
+          });
+        return;
+      }
+      const nearBtn = e.target.closest('[data-near]');
+      if (nearBtn) {
+        applyMountain(nearBtn.dataset.near);
+        return;
+      }
+      const ck = e.target.closest('[data-checkin]');
+      if (ck) {
+        const card = ck.closest('[data-pred]');
+        if (ck.dataset.checkin === 'skip') {
+          if (card?.dataset.pred) dismissPrediction(card.dataset.pred);
+          renderCheckin();
+          return;
+        }
+        if (card && card.dataset.mid) {
+          recordFeedback({
+            mountainId: card.dataset.mid,
+            mode: card.dataset.mode,
+            date: card.dataset.date,
+            predicted: Number(card.dataset.predicted) || 0,
+            observed: ck.dataset.checkin === '1'
+          })
+            .then(() => {
+              toastOk('已记录，谢谢你的反馈');
+              renderCheckin();
+            })
+            .catch(() => toastWarn('记录失败'));
+        }
         return;
       }
       if (e.target.closest('[data-action="mountain"]')) openMountainSheet();
@@ -213,7 +301,8 @@ export default {
             renderCompanion();
           })
           .catch((err) => {
-            $('#verdictSentence').innerHTML = `${escapeHtml(err.message || '仍然连不上')}。<br /><button class="btn btn--sm btn--ghost" type="button" data-action="retry-weather" style="margin-top:10px">再试一次</button>`;
+            $('#verdictSentence').innerHTML =
+              `${escapeHtml(err.message || '仍然连不上')}。<br /><button class="btn btn--sm btn--ghost" type="button" data-action="retry-weather" style="margin-top:10px">再试一次</button>`;
             toastWarn(err.message || '天气获取失败');
           });
       }
@@ -237,11 +326,32 @@ export default {
       if (!target) return;
 
       const p = target.probability;
-      const label = target.index === 0 ? '今天清晨' : target.index === 1 ? '明天清晨' : `${target.index} 天后`;
-      const dateObj = target.day.dateObj instanceof Date ? target.day.dateObj : new Date(target.day.date);
+      const label =
+        target.index === 0 ? '今天清晨' : target.index === 1 ? '明天清晨' : `${target.index} 天后`;
+      const dateObj =
+        target.day.dateObj instanceof Date ? target.day.dateObj : new Date(target.day.date);
       const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
 
-      $('#verdictKicker').innerHTML = `${icon('sparkles', 13)} ${label} · ${formatTime(sun.sunrise, false).slice(0, 5)} 前后`;
+      // 记录本地预测（供次日打卡）+ 若开启提醒且是好窗口，自动排一条提醒
+      logPrediction({
+        mountainId: mountain.id,
+        mode: 'cloudsea',
+        date: ymd(dateObj),
+        probability: p
+      });
+      if (prefsStore.get('reminderEnabled') && target.index >= 1) {
+        maybeAutoRemind({
+          mountainId: mountain.id,
+          mountainName: mountain.name,
+          mode: 'cloudsea',
+          date: ymd(dateObj),
+          probability: p,
+          threshold: prefsStore.get('reminderThreshold', 60)
+        });
+      }
+
+      $('#verdictKicker').innerHTML =
+        `${icon('sparkles', 13)} ${label} · ${formatTime(sun.sunrise, false).slice(0, 5)} 前后`;
       $('#verdictNum').textContent = '0';
       $('#verdictNum').dataset.target = String(p);
       countUp($('#verdictNum'), p, { duration: 700 });
@@ -251,8 +361,10 @@ export default {
       $('#verdictSentence').textContent = advice(target, 'cloudsea', mountain);
 
       const facts = [];
-      target.factors.slice(0, 2).forEach((f) => facts.push({ tone: f.tone, text: f.detail || `${f.label} ${f.value}` }));
-      if (target.probability >= 22) {
+      target.factors
+        .slice(0, 2)
+        .forEach((f) => facts.push({ tone: f.tone, text: f.detail || `${f.label} ${f.value}` }));
+      if (target.grade && target.grade.tone !== 'bad') {
         const temp = summitTemp(target.day, mountain.elevation);
         if (temp != null) facts.push({ tone: 'neutral', text: `山顶约 ${temp} ℃` });
       }
@@ -266,21 +378,26 @@ export default {
         )
         .join('');
 
-      $('#verdictFoot').textContent = `基准率 ${target.baseRate}% · 置信度 ${target.confidence.label} · ${
-        wx.providerName || '实时预报'
-      } ${formatTime(wx.updatedAt)} 更新 · 本机校准 ${calib?.n || 0} 条`;
+      $('#verdictFoot').textContent =
+        `基准率 ${target.baseRate}% · 置信度 ${target.confidence.label} · ${
+          wx.providerName || '实时预报'
+        } ${formatTime(wx.updatedAt)} 更新`;
 
       /* 三个模式横排 */
       const otherModes = MODE_ORDER.map((key) => {
         const r =
           key === 'cloudsea'
             ? target
-            : rankDays(wx.daily, key, { mountain, source: wx.source, calibration: calib }).all[target.index];
+            : rankDays(wx.daily, key, { mountain, source: wx.source, calibration: calib }).all[
+                target.index
+              ];
         return { key, name: MODES[key].name, prob: r?.probability ?? 0, icon: MODES[key].icon };
       });
       $('#miniModes').innerHTML = otherModes
         .map(
-          (o) => `<button class="mini-mode ${o.key === 'cloudsea' ? 'is-active' : ''}" type="button" data-mode="${o.key}">
+          (
+            o
+          ) => `<button class="mini-mode ${o.key === 'cloudsea' ? 'is-active' : ''}" type="button" data-mode="${o.key}">
             <span class="mini-mode__icon">${icon(o.icon, 15)}</span>
             <span class="mini-mode__name">${o.name}</span>
             <span class="mini-mode__prob">${o.prob}%</span>
@@ -289,8 +406,12 @@ export default {
         .join('');
 
       /* 补偿：今天不值得去，就给下一个窗口 */
-      const comp = compensation({ all: ranked.all, mode: 'cloudsea', todayProb: target.probability });
-      const show = target.probability < 55 && comp;
+      const comp = compensation({
+        all: ranked.all,
+        mode: 'cloudsea',
+        todayProb: target.probability
+      });
+      const show = target.grade && !['great', 'good'].includes(target.grade.tone) && comp;
       $('#compensateSection').hidden = !show;
       if (show) {
         $('#compensateCard').innerHTML = `
@@ -313,7 +434,12 @@ export default {
     /** 按山峰坐标取数；失败时退回城市天气，保证判断卡不空 */
     const fetchMountainWx = async (mountain, force = false) => {
       try {
-        return await loadWeather({ lat: mountain.lat, lon: mountain.lon, name: mountain.name, force });
+        return await loadWeather({
+          lat: mountain.lat,
+          lon: mountain.lon,
+          name: mountain.name,
+          force
+        });
       } catch (err) {
         if (cityWx) return cityWx;
         throw err;
@@ -351,7 +477,11 @@ export default {
     const buildWindow = (wx) => {
       if (!wx?.daily?.length) return null;
       const mountain = currentMountain();
-      const ranked = rankDays(wx.daily, 'cloudsea', { mountain, source: wx.source, calibration: calib });
+      const ranked = rankDays(wx.daily, 'cloudsea', {
+        mountain,
+        source: wx.source,
+        calibration: calib
+      });
       const target = pickTarget(ranked.all, mountain);
       if (!target) return null;
       const dateObj =
@@ -359,6 +489,8 @@ export default {
       const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
       return {
         probability: target.probability,
+        grade: target.grade,
+        verdict: target.verdict,
         index: target.index,
         mode: 'cloudsea',
         day: { dateObj, sunrise: sun.sunrise },
@@ -445,8 +577,9 @@ export default {
     /* ---------------- 山峰切换 ---------------- */
     function openMountainSheet() {
       const body = `<div class="list">
-        ${MOUNTAINS.map(
-          (mm) => `<button class="list-row" type="button" data-mountain="${mm.id}">
+        ${allMountains()
+          .map(
+            (mm) => `<button class="list-row" type="button" data-mountain="${mm.id}">
             <span class="list-row__icon">${icon('mountain', 18)}</span>
             <span class="list-row__main">
               <span class="list-row__title">${mm.name} <span class="muted" style="font-weight:400">${mm.elevation}m</span></span>
@@ -454,7 +587,8 @@ export default {
             </span>
             <span class="list-row__tail">${mm.id === appState.mountainId ? '当前' : ''}</span>
           </button>`
-        ).join('')}
+          )
+          .join('')}
       </div>`;
       const { el: sheet, close } = openSheet({ title: '换个山头', body });
       sheet.addEventListener('click', (e2) => {
@@ -512,8 +646,65 @@ export default {
       const cmp = compareWithPrevious(trails[0], trails[1]);
       if (cmp && trails[0]?.id) {
         const row = host.querySelector(`[data-trail="${trails[0].id}"] .list-row__sub`);
-        if (row) row.textContent = `${formatDistance((trails[0].stats?.distanceKm || 0) * 1000)} · ${cmp}`;
+        if (row)
+          row.textContent = `${formatDistance((trails[0].stats?.distanceKm || 0) * 1000)} · ${cmp}`;
       }
+    };
+
+    /* ---------------- 昨日打卡 + 就近推荐 ---------------- */
+    const renderCheckin = async () => {
+      const wrap = $('#checkinSection');
+      const host = $('#checkinCard');
+      if (!wrap || !host) return;
+      let pending = [];
+      try {
+        pending = await pendingCheckins();
+      } catch {
+        pending = [];
+      }
+      if (!pending.length) {
+        wrap.hidden = true;
+        host.innerHTML = '';
+        return;
+      }
+      wrap.hidden = false;
+      host.innerHTML = pending
+        .slice(0, 2)
+        .map((p) => {
+          const mm = allMountains().find((x) => x.id === p.mountainId);
+          const modeName = MODES[p.mode]?.name || p.mode;
+          return `<div class="card" data-pred="${p.id}" data-mid="${p.mountainId}" data-mode="${p.mode}" data-date="${p.date}" data-predicted="${p.predicted}" style="padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <div style="min-width:0">
+              <div style="font-weight:600">${escapeHtml(mm?.name || p.mountainId)} · ${escapeHtml(p.date)}</div>
+              <div class="muted" style="font-size:12px">当时预测 ${p.predicted}% · ${escapeHtml(modeName)}</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn--sm btn--primary" type="button" data-checkin="1">看到了</button>
+              <button class="btn btn--sm btn--ghost" type="button" data-checkin="0">白跑一趟</button>
+              <button class="btn btn--sm btn--ghost" type="button" data-checkin="skip">忽略</button>
+            </div>
+          </div>`;
+        })
+        .join('');
+    };
+
+    const renderNearest = () => {
+      const host = $('#nearestHint');
+      if (!host) return;
+      const pos = appState.myPosition;
+      if (!pos) {
+        host.hidden = false;
+        host.innerHTML = `<button class="chip chip--sm" type="button" data-nearest-locate="1">${icon('crosshair', 13)} 按定位推荐最近的山</button>`;
+        return;
+      }
+      const near = nearestMountains(pos.lat, pos.lon, 1)[0];
+      if (!near) {
+        host.hidden = true;
+        return;
+      }
+      const km = (near.distance / 1000).toFixed(1);
+      host.hidden = false;
+      host.innerHTML = `<button class="chip chip--sm" type="button" data-near="${near.mountain.id}">${icon('crosshair', 13)} 离我最近：${escapeHtml(near.mountain.name)} · ${km}km</button>`;
     };
 
     el.addEventListener('click', (e) => {
@@ -546,13 +737,66 @@ export default {
         $('#verdictNum').textContent = '--';
         $('#verdictGrade').textContent = '取数失败';
         $('#verdictKicker').innerHTML = `${icon('info', 13)} 没有数据`;
-        $('#verdictSentence').innerHTML = `${escapeHtml(err.message || '天气服务连不上')}。<br /><button class="btn btn--sm btn--ghost" type="button" data-action="retry-weather" style="margin-top:10px">重试</button>`;
+        $('#verdictSentence').innerHTML =
+          `${escapeHtml(err.message || '天气服务连不上')}。<br /><button class="btn btn--sm btn--ghost" type="button" data-action="retry-weather" style="margin-top:10px">重试</button>`;
         $('#verdictFacts').innerHTML = '';
         toastWarn(err.message || '天气获取失败');
       }
     }
 
+    /* ---------------- 今晚/明早去哪座山：全城 Top3 ---------------- */
+    const renderRank = async (rankMode) => {
+      const host = $('#rankList');
+      if (!host) return;
+      host.innerHTML = `<div class="loading-inline"><span class="spinner"></span>正在计算全城山头…</div>`;
+      try {
+        const rows = await rankAcrossMountains({ mode: rankMode });
+        const top = rows.filter((r) => Number.isFinite(r.probability)).slice(0, 3);
+        if (!top.length) {
+          host.innerHTML = `<div class="empty"><div class="empty__title">暂时算不出来</div><div class="empty__desc">天气数据未就绪，稍后再看</div></div>`;
+          return;
+        }
+        host.innerHTML = top
+          .map((r, i) => {
+            const dl = r.date
+              ? `${relativeDay(r.index, { dateObj: new Date(r.date) })}（${String(r.date).slice(5)}）`
+              : '';
+            const tone = r.grade?.tone || 'bad';
+            return `<button class="list-row rank-row" type="button" data-pick="${r.mountain.id}">
+              <span class="rank-row__no">${i + 1}</span>
+              <span class="list-row__main">
+                <span class="list-row__title">${escapeHtml(r.mountain.name)} <span class="muted" style="font-weight:400">${r.mountain.elevation}m</span></span>
+                <span class="list-row__sub">${escapeHtml(dl)} · ${escapeHtml(r.grade?.label || '')}</span>
+              </span>
+              <span class="rank-row__prob is-${tone}">${r.probability}%</span>
+            </button>`;
+          })
+          .join('');
+      } catch (err) {
+        host.innerHTML = `<div class="empty"><div class="empty__title">排行暂不可用</div><div class="empty__desc">${escapeHtml(err.message || '取数失败')}</div></div>`;
+      }
+    };
+
+    const rankModes = $('#rankModes');
+    rankModes?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-rank-mode]');
+      if (!btn) return;
+      rankModes
+        .querySelectorAll('[data-rank-mode]')
+        .forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderRank(btn.dataset.rankMode);
+    });
+    $('#rankList')?.addEventListener('click', (e) => {
+      const pick = e.target.closest('[data-pick]');
+      if (!pick) return;
+      setMountain(pick.dataset.pick);
+      navigate('chase');
+    });
+    renderRank('cloudsea');
+
     renderTrails();
+    renderNearest();
+    renderCheckin();
     $('#homeVersion').textContent = `v${__APP_VERSION__}`;
 
     return () => {

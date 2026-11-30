@@ -101,7 +101,8 @@ export function buildExportBundle(rows = [], meta = {}) {
 /** 校验一份外部 bundle；返回可入库的样本 */
 export function validateBundle(obj) {
   const errors = [];
-  if (!obj || typeof obj !== 'object') return { ok: false, errors: ['不是 JSON 对象'], samples: [] };
+  if (!obj || typeof obj !== 'object')
+    return { ok: false, errors: ['不是 JSON 对象'], samples: [] };
   if (obj.kind && obj.kind !== FEEDBACK_KIND) errors.push(`kind 不是 ${FEEDBACK_KIND}`);
   if (!Array.isArray(obj.samples)) errors.push('缺少 samples 数组');
   const raw = Array.isArray(obj.samples) ? obj.samples : [];

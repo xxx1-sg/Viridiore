@@ -70,7 +70,10 @@ async function request(host, path, params) {
       if (/deprecated/i.test(title)) {
         throw new WeatherError('和风已下线这个接口，请升级到新版接口。', 'DEPRECATED');
       }
-      throw new WeatherError(`接口返回 ${res.status}${title ? `（${title}）` : ''}`, `HTTP_${res.status}`);
+      throw new WeatherError(
+        `接口返回 ${res.status}${title ? `（${title}）` : ''}`,
+        `HTTP_${res.status}`
+      );
     }
 
     /*
@@ -136,11 +139,7 @@ const AIR_SPEC = [
 ];
 
 function pickChineseIndex(indexes = []) {
-  return (
-    indexes.find((i) => /cn-mee|qaqi|cn/i.test(String(i.code || ''))) ||
-    indexes[0] ||
-    null
-  );
+  return indexes.find((i) => /cn-mee|qaqi|cn/i.test(String(i.code || ''))) || indexes[0] || null;
 }
 
 /** 把 airquality/v1 的响应整理成界面直接能用的形状 */
@@ -152,7 +151,9 @@ export function normalizeAir(data) {
   const pollutants = AIR_SPEC.map((spec) => {
     const item = (data.pollutants || []).find((p) => p.code === spec.code);
     const value = Number(item?.concentration?.value);
-    const sub = (item?.subIndexes || []).find((s) => /cn-mee|qaqi/i.test(String(s.code || ''))) || item?.subIndexes?.[0];
+    const sub =
+      (item?.subIndexes || []).find((s) => /cn-mee|qaqi/i.test(String(s.code || ''))) ||
+      item?.subIndexes?.[0];
     return {
       key: spec.key,
       name: spec.name,
@@ -163,9 +164,7 @@ export function normalizeAir(data) {
   }).filter((p) => p.value !== null);
 
   const primaryRaw = idx.primaryPollutant?.name || idx.primaryPollutant?.code || '';
-  const primary =
-    /pm2p5/i.test(primaryRaw) ? 'PM2.5' :
-    primaryRaw ? String(primaryRaw) : null;
+  const primary = /pm2p5/i.test(primaryRaw) ? 'PM2.5' : primaryRaw ? String(primaryRaw) : null;
 
   const tone = aqiCategory(aqi).tone;
 
@@ -188,9 +187,7 @@ export function normalizeWarnings(data) {
   return alerts.map((a) => {
     const color = a.color;
     const severityColor =
-      color && Number.isFinite(color.red)
-        ? `rgb(${color.red}, ${color.green}, ${color.blue})`
-        : '';
+      color && Number.isFinite(color.red) ? `rgb(${color.red}, ${color.green}, ${color.blue})` : '';
     // v1 给的是 minor / moderate / severe / extreme，界面按首字母大写匹配
     const sev = String(a.severity || '').toLowerCase();
     const severity = sev ? sev[0].toUpperCase() + sev.slice(1) : '';
@@ -213,29 +210,41 @@ export function normalizeWarnings(data) {
 }
 
 export const qweather = {
-  now: (lon, lat) => request(apiHost(), '/v7/weather/now', { location: `${lon},${lat}`, lang: 'zh' }),
-  hourly24: (lon, lat) => request(apiHost(), '/v7/weather/24h', { location: `${lon},${lat}`, lang: 'zh' }),
-  daily7: (lon, lat) => request(apiHost(), '/v7/weather/7d', { location: `${lon},${lat}`, lang: 'zh' }),
+  now: (lon, lat) =>
+    request(apiHost(), '/v7/weather/now', { location: `${lon},${lat}`, lang: 'zh' }),
+  hourly24: (lon, lat) =>
+    request(apiHost(), '/v7/weather/24h', { location: `${lon},${lat}`, lang: 'zh' }),
+  daily7: (lon, lat) =>
+    request(apiHost(), '/v7/weather/7d', { location: `${lon},${lat}`, lang: 'zh' }),
 
   /** 空气质量：国控站实测，返回已归一化的对象（失败时为 null） */
   async air(lat, lon) {
-    const data = await request(apiHost(), `/airquality/v1/current/${lat.toFixed(4)}/${lon.toFixed(4)}`, {
-      lang: 'zh'
-    });
+    const data = await request(
+      apiHost(),
+      `/airquality/v1/current/${lat.toFixed(4)}/${lon.toFixed(4)}`,
+      {
+        lang: 'zh'
+      }
+    );
     return normalizeAir(data);
   },
 
   /** 气象预警：新版 weatheralert/v1，无预警时 alerts 为空数组 */
   async warnings(lat, lon) {
-    const data = await request(apiHost(), `/weatheralert/v1/current/${lat.toFixed(4)}/${lon.toFixed(4)}`, {
-      lang: 'zh'
-    });
+    const data = await request(
+      apiHost(),
+      `/weatheralert/v1/current/${lat.toFixed(4)}/${lon.toFixed(4)}`,
+      {
+        lang: 'zh'
+      }
+    );
     return { warning: normalizeWarnings(data) };
   },
 
   indices: (lon, lat) =>
     request(apiHost(), '/v7/indices/1d', { location: `${lon},${lat}`, type: '0', lang: 'zh' }),
-  sun: (lon, lat, date) => request(apiHost(), '/v7/astronomy/sun', { location: `${lon},${lat}`, date, lang: 'zh' }),
+  sun: (lon, lat, date) =>
+    request(apiHost(), '/v7/astronomy/sun', { location: `${lon},${lat}`, date, lang: 'zh' }),
   cityLookup: (keyword) => {
     const { host, path } = geoEndpoint();
     return request(host, path, { location: keyword, number: 8, lang: 'zh' });

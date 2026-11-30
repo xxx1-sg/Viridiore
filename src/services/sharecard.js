@@ -105,7 +105,7 @@ function fitLine(ctx, parts, maxWidth, sep = '  ·  ') {
  * @param {number} p.probability 追光概率（可选）
  * @param {string} p.sourceLabel 数据来源标注
  */
-export function renderCard({ narrative, mode = 'hike', probability = null, sourceLabel = '' }) {
+export function renderCard({ narrative, mode = 'hike', probability = null, sourceLabel = '', shareUrl = '' }) {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -171,7 +171,11 @@ export function renderCard({ narrative, mode = 'hike', probability = null, sourc
   ctx.font = `400 22px ${FONT_SANS}`;
   ctx.fillStyle = 'rgba(242,247,242,0.34)';
   ctx.textAlign = 'right';
-  ctx.fillText(meta.weather ? `${meta.weather}${meta.temp !== undefined ? ` ${meta.temp}℃` : ''}` : '', W - 72, 78);
+  ctx.fillText(
+    meta.weather ? `${meta.weather}${meta.temp !== undefined ? ` ${meta.temp}℃` : ''}` : '',
+    W - 72,
+    78
+  );
 
   /* 概率徽标（仅追光卡） */
   if (Number.isFinite(probability)) {
@@ -247,6 +251,14 @@ export function renderCard({ narrative, mode = 'hike', probability = null, sourc
   ctx.textAlign = 'right';
   ctx.fillText(meta.date || '', W - padX, footerY);
 
+  /* 分享链接：让保存下来的图片本身也带着入口，朋友看到可手动打开 */
+  if (shareUrl) {
+    ctx.textAlign = 'left';
+    ctx.font = `400 18px ${FONT_SANS}`;
+    ctx.fillStyle = PALETTE.inkFaint;
+    ctx.fillText(fitLine(ctx, [`打开：${shareUrl}`], maxW), padX, footerY + 26);
+  }
+
   return canvas;
 }
 
@@ -254,7 +266,8 @@ export function renderCard({ narrative, mode = 'hike', probability = null, sourc
 
 export function canvasToBlob(canvas) {
   return new Promise((resolve, reject) => {
-    if (canvas.toBlob) canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('导出失败'))), 'image/png');
+    if (canvas.toBlob)
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('导出失败'))), 'image/png');
     else reject(new Error('当前环境不支持导出图片'));
   });
 }

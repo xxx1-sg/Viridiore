@@ -149,7 +149,8 @@ function segDist(px, py, ax, ay, bx, by) {
 
 function nearPolyline(px, py, poly, width) {
   for (let i = 0; i < poly.length - 1; i++) {
-    if (segDist(px, py, poly[i][0], poly[i][1], poly[i + 1][0], poly[i + 1][1]) < width) return true;
+    if (segDist(px, py, poly[i][0], poly[i][1], poly[i + 1][0], poly[i + 1][1]) < width)
+      return true;
   }
   return false;
 }

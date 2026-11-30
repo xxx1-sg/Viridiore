@@ -70,7 +70,11 @@ async function main() {
     try {
       wx = await fetchOpenMeteo(mountain.lat, mountain.lon, mountain.name);
     } catch (err) {
-      skipped.push({ mountainId: mountain.id, mountain: mountain.name, error: err?.message || String(err) });
+      skipped.push({
+        mountainId: mountain.id,
+        mountain: mountain.name,
+        error: err?.message || String(err)
+      });
       log(`  ! ${mountain.name} 取数失败：${err?.message || err}`);
       // 被限流时不要继续硬撞
       await new Promise((r) => setTimeout(r, 1500));
@@ -147,7 +151,9 @@ async function main() {
     const best = entries
       .filter((e) => e.mountainId === mountain.id && e.mode === 'cloudsea')
       .sort((a, b) => b.probability - a.probability)[0];
-    log(`  · ${mountain.name}（${mountain.elevation} m）云海最高 ${best?.probability ?? '--'}% ${best?.date || ''}`);
+    log(
+      `  · ${mountain.name}（${mountain.elevation} m）云海最高 ${best?.probability ?? '--'}% ${best?.date || ''}`
+    );
   }
 
   const payload = {
@@ -159,7 +165,9 @@ async function main() {
     modelVersion,
     ruleVersion: RULE_VERSION,
     provider: 'open-meteo',
-    horizonDays: totalDays ? Math.round(totalDays / Math.max(1, MOUNTAINS.length - skipped.length)) : 0,
+    horizonDays: totalDays
+      ? Math.round(totalDays / Math.max(1, MOUNTAINS.length - skipped.length))
+      : 0,
     range: { from: addDays(runDate, 0), to: null },
     prev,
     prevFile,
@@ -176,12 +184,16 @@ async function main() {
   const digest = sha256(JSON.stringify(payload)).slice(0, 12);
 
   log(`\n写入 data/forecast/${runDate}.json`);
-  log(`  ${payload.counts.mountains} 座山 · ${entries.length} 条预测 · 模型 ${modelVersion} · 规则 v${RULE_VERSION}`);
+  log(
+    `  ${payload.counts.mountains} 座山 · ${entries.length} 条预测 · 模型 ${modelVersion} · 规则 v${RULE_VERSION}`
+  );
   log(`  prev ${prev ? `${prev.slice(0, 12)}（${prevFile}）` : '无（首条记录）'}`);
   log(`  self ${digest}`);
 
   if (skipped.length) {
-    log(`\n  ${skipped.length} 座山取数失败，已记入 skipped：${skipped.map((s) => s.name).join('、')}`);
+    log(
+      `\n  ${skipped.length} 座山取数失败，已记入 skipped：${skipped.map((s) => s.name).join('、')}`
+    );
   }
 }
 

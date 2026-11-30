@@ -98,7 +98,9 @@ export function buildNarrative({ trail = {}, weather = null, mountain = {}, mode
       time: formatTime(start, false).slice(0, 5),
       place,
       elevation,
-      coord: trail.points?.[0] ? `${trail.points[0].lat.toFixed(4)}, ${trail.points[0].lon.toFixed(4)}` : '',
+      coord: trail.points?.[0]
+        ? `${trail.points[0].lat.toFixed(4)}, ${trail.points[0].lon.toFixed(4)}`
+        : '',
       temp: now.temp,
       weather: now.text || ''
     }
@@ -169,11 +171,15 @@ export async function refineWithLLM(narrative, llmAnswer) {
   if (typeof llmAnswer !== 'function') return narrative;
   try {
     const text = await llmAnswer({
-      system: '你是户外记录者。只做润色，不得添加原文没有的事实、数字或地点。输出一句话，不超过 60 字。',
+      system:
+        '你是户外记录者。只做润色，不得添加原文没有的事实、数字或地点。输出一句话，不超过 60 字。',
       user: `润色下面这句话，保持事实不变：\n${narrative.headline}`
     });
-    const clean = String(text || '').trim().replace(/^["「]|["」]$/g, '');
-    if (clean.length >= 12 && clean.length <= 90) return { ...narrative, headline: clean, refined: true };
+    const clean = String(text || '')
+      .trim()
+      .replace(/^["「]|["」]$/g, '');
+    if (clean.length >= 12 && clean.length <= 90)
+      return { ...narrative, headline: clean, refined: true };
   } catch {
     /* 静默失败，用模板 */
   }

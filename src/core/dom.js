@@ -6,13 +6,17 @@ export const qs = (sel, root = document) => root.querySelector(sel);
 export const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 export function escapeHtml(str) {
-  return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
+  return String(str == null ? '' : str).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[c]
+  );
 }
 
 /** 事件委托：在 root 上监听，匹配 [data-action] */
@@ -75,4 +79,5 @@ export function countUp(el, to, { duration = 700, decimals = 0, suffix = '' } = 
 }
 
 export const isTouch = () =>
-  typeof window !== 'undefined' && (window.matchMedia('(hover: none)').matches || 'ontouchstart' in window);
+  typeof window !== 'undefined' &&
+  (window.matchMedia('(hover: none)').matches || 'ontouchstart' in window);

@@ -2,14 +2,30 @@
 import { icon, weatherIcon } from '../core/icons.js';
 import { appState, currentMountain, setMountain, setMyPosition } from '../state.js';
 import { loadWeather } from '../services/weather.js';
-import { rankDays, advice, compensation, MODES, summitTemp, relativeDay, isWindowPast } from '../services/chase.js';
+import {
+  rankDays,
+  advice,
+  compensation,
+  MODES,
+  summitTemp,
+  relativeDay,
+  isWindowPast
+} from '../services/chase.js';
 import { calibrationFor, recordFeedback } from '../services/calibration.js';
 import { sunTimes, sunriseAzimuth, facingSlopeLabel } from '../services/sun.js';
 import { buildNarrative } from '../services/narrative.js';
 import { renderCard, downloadCard, shareCard } from '../services/sharecard.js';
 import { buildTravelPlan } from '../services/travel.js';
 import { getPosition } from '../services/geo.js';
-import { MOUNTAINS } from '../data/mountains.js';
+import { allMountains } from '../data/customMountains.js';
+import { trailheadInfo } from '../data/trailheads.js';
+import { sharePlanCard } from '../services/planCard.js';
+import { buildChaseUrl, readChaseParams } from '../services/shareLink.js';
+import { drawQr } from '../services/qr.js';
+import { copyText } from '../services/exporter.js';
+import { logPrediction, ymd } from '../services/predictionLog.js';
+import { maybeAutoRemind } from '../services/reminder.js';
+import { prefsStore } from '../core/store.js';
 import { formatTime, formatDate } from '../core/format.js';
 import { openSheet, openModal } from '../core/modal.js';
 import { toastError, toastOk, toastWarn } from '../core/toast.js';
@@ -17,18 +33,22 @@ import { escapeHtml } from '../core/dom.js';
 
 const RING_R = 34;
 const CIRC = 2 * Math.PI * RING_R;
-
-function ringSvg(prob) {
+function ringSvg(prob, tone) {
   const offset = CIRC * (1 - prob / 100);
-  const color = prob >= 72 ? '#f0bb7f' : prob >= 55 ? '#e5a457' : prob >= 38 ? '#9dbd9f' : '#7d8f83';
+  const color =
+    tone === 'great'
+      ? '#f0bb7f'
+      : tone === 'good'
+        ? '#e5a457'
+        : tone === 'fair'
+          ? '#9dbd9f'
+          : '#7d8f83';
   return `<svg width="84" height="84" viewBox="0 0 84 84">
     <circle cx="42" cy="42" r="${RING_R}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="5"/>
     <circle cx="42" cy="42" r="${RING_R}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"
       stroke-dasharray="${CIRC}" stroke-dashoffset="${offset}" style="transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)"/>
   </svg>`;
 }
-
-const todayKey = () => new Date().toISOString().slice(0, 10);
 
 export default {
   id: 'chase',
@@ -50,12 +70,14 @@ export default {
       </div>
 
       <div class="mountain-strip" id="chaseMountainStrip" role="group" aria-label="选择山峰">
-        ${MOUNTAINS.map(
-          (mm) =>
-            `<button class="chip chip--sm${mm.id === m.id ? ' is-active' : ''}" type="button"
+        ${allMountains()
+          .map(
+            (mm) =>
+              `<button class="chip chip--sm${mm.id === m.id ? ' is-active' : ''}" type="button"
               aria-pressed="${mm.id === m.id}" data-mountain-pick="${mm.id}"
               title="${mm.area} · 海拔 ${mm.elevation}m">${mm.name}</button>`
-        ).join('')}
+          )
+          .join('')}
       </div>
 
       <div class="segmented" style="margin-bottom:16px" id="chaseModes">
@@ -156,7 +178,7 @@ export default {
       <section class="section">
         <div class="feedback-card">
           <div class="feedback-card__text">
-            <strong>今天这趟看到了吗</strong>
+            <strong id="chaseFeedbackTitle">这一趟看到了吗</strong>
             <span>一次点击，让下一次的百分比更准。数据只留在本机。</span>
           </div>
           <div class="feedback-card__actions">
@@ -169,6 +191,9 @@ export default {
       <section class="section">
         <button class="btn btn--dawn btn--block btn--lg" type="button" data-action="share">
           ${icon('share', 17)} 生成预测卡
+        </button>
+        <button class="btn btn--ghost btn--block" type="button" data-action="plan-share" style="margin-top:10px">
+          ${icon('share', 17)} 分享上山计划
         </button>
       </section>
     `;
@@ -183,11 +208,25 @@ export default {
     let loadSeq = 0;
     let lastBest = null;
 
-    const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('mode');
+    // 支持分享链接：#/chase?m=<山id>&k=<模式>&d=YYYYMMDD
+    const route = readChaseParams();
+    const rawMode = new URLSearchParams(location.hash.split('?')[1] || '').get('mode');
+    const requested = route.mode && MODES[route.mode] ? route.mode : rawMode;
     if (requested && MODES[requested]) {
       mode = requested;
-      el.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === mode));
+      el.querySelectorAll('[data-mode]').forEach((b) =>
+        b.classList.toggle('is-active', b.dataset.mode === mode)
+      );
     }
+    if (route.mountainId && allMountains().some((m) => m.id === route.mountainId)) {
+      setMountain(route.mountainId);
+      el.querySelectorAll('[data-mountain-pick]').forEach((b) => {
+        const on = b.dataset.mountainPick === route.mountainId;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    let requestedDate = route.date;
 
     /* ---------------- 渲染 ---------------- */
     const render = () => {
@@ -197,13 +236,23 @@ export default {
       $('#chaseMeta').textContent = `海拔 ${mountain.elevation}m · ${mountain.area}`;
 
       const now = Date.now();
-      // 跳过已经过去的当日窗口（云海/日出：日出已过；星空按今晚算，不判过期）
+      // 跳过已经过去的当日窗口；若分享链接指定了日期，优先显示那一天（未过期时）
+      const pinned =
+        requestedDate &&
+        ranked.all.find(
+          (d) =>
+            String(d.day.date) === requestedDate &&
+            !isWindowPast(d.day, d.index, mode, mountain, now)
+        );
       const best =
-        ranked.ranked.find((d) => !isWindowPast(d.day, d.index, mode, mountain, now)) || ranked.ranked[0];
+        pinned ||
+        ranked.ranked.find((d) => !isWindowPast(d.day, d.index, mode, mountain, now)) ||
+        ranked.ranked[0];
       if (!best) return;
       lastBest = best;
+      requestedDate = null; // 链接里的日期只用一次，之后切模式/切山回到「最佳窗口」
 
-      $('#chaseRing').innerHTML = ringSvg(best.probability);
+      $('#chaseRing').innerHTML = ringSvg(best.probability, best.grade.tone);
       const probNode = document.createElement('div');
       probNode.className = 'chase-score__prob';
       probNode.id = 'chaseProb';
@@ -215,10 +264,38 @@ export default {
       const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
       const az = sunriseAzimuth(dateObj, mountain.lat);
 
+      // 记录本地预测（供次日打卡）+ 好窗口且开启提醒时自动排提醒
+      logPrediction({
+        mountainId: mountain.id,
+        mode,
+        date: ymd(dateObj),
+        probability: best.probability
+      });
+      if (prefsStore.get('reminderEnabled') && best.index >= 1) {
+        maybeAutoRemind({
+          mountainId: mountain.id,
+          mountainName: mountain.name,
+          mode,
+          date: ymd(dateObj),
+          probability: best.probability,
+          threshold: prefsStore.get('reminderThreshold', 60)
+        });
+      }
+
       $('#chaseBestK').textContent =
-        mode === 'stars' ? '最佳夜空' : `${relativeDay(best.index, best.day)} · ${formatTime(sun.sunrise)} 前后`;
+        mode === 'stars'
+          ? '最佳夜空'
+          : `${relativeDay(best.index, best.day)} · ${formatTime(sun.sunrise)} 前后`;
       $('#chaseBest').textContent = `${best.probability}% · ${best.verdict}`;
       $('#chaseSentence').textContent = advice(best, mode, mountain);
+
+      // 反馈卡文案跟随高亮日，避免"推荐后天却问今天这趟"
+      const fbTitle = $('#chaseFeedbackTitle');
+      if (fbTitle) {
+        fbTitle.textContent = `${relativeDay(best.index, best.day)}（${String(best.day.date).slice(
+          5
+        )}）这趟看到了吗`;
+      }
 
       /* 七天 */
       const order = [...ranked.all];
@@ -231,21 +308,21 @@ export default {
             <span class="chase-day__date">${label}<small>${String(d.day.date).slice(5)}${past ? ' · 已过' : ''}</small></span>
             <span class="chase-day__icon">${weatherIcon(d.day.codeDay, 22)}</span>
             <span class="chase-day__bar"><span style="width:${d.probability}%"></span></span>
-            <span class="chase-day__score ${d.probability >= 55 ? 'is-high' : ''}">${d.probability}%</span>
+            <span class="chase-day__score ${d.grade && (d.grade.tone === 'great' || d.grade.tone === 'good') ? 'is-high' : ''}">${d.probability}%</span>
           </div>`;
         })
         .join('');
 
       $('#chaseWindowDesc').textContent = `${MODES[mode].name} · 基准率 ${best.baseRate}% · ${
         wx.providerName || '实时预报'
-      } ${formatTime(wx.updatedAt)} 更新 · 本机校准 ${calib?.n || 0} 条`;
+      }`;
 
-      /* 证据链 */
-      const rows = ranked.all[0].index === 0 ? ranked.all[0].factors : best.factors;
-      const target = ranked.all.find((d) => d.index === 0) || best;
-      $('#chaseEvidenceDesc').textContent = `以${
-        target.index === 0 ? '今天' : '最佳日'
-      }为例，共 ${target.factors.length} 项因子`;
+      /* 证据链：跟随当前高亮的"最佳窗口"，保证大数字与依据是同一天，
+         否则会出现"主卡显示后天 15%、依据却是今天因子"的算不平。 */
+      const target = best;
+      $('#chaseEvidenceDesc').textContent = `${relativeDay(target.index, target.day)}（${String(
+        target.day.date
+      ).slice(5)}）· 共 ${target.factors.length} 项因子`;
       $('#chaseFactors').innerHTML = `<div class="factor-list">
         ${target.factors
           .map(
@@ -267,7 +344,8 @@ export default {
       $('#chaseSunset').textContent = sun.sunset ? formatTime(sun.sunset) : '--:--';
       $('#chaseAzimuth').textContent = `${Math.round(az)}°`;
       $('#chaseSlope').textContent = facingSlopeLabel(az);
-      $('#chaseRoute').textContent = `${mountain.route.distance} km / 爬升 ${mountain.route.ascent} m / 约 ${mountain.route.hours} h`;
+      $('#chaseRoute').textContent =
+        `${mountain.route.distance} km / 爬升 ${mountain.route.ascent} m / 约 ${mountain.route.hours} h`;
       $('#chaseSeason').textContent = mountain.season;
 
       const conf = target.confidence;
@@ -279,7 +357,7 @@ export default {
 
       /* 补偿：概率低的时候给下一个窗口 */
       const comp = compensation({ all: ranked.all, mode, todayProb: ranked.all[0]?.probability });
-      if (ranked.all[0] && ranked.all[0].probability < 50 && comp) {
+      if (ranked.all[0] && !['great', 'good'].includes(ranked.all[0].grade?.tone) && comp) {
         $('#chaseSentence').textContent += ` ${comp.text}`;
       }
 
@@ -366,13 +444,29 @@ export default {
           </div>`
         : '';
 
+      const th = trailheadInfo(mountain.id);
+      const facilities = [
+        ['停车', mountain.travel?.drive?.parking || ''],
+        ['门票', th.ticket],
+        ['水源', th.water],
+        ['厕所', th.toilet]
+      ].filter(([, v]) => v);
+      const facilitiesHtml = `<div class="travel-sub">
+          <div class="travel-sub__title">${icon('info', 14)} 登山口信息</div>
+          <ul class="travel-list">${facilities
+            .map(([k, v]) => `<li><b>${k}</b>：${escapeHtml(v)}</li>`)
+            .join('')}</ul>
+          <div class="muted" style="font-size:11px;margin-top:4px">${escapeHtml(th.note)}</div>
+        </div>`;
+
       const warnHtml = tp.warnings.length
         ? `<div class="travel-warns">${tp.warnings
             .map(
-              (w) => `<div class="travel-warn is-${w.tone}">${icon(
-                w.tone === 'warn' ? 'alert' : 'info',
-                14
-              )}<span>${escapeHtml(w.text)}</span></div>`
+              (w) =>
+                `<div class="travel-warn is-${w.tone}">${icon(
+                  w.tone === 'warn' ? 'alert' : 'info',
+                  14
+                )}<span>${escapeHtml(w.text)}</span></div>`
             )
             .join('')}</div>`
         : '';
@@ -405,6 +499,7 @@ export default {
         <div class="travel__timeline">${timelineHtml || '<p class="muted">暂无可用时间信息</p>'}</div>
         <div class="travel__modes">${modesHtml}</div>
         ${trailheadsHtml}
+        ${facilitiesHtml}
       `;
 
       const advice = $('#travelAdvice');
@@ -420,7 +515,8 @@ export default {
 
       const desc = $('#travelDesc');
       if (desc) {
-        desc.textContent = mode === 'stars' ? '按夜间观星安排，从出发地到山顶' : '从出发地到登山口，再到山顶';
+        desc.textContent =
+          mode === 'stars' ? '按夜间观星安排，从出发地到山顶' : '从出发地到登山口，再到山顶';
       }
     };
 
@@ -448,7 +544,12 @@ export default {
       $('#chaseWindowDesc').textContent = '正在获取山区天气…';
       try {
         const c = await calibrationFor(mountain.id, reqMode);
-        const data = await loadWeather({ lat: mountain.lat, lon: mountain.lon, name: mountain.name, force });
+        const data = await loadWeather({
+          lat: mountain.lat,
+          lon: mountain.lon,
+          name: mountain.name,
+          force
+        });
         if (seq !== loadSeq) return;
         calib = c;
         wx = data;
@@ -468,16 +569,16 @@ export default {
     /* ---------------- 预测卡 ---------------- */
     const makeCard = () => {
       const mountain = currentMountain();
-      const best = ranked.ranked[0];
+      const best = lastBest || ranked.ranked[0];
       const dateObj = best.day.dateObj instanceof Date ? best.day.dateObj : new Date(best.day.date);
       const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
       const az = sunriseAzimuth(dateObj, mountain.lat);
       const temp = summitTemp(best.day, mountain.elevation);
 
       const narrative = {
-        headline: `${dateObj.getMonth() + 1} 月 ${dateObj.getDate()} 日 ${formatTime(sun.sunrise)}，${mountain.name}${
-          facingSlopeLabel(az)
-        }，看到${MODES[mode].name}概率 ${best.probability}%。`,
+        headline: `${dateObj.getMonth() + 1} 月 ${dateObj.getDate()} 日 ${formatTime(sun.sunrise)}，${mountain.name}${facingSlopeLabel(
+          az
+        )}，看到${MODES[mode].name}概率 ${best.probability}%。`,
         detail: `山顶约 ${temp} ℃`,
         tags: [MODES[mode].name, `${best.probability}%`, best.grade.label],
         meta: {
@@ -491,25 +592,38 @@ export default {
         }
       };
 
+      const shareUrl = buildChaseUrl({ mountainId: mountain.id, mode, date: best.day.date });
+
       const canvas = renderCard({
         narrative,
         mode,
         probability: best.probability,
-        sourceLabel: `${wx.providerName || '实时预报'} · ${formatTime(wx.updatedAt)} 更新`
+        sourceLabel: `${wx.providerName || '实时预报'} · ${formatTime(wx.updatedAt)} 更新`,
+        shareUrl
       });
 
       openModal({
         title: '预测卡',
-        desc: '明天带着这张图上山，回来对照',
+        desc: '明天带着这张图上山，回来对照；也让朋友扫码看同一天同一座山',
         wide: true,
-        body: `<div class="card-preview"><canvas id="cardCanvas"></canvas></div>`,
+        body: `<div class="card-preview"><canvas id="cardCanvas"></canvas></div>
+          <div class="share-qr" id="shareQr">
+            <canvas id="qrCanvas"></canvas>
+            <div class="share-qr__text">
+              <b>扫码 / 打开这张预测</b>
+              <span style="word-break:break-all">${escapeHtml(shareUrl)}</span>
+            </div>
+          </div>`,
         actions: [
           {
             label: '分享',
             variant: 'primary',
             close: false,
             onClick: async () => {
-              const ok = await shareCard(canvas, { title: '晓山青 · 预测卡', text: narrative.headline });
+              const ok = await shareCard(canvas, {
+                title: '晓山青 · 预测卡',
+                text: `${narrative.headline}\n${shareUrl}`
+              });
               if (!ok) {
                 await downloadCard(canvas, `晓山青-预测-${best.day.date}.png`);
                 toastOk('已保存图片');
@@ -517,7 +631,17 @@ export default {
             }
           },
           {
+            label: '复制链接',
+            variant: 'ghost',
+            close: false,
+            onClick: async () => {
+              const ok = await copyText(shareUrl);
+              toastOk(ok ? '链接已复制，发给朋友即可打开' : '复制失败，请手动长按链接');
+            }
+          },
+          {
             label: '保存图片',
+            variant: 'ghost',
             close: false,
             onClick: async () => {
               await downloadCard(canvas, `晓山青-预测-${best.day.date}.png`);
@@ -527,22 +651,59 @@ export default {
         ],
         onMount: (modalEl) => {
           const host = modalEl.querySelector('#cardCanvas');
-          if (!host) return;
-          host.width = canvas.width;
-          host.height = canvas.height;
-          host.getContext('2d').drawImage(canvas, 0, 0);
+          if (host) {
+            host.width = canvas.width;
+            host.height = canvas.height;
+            host.getContext('2d').drawImage(canvas, 0, 0);
+          }
+          const qrCanvas = modalEl.querySelector('#qrCanvas');
+          const qrWrap = modalEl.querySelector('#shareQr');
+          if (qrCanvas && qrWrap) {
+            const ok = drawQr(qrCanvas, shareUrl, { pixelSize: 168 });
+            if (!ok) qrWrap.hidden = true; // 链接过长等，退回只显示文字链接
+          }
         }
+      });
+    };
+
+    /* ---------------- 分享上山计划 ---------------- */
+    const sharePlan = () => {
+      const mountain = currentMountain();
+      const best = lastBest;
+      if (!best) return;
+      const dateObj = best.day.dateObj instanceof Date ? best.day.dateObj : new Date(best.day.date);
+      const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
+      const from = appState.myPosition || appState.location;
+      let plan = null;
+      try {
+        plan = buildTravelPlan({ mountain, day: best.day, mode, from }).plan;
+      } catch {
+        plan = null;
+      }
+      sharePlanCard({
+        mountainName: mountain.name,
+        area: mountain.area,
+        date: best.day.date,
+        modeName: MODES[mode].name,
+        probability: best.probability,
+        gradeLabel: best.grade?.label || '',
+        bestTime: mode === 'stars' ? '日落后' : sun.sunrise ? formatTime(sun.sunrise) : '--:--',
+        departure: plan?.homeAt ? formatTime(plan.homeAt) : '--:--',
+        trailhead: plan?.trailheadAt ? formatTime(plan.trailheadAt) : '--:--',
+        gear: (mountain.travel?.gear || []).slice(0, 4)
       });
     };
 
     /* ---------------- 反馈 ---------------- */
     const submitFeedback = async (observed) => {
-      const target = ranked.all.find((d) => d.index === 0);
+      const target = lastBest;
       if (!target) return;
+      const d =
+        target.day.dateObj instanceof Date ? target.day.dateObj : new Date(target.day.date);
       await recordFeedback({
         mountainId: currentMountain().id,
         mode,
-        date: todayKey(),
+        date: ymd(d),
         predicted: target.probability,
         observed,
         source: wx.source
@@ -572,8 +733,9 @@ export default {
 
     const openMountainSheet = () => {
       const body = `<div class="list">
-        ${MOUNTAINS.map(
-          (m) => `<button class="list-row" type="button" data-mountain="${m.id}">
+        ${allMountains()
+          .map(
+            (m) => `<button class="list-row" type="button" data-mountain="${m.id}">
             <span class="list-row__icon">${icon('mountain', 18)}</span>
             <span class="list-row__main">
               <span class="list-row__title">${m.name} <span class="muted" style="font-weight:400">${m.elevation}m</span></span>
@@ -581,7 +743,8 @@ export default {
             </span>
             <span class="list-row__tail">${m.id === appState.mountainId ? '当前' : ''}</span>
           </button>`
-        ).join('')}
+          )
+          .join('')}
       </div>`;
       const { el: sheet, close } = openSheet({ title: '选择山峰', body });
       sheet.addEventListener('click', (e) => {
@@ -603,7 +766,9 @@ export default {
       const modeBtn = e.target.closest('[data-mode]');
       if (modeBtn) {
         mode = modeBtn.dataset.mode;
-        el.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('is-active', b === modeBtn));
+        el.querySelectorAll('[data-mode]').forEach((b) =>
+          b.classList.toggle('is-active', b === modeBtn)
+        );
         load(false);
         return;
       }
@@ -622,6 +787,10 @@ export default {
       if (action.dataset.action === 'share') {
         if (!ranked) return toastWarn('数据还没加载完');
         makeCard();
+      }
+      if (action.dataset.action === 'plan-share') {
+        if (!lastBest) return toastWarn('数据还没加载完');
+        sharePlan();
       }
     });
 

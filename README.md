@@ -4,7 +4,7 @@
 
 四端同源（浏览器 PWA / Windows / Android / iOS），离线可用。
 
-![version](https://img.shields.io/badge/version-2.6.0-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
+![version](https://img.shields.io/badge/version-2.6.9-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/xxx1-sg/Viridiore/main/docs/screenshots/cover.png" alt="晓山青 Viridiore" width="720" />
@@ -29,28 +29,13 @@
 
 | 指标 | 数值 |
 | --- | --- |
-| 已记录预测 | 6699 条 |
-| 已对账 | 3197 条（27 天） |
-| 待对账 | 0 天 |
-| 命中率 | 15% |
-| **Brier** | **0.125**（越低越好，0.25 = 永远说 50%） |
-| 对账截至 | 2026-11-28 |
+| 已记录预测 | 504 条 |
+| 已对账 | 0 条（0 天） |
+| 待对账 | 1 天 |
+| 命中率 | — |
+| **Brier** | **—**（越低越好，0.25 = 永远说 50%） |
 
-按提前量：
-
-| 提前量 | 样本 | 平均预测 | 实际成立 | Brier |
-| --- | --- | --- | --- | --- |
-| 当天/次日 | 990 | 20% | 16% | 0.124 |
-| 提前 2–3 天 | 926 | 21% | 14% | 0.109 |
-| 提前 4–6 天 | 1281 | 21% | 13% | 0.137 |
-
-按模式：
-
-| 模式 | 样本 | 平均预测 | 实际成立 | Brier |
-| --- | --- | --- | --- | --- |
-| 云海 | 854 | 13% | 4% | 0.061 |
-| 日出 | 854 | 30% | 26% | 0.192 |
-| 星空 | 1489 | 20% | 14% | 0.122 |
+⏳ **样本积累中**：ERA5 归档约延迟 5 天，首批对账在预测日 +5 天左右才到位。在此之前这里只显示「待对账」，不填任何编造的数字。
 
 <!-- SCORECARD:END -->
 
@@ -76,7 +61,7 @@ v2.0 之前它想做的事情太多：SOS、队友位置、气压计、装备清
 | 海拔 | 山越高越容易穿出云层 | 对 800 m 以上的峰给小幅加成 |
 | 月度基准率 | 华南云海集中在 11—3 月 | 不问月份的模型都是耍流氓 |
 
-输出结构是 `logit(P) = logit(月度基准率) + Σ 各项证据`，最后转回概率。v2.6 起在最后再加一层**回测拟合的保序校准** p = sigmoid(a·logit(p) + b)，系数来自 1,224 条 ERA5 对账（见 `data/calibration.json` 与 `scripts/forecast/calibrate.mjs`）。界面上同时展示**基准率**和**置信度**，并把每一项加减拉出来给人看——用户有权反驳。
+输出结构是 `logit(P) = logit(月度基准率) + Σ 各项证据`，最后转回概率。界面上同时展示**基准率**和**置信度**，并把每一项加减拉出来给人看——用户有权反驳。
 
 **反馈校准**：用户每次上山后点一下「看到了 / 白跑一趟」，就是一条带标签的样本。样本用收缩估计（`n/(n+8)`）逐步修正概率，全部存在本机 IndexedDB，不上传、不需要账号。这是这个产品唯一的数据飞轮。
 
@@ -177,6 +162,32 @@ npm run desktop:build
 - `XiaoShanQing-<version>-x64.exe` —— 单文件绿色版，双击即用
 
 > 构建脚本设了 `signAndEditExecutable: false`，改由 `scripts/after-pack.cjs` 在打包后直接调用 `rcedit-x64.exe` 写图标与版本信息。原因：electron-builder 内置流程要下载含 macOS 符号链接的 `winCodeSign` 资源包，在无符号链接权限的 Windows 上必然失败。这样改完无需网络镜像，纯离线可重复构建。
+
+### 应用内更新
+
+- **桌面（Windows）**：内置 `electron-updater`，从 **GitHub Releases** 的 `latest.yml` 检查更新——发现新版本后台下载，完成后弹「重启安装」。仅 **NSIS 安装版** 支持自动更新；**Portable 绿色版不支持**（需手动下载覆盖）。发版时 `.github/workflows/release.yml` 会把 `latest.yml` 与 `*.blockmap` 一并上传。
+- **手机**：iOS 不允许 App 绕过 App Store 自更新原生，**只能热更新网页层或上架商店**；Android / 通用在这里用「**应用内检查更新 + 一键去下载**」（源为仓库最新 Release）。设置页「更新 → 检查更新」可手动触发，启动时也会静默检查一次（点「稍后」会记住该版本不再打扰）。
+- **未签名提醒**：安装包无代码签名，首次安装 / 更新时 Windows SmartScreen 会提示「未知发布者」，选「仍要运行」即可。
+- **（可选）手机静默热更新（Capgo，已接好骨架）**：Android + iOS 都能在应用内**静默更新网页层**（JS/CSS/HTML）；原生/插件/权限变更仍需重新发版。
+
+  ```bash
+  npm i @capgo/capacitor-updater   # 与 Capacitor 6 匹配，用 v6.x
+  npx cap sync
+  ```
+
+  代码已就位：[`src/services/liveupdate.js`](src/services/liveupdate.js)（启动 `notifyAppReady()` + 静默检查下载，下次启动生效）、[`capacitor.config.json`](capacitor.config.json) 的 `CapacitorUpdater` 配置、设置页「检查更新」在原生端走它。
+  更新包发布（GitHub Pages，免费）：
+
+  ```bash
+  npm run build
+  cd dist && zip -r "../site/ota/bundle-2.6.9.zip" . && cd ..
+  node scripts/live-update/manifest.mjs --version 2.6.9 --zip site/ota/bundle-2.6.9.zip
+  # 提交 site/ota/；Pages 会发布 https://xxx1-sg.github.io/Viridiore/ota/updates.json
+  ```
+
+  `updates.json` 含 `version/url/checksum`；App 端比对版本后 `download + next`，**下次冷启动生效**，不打扰当前使用。
+
+  > 托管建议：`updates.json` 与 zip 放在**明确带 CORS 头**的静态托管（Cloudflare Pages / jsDelivr 读 GitHub Release），或用 Capgo 官方服务；GitHub Pages 的 CORS 头不保证，跨域取清单可能失败（代码已用 CapacitorHttp 原生请求兜底）。
 
 ### Android
 
@@ -349,29 +360,38 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 - **出行方案不含实时交通**：距离与耗时是从坐标估算的参考值，公交 / 地铁只给站点与换乘方式，不提供班次、票价与实时路况；出行前请以导航与官方信息为准。
 - **叙事层是模板**，不是生成式。想更好看需要接大模型，但那样会引入"编造细节"的风险，暂不做。
 - **Windows 安装包没有代码签名**，首次运行会被 SmartScreen 提示"未知发布者"。要消除需要购买代码签名证书。
-- **模型已做过一轮真实回测（2026-11-03~09，1,224 条 ERA5 对账）：总体 Brier 0.235，云海有区分度但概率高估、星空首轮区分度反过来（AUC 0.35）。v2.6 已按回测做保序校准：云海 Brier 0.096→0.078、日出 0.234→0.227、星空暂退回基准率 ≈44%（约 0.246）。样本只有 7 天，仍需更多数据复核。
+- **模型未经真实样本验证**。目前概率只做过物理自洽性检查，还没有攒够历史实况回测样本；校准机制要等真实用户积累样本才生效（回测记分牌会如实显示「样本积累中」）。
 - **用户打卡靠手动收件箱汇总**，没有自动上报。愿意贡献的用户导出 JSON、再手动 `npm run ledger:feedback` 合并；样本量取决于有多少人愿意发来，这一点没有捷径。
 
 ---
 
 ## 九、更新日志
 
-### v2.6.2
+### v2.6.10（四端通用 · 本地优先）
 
-- **概率模型重新校准**：样本 7 天/1,224 条 → 14 天/2,166 条，重拟合保序校准——云海 a=0.35/b=-2.30（Brier 0.061→0.040）、日出 a=1.00/b=-0.35（0.192→0.188）、**星空 a=0.25/b=-1.50（夜间口径后 AUC 0.599、Brier 0.143→0.116，区分度恢复）**
-- **星空不再退回基准率**：夜间窗口修复后已具备排序能力，恢复按天气给概率
+- **追光提醒**：设置页可开启，明早有好窗口时提前一晚提醒。Android / iOS 原生端已接入 `@capacitor/local-notifications`，**App 关闭也能按时提醒**（需在原生工程执行 `npx cap sync` 打包）；浏览器 / 桌面端退化为 Web 通知，仅在应用打开或后台存活时生效
+- **分钟级降水**：天气页新增「未来 2 小时降水」，取 Open-Meteo 的 15 分钟一档；地区不支持时按逐小时近似
+- **数据导入 / 恢复**：与「导出全部数据」配套的「导入 / 恢复备份」，换机、误删可找回（账号云同步需后端，列为后续项）
+- **自定义山峰 + 就近推荐**：可添加自己的山头，并按当前位置推荐最近的山
+- **昨日打卡 + 成就 + 照片墙**：次日主动询问「去看了吗」并写入反馈；成就由真实轨迹 / 反馈推导；照片只存本机
+- **离线地图**：浏览过的瓦片由 Service Worker 缓存，无信号时可显示已缓存区域；轨迹页可「缓存当前视野」
+- **上山计划分享卡**：追光页可生成一张「哪座山 / 几点出发 / 多大几率」的分享图
+- **登山口信息**：出行页展示停车 / 门票 / 水源 / 厕所（人工整理，未收录的明确写「暂无」）
 
-### v2.6.1
+> 说明：原生端的追光提醒已落地（Capacitor 本地通知）；账号云同步、服务端 Web Push、雷达瓦片、系统桌面小组件仍依赖服务端 / 原生能力，未落地，已在对应位置标注为后续项。
 
-- **星空口径重构**：模型与 ERA5 对账都改用**夜间窗口（20:00–次日 06:00）**，不再用日出窗口冒充星空；`RULE_VERSION` 升到 2，报告与校准自动排除旧 stars 记录（ruleVersion<2），避免新旧口径混算
-- **模型输入**：`openmeteo` 增加夜间 `nightCloudLow / nightCloudHigh / nightRh / nightVis`；星空因子改用夜间云量、低云、水汽、能见度
-- **星空校准暂维持基准率**（a=0）：等新口径约 5 天样本到位后重跑 `npm run ledger:calibrate`，AUC 回到 >0.5 再恢复区分度
+### v2.6.9
 
-### v2.6.0
+- **启动闪屏「破晓山谷」**：`index.html` 内联关键 CSS 绘制山谷 / 日出加载动画，首帧即渲染、无样式闪烁，并遵循系统「减少动态效果」设置
+- **Android 2.6.9**：CI 构建侧载 APK 时移除 `@capgo/capacitor-updater` 原生插件（其依赖 `androidx.work` 要求 compileSdk 35，本项目为 34），不影响 debug 侧载包
 
-- **概率模型回测校准**：用 `data/verified` 2026-11-03~09 的 1,224 条 ERA5 对账拟合保序校准 `p=sigmoid(a·logit(p)+b)`——云海 a=0.35/b=-1.60（Brier 0.096→0.078，优于恒定基准 0.080）、日出 a=0.50/b=0（0.234→0.227）、星空 a=0/b=-0.25（首轮 AUC 仅 0.35、方向存疑，修好因子前只输出月度基准率 ≈44%）
-- **新增 `scripts/forecast/calibrate.mjs`**：从 `data/verified` 拟合 (a,b) 并写 `data/calibration.json`，报告 AUC / Brier / 恒定基准对照；样本变多后可重跑
-- **新增测试**：`test/chase.test.js` 增补校准不变量（云海保序、星空为常数）
+### v2.6.3
+
+- **桌面应用内更新**：内置 `electron-updater`，从 GitHub Releases 检查并后台下载、重启安装（NSIS 安装版；便携版需手动更新）
+- **手机端**：应用内检查更新 + 一键下载；可选 Capgo 静默热更新网页层（Android / iOS）
+- **追光分级改为「按模式可行区间」**：云海 / 星空的高位也能显示「值得去」，概率数值本身不变
+- **台账新增先验重估机制**：`npm run ledger:prior`（样本达标才生效），先验由 `src/data/priors.js` 单一数据源提供
+- 新增 版本比较 / 更新 / 先验 相关单元测试（测试总数 73）
 
 ### v2.5.0
 
