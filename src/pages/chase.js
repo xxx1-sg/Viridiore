@@ -17,7 +17,7 @@ import { buildNarrative } from '../services/narrative.js';
 import { renderCard, downloadCard, shareCard } from '../services/sharecard.js';
 import { buildTravelPlan } from '../services/travel.js';
 import { getPosition } from '../services/geo.js';
-import { MOUNTAINS } from '../data/mountains.js';
+import { allMountains } from '../data/customMountains.js';
 import { formatTime, formatDate } from '../core/format.js';
 import { openSheet, openModal } from '../core/modal.js';
 import { toastError, toastOk, toastWarn } from '../core/toast.js';
@@ -65,12 +65,14 @@ export default {
       </div>
 
       <div class="mountain-strip" id="chaseMountainStrip" role="group" aria-label="选择山峰">
-        ${MOUNTAINS.map(
-          (mm) =>
-            `<button class="chip chip--sm${mm.id === m.id ? ' is-active' : ''}" type="button"
+        ${allMountains()
+          .map(
+            (mm) =>
+              `<button class="chip chip--sm${mm.id === m.id ? ' is-active' : ''}" type="button"
               aria-pressed="${mm.id === m.id}" data-mountain-pick="${mm.id}"
               title="${mm.area} · 海拔 ${mm.elevation}m">${mm.name}</button>`
-        ).join('')}
+          )
+          .join('')}
       </div>
 
       <div class="segmented" style="margin-bottom:16px" id="chaseModes">
@@ -603,8 +605,9 @@ export default {
 
     const openMountainSheet = () => {
       const body = `<div class="list">
-        ${MOUNTAINS.map(
-          (m) => `<button class="list-row" type="button" data-mountain="${m.id}">
+        ${allMountains()
+          .map(
+            (m) => `<button class="list-row" type="button" data-mountain="${m.id}">
             <span class="list-row__icon">${icon('mountain', 18)}</span>
             <span class="list-row__main">
               <span class="list-row__title">${m.name} <span class="muted" style="font-weight:400">${m.elevation}m</span></span>
@@ -612,7 +615,8 @@ export default {
             </span>
             <span class="list-row__tail">${m.id === appState.mountainId ? '当前' : ''}</span>
           </button>`
-        ).join('')}
+          )
+          .join('')}
       </div>`;
       const { el: sheet, close } = openSheet({ title: '选择山峰', body });
       sheet.addEventListener('click', (e) => {

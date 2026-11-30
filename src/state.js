@@ -1,7 +1,8 @@
 /** 全局应用状态：位置、天气、当前山峰 */
 import { bus, prefsStore } from './core/store.js';
 import { loadWeather } from './services/weather.js';
-import { CITIES, MOUNTAINS, mountainById } from './data/mountains.js';
+import { CITIES } from './data/mountains.js';
+import { allMountains, findMountain } from './data/customMountains.js';
 import { DEMO_LOCATION } from './config.js';
 
 const defaultCity = CITIES.find((c) => c.name === prefsStore.get('homeCity', '深圳')) || CITIES[0];
@@ -15,14 +16,14 @@ export const appState = {
   weather: null,
   weatherStatus: 'idle', // idle | loading | ready | error
   weatherError: '',
-  mountainId: MOUNTAINS[0].id,
+  mountainId: allMountains()[0].id,
   myPosition: null
 };
 
 let inflight = null;
 
 export function currentMountain() {
-  return mountainById(appState.mountainId);
+  return findMountain(appState.mountainId);
 }
 
 export function setMountain(id) {
@@ -80,8 +81,8 @@ export async function ensureWeather(force = false) {
 
 /** 初始化时读取上次的山峰 */
 const savedMountain = prefsStore.get('mountainId');
-if (savedMountain && MOUNTAINS.some((m) => m.id === savedMountain)) {
+if (savedMountain && allMountains().some((m) => m.id === savedMountain)) {
   appState.mountainId = savedMountain;
 }
 
-export { MOUNTAINS, CITIES };
+export { allMountains, CITIES };

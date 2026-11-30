@@ -11,7 +11,7 @@
  * 已知局限：山峰数据集里没有"停车场""水源""门票"这些字段，
  * 所以不会假装能按这些条件筛选——宁可少答，不能编。
  */
-import { MOUNTAINS } from '../data/mountains.js';
+import { allMountains } from '../data/customMountains.js';
 
 const CN_NUM = { 一: 1, 两: 2, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 
@@ -91,6 +91,7 @@ export function parseIntent(input = '') {
   };
   const understood = [];
   const unsupported = [];
+  const facilityAsk = [];
 
   for (const rule of TAG_RULES) {
     if (rule.re.test(text)) constraints.tags.add(rule.key);
@@ -131,9 +132,12 @@ export function parseIntent(input = '') {
     understood.push('想要有强度');
   }
 
-  if (/停车场|停车/.test(text)) unsupported.push('停车场信息暂未收录');
-  if (/门票|收费/.test(text)) unsupported.push('门票价格暂未收录');
-  if (/水源|补水/.test(text)) unsupported.push('沿途水源点暂未收录');
+  if (/停车场|停车/.test(text)) facilityAsk.push('停车');
+  if (/门票|收费/.test(text)) facilityAsk.push('门票');
+  if (/水源|补水/.test(text)) facilityAsk.push('水源');
+  if (/厕所|卫生间/.test(text)) facilityAsk.push('厕所');
+  if (facilityAsk.length)
+    unsupported.push('停车 / 门票 / 水源 / 厕所见各山「追光 → 出行」页（部分暂未收录）');
 
   return { constraints, understood, unsupported, query: text };
 }
@@ -151,7 +155,7 @@ export function describeIntent({ understood, unsupported }) {
  */
 export function matchRoutes(intent) {
   const c = intent.constraints;
-  const scored = MOUNTAINS.map((m) => {
+  const scored = allMountains().map((m) => {
     const tagHits = [...c.tags].filter((t) => mountainHasTag(m, t)).length;
     const overHours = c.maxHours ? m.route.hours - c.maxHours : 0;
     const overAscent = c.maxAscent ? m.route.ascent - c.maxAscent : 0;

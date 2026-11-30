@@ -4,7 +4,7 @@
  */
 
 const DB_NAME = 'mossy-dawn';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 /**
  * v3 起只保留仍在写入的 store；roadbooks / gear / contacts / pressure 是
@@ -20,7 +20,11 @@ const SCHEMA = {
       ['mountainId', 'mountainId'],
       ['ts', 'ts']
     ]
-  }
+  },
+  /* 本地预测日志：用于次日"去看了吗"打卡，喂给反馈飞轮 */
+  predictions: { keyPath: 'id', indexes: [['date', 'date']] },
+  /* 照片墙：保存到轨迹上的照片（DataURL / Blob） */
+  photos: { keyPath: 'id', indexes: [['ts', 'ts']] }
 };
 
 let dbPromise = null;

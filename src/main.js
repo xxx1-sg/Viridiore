@@ -12,6 +12,7 @@ import { ensureWeather } from './state.js';
 import { toastError } from './core/toast.js';
 import { escapeHtml } from './core/dom.js';
 import { initUpdater } from './services/updater.js';
+import { processDue as processReminders } from './services/reminder.js';
 
 import home from './pages/home.js';
 import weather from './pages/weather.js';
@@ -77,6 +78,7 @@ async function boot() {
   hideSplash();
   registerServiceWorker();
   initUpdater();
+  processReminders();
   if (window.Capacitor?.isNativePlatform?.()) {
     import('./services/liveupdate.js').then((m) => m.initLiveUpdate()).catch(() => {});
   }

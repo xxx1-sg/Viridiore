@@ -20,7 +20,7 @@ import { renderCard, downloadCard, shareCard } from '../services/sharecard.js';
 import { confirmDialog, formDialog, openModal } from '../core/modal.js';
 import { toastOk, toastError, toastWarn } from '../core/toast.js';
 import { escapeHtml } from '../core/dom.js';
-import { appState, currentMountain, setMyPosition, MOUNTAINS } from '../state.js';
+import { appState, currentMountain, setMyPosition, allMountains } from '../state.js';
 
 let tracker = null;
 
@@ -233,7 +233,7 @@ export default {
       const m = currentMountain();
       const markers = [];
       // 其余山峰作为小点，帮助判断方位
-      MOUNTAINS.forEach((p) => {
+      allMountains().forEach((p) => {
         if (p.id === m.id) return;
         markers.push({ id: `poi-${p.id}`, lat: p.lat, lon: p.lon, kind: 'poi', color: '#a7cdb4' });
       });
