@@ -6,6 +6,28 @@
 import { safeAll, safePut } from '../core/db.js';
 
 const STORE = 'predictions';
+const DISMISS_KEY = 'mossy.dismissedPredictions';
+
+function readDismissed() {
+  try {
+    const a = JSON.parse(localStorage.getItem(DISMISS_KEY) || '[]');
+    return new Set(Array.isArray(a) ? a : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** 用户点「忽略」：这条预测不再反复提示（不影响校准数据） */
+export function dismissPrediction(id) {
+  if (!id) return;
+  const set = readDismissed();
+  set.add(id);
+  try {
+    localStorage.setItem(DISMISS_KEY, JSON.stringify([...set].slice(-300)));
+  } catch {
+    /* ignore */
+  }
+}
 
 export function ymd(date = new Date()) {
   const d = date instanceof Date ? date : new Date(date);
@@ -33,9 +55,10 @@ export async function logPrediction({ mountainId, mode, date, probability }) {
 export async function pendingCheckins() {
   const [all, fb] = await Promise.all([safeAll(STORE), safeAll('feedback')]);
   const done = new Set(fb.map((r) => r.id));
+  const dismissed = readDismissed();
   const today = ymd();
   return all
-    .filter((p) => p.date < today && !done.has(p.id))
+    .filter((p) => p.date < today && !done.has(p.id) && !dismissed.has(p.id))
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .slice(0, 5);
 }

@@ -122,6 +122,7 @@ export async function clearAllData() {
   try {
     localStorage.removeItem('mossy.customMountains');
     localStorage.removeItem('mossy.reminders');
+    localStorage.removeItem('mossy.dismissedPredictions');
   } catch {
     /* ignore */
   }

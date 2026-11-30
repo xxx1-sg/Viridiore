@@ -1,11 +1,13 @@
 /**
  * 本地提醒。
  *
- * 说明：纯前端 + 无后端推送的条件下，只能在「应用打开或在后台存活」时用系统通知提醒。
- * 真正的定时后台推送需要服务端 Web Push 或原生插件（见 README 的「后续项」）。
- * 但「打开 App 时补发到点提醒」已经能覆盖大多数"睡前查一次、次日清晨出发"的场景。
+ * 分两条路径：
+ *  - 原生端（Capacitor Andrid/iOS）：用 @capacitor/local-notifications 交给系统闹钟，
+ *    **App 关闭也能按时提醒**（真·后台）。需在装好原生工具链的机器上 `npx cap sync`。
+ *  - 浏览器 / PWA / 桌面端：退化为 Web Notification + 定时器，仅在应用打开或后台存活时生效。
  */
 const KEY = 'mossy.reminders';
+const CHANNEL_ID = 'chase';
 const timers = new Map();
 
 function read() {
@@ -25,11 +27,84 @@ function write(a) {
   }
 }
 
+function isNative() {
+  return !!(typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.());
+}
+
+/* ---------------- 原生插件（懒加载，缺失自动降级） ---------------- */
+let nativePlugin; // undefined=未尝试, null=不可用, object=可用
+
+async function getNative() {
+  if (nativePlugin !== undefined) return nativePlugin;
+  if (!isNative()) {
+    nativePlugin = null;
+    return null;
+  }
+  try {
+    const mod = await import('@capacitor/local-notifications');
+    const np = mod.LocalNotifications || mod.default?.LocalNotifications || null;
+    if (np) {
+      try {
+        await np.createChannel({
+          id: CHANNEL_ID,
+          name: '追光提醒',
+          importance: 4,
+          visibility: 1
+        });
+      } catch {
+        /* 平台不支持 channel 时忽略 */
+      }
+    }
+    nativePlugin = np;
+  } catch {
+    nativePlugin = null;
+  }
+  return nativePlugin;
+}
+
+/** 稳定的正整数 id（Capacitor 要求 32 位 int） */
+function numId(str) {
+  let h = 5381;
+  for (let i = 0; i < String(str).length; i++) h = ((h << 5) + h + String(str).charCodeAt(i)) | 0;
+  return Math.abs(h) % 2147483647 || 1;
+}
+
+async function scheduleNative(np, rec) {
+  try {
+    await np.schedule({
+      notifications: [
+        {
+          id: numId(rec.id),
+          title: rec.title || '晓山青提醒',
+          body: rec.body || '',
+          channelId: CHANNEL_ID,
+          schedule: { at: new Date(rec.fireAt), allowWhileIdle: true }
+        }
+      ]
+    });
+  } catch {
+    // 原生排程失败就退回 Web 定时器，别把提醒弄丢
+    arm(rec);
+  }
+}
+
+/* ---------------- 公共 API ---------------- */
 export function notifySupported() {
-  return typeof Notification !== 'undefined';
+  return isNative() || typeof Notification !== 'undefined';
 }
 
 export async function requestPermission() {
+  const np = await getNative();
+  if (np) {
+    try {
+      const cur = await np.checkPermissions();
+      if (cur.display === 'granted') return 'granted';
+      const req = await np.requestPermissions();
+      return req.display === 'granted' ? 'granted' : 'denied';
+    } catch {
+      return 'denied';
+    }
+  }
   if (!notifySupported()) return 'unsupported';
   if (Notification.permission === 'granted') return 'granted';
   if (Notification.permission === 'denied') return 'denied';
@@ -48,7 +123,11 @@ export function reminderList() {
 
 function fire(r) {
   try {
-    if (notifySupported() && Notification.permission === 'granted') {
+    if (
+      notifySupported() &&
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'granted'
+    ) {
       new Notification(r.title || '晓山青提醒', {
         body: r.body || '',
         icon: './icons/icon-192.png',
@@ -75,7 +154,7 @@ function arm(r) {
   timers.set(r.id, tid);
 }
 
-export function addReminder({ title, body, fireAt, id }) {
+export async function addReminder({ title, body, fireAt, id }) {
   const rec = {
     id: id || `rem_${fireAt}_${Math.random().toString(36).slice(2, 6)}`,
     title,
@@ -86,21 +165,32 @@ export function addReminder({ title, body, fireAt, id }) {
   const list = read().filter((r) => r.id !== rec.id);
   list.push(rec);
   write(list);
-  arm(rec);
+
+  const np = await getNative();
+  if (np) await scheduleNative(np, rec);
+  else arm(rec);
   return rec;
 }
 
-export function removeReminder(id) {
+export async function removeReminder(id) {
   const t = timers.get(id);
   if (t) clearTimeout(t);
   timers.delete(id);
   write(read().filter((r) => r.id !== id));
+  const np = await getNative();
+  if (np) {
+    try {
+      await np.cancel({ notifications: [{ id: numId(id) }] });
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
-/** 应用启动时调用：补发到点未发的，并重新排程未来的 */
-export function processDue() {
-  // 注意：fire() 内部会各自读-改-写存储。这里不能再用"开头读到的旧数组"
-  // 回写，否则会把刚标记的 fired=true 覆盖回 false，导致下次启动重复提醒。
+/** 应用启动时调用：原生端由系统调度，无需补发；Web 端补发到点未发的并重排未来 */
+export async function processDue() {
+  const np = await getNative();
+  if (np) return;
   read().forEach((r) => {
     if (r.fired) return;
     if (r.fireAt <= Date.now()) fire(r);

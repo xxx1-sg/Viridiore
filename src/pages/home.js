@@ -11,7 +11,12 @@ import { annualRecap, compareWithPrevious } from '../services/narrative.js';
 import { companionLine } from '../services/companion.js';
 import { sunTimes } from '../services/sun.js';
 import { allMountains, nearestMountains } from '../data/customMountains.js';
-import { pendingCheckins, logPrediction, ymd } from '../services/predictionLog.js';
+import {
+  pendingCheckins,
+  logPrediction,
+  ymd,
+  dismissPrediction
+} from '../services/predictionLog.js';
 import { maybeAutoRemind } from '../services/reminder.js';
 import { getPosition } from '../services/geo.js';
 import { openSheet } from '../core/modal.js';
@@ -234,6 +239,11 @@ export default {
       const ck = e.target.closest('[data-checkin]');
       if (ck) {
         const card = ck.closest('[data-pred]');
+        if (ck.dataset.checkin === 'skip') {
+          if (card?.dataset.pred) dismissPrediction(card.dataset.pred);
+          renderCheckin();
+          return;
+        }
         if (card && card.dataset.mid) {
           recordFeedback({
             mountainId: card.dataset.mid,
@@ -650,6 +660,7 @@ export default {
             <div style="display:flex;gap:8px">
               <button class="btn btn--sm btn--primary" type="button" data-checkin="1">看到了</button>
               <button class="btn btn--sm btn--ghost" type="button" data-checkin="0">白跑一趟</button>
+              <button class="btn btn--sm btn--ghost" type="button" data-checkin="skip">忽略</button>
             </div>
           </div>`;
         })
