@@ -6,7 +6,7 @@ import './styles/layout.css';
 import './styles/pages.css';
 
 import { themeManager } from './core/theme.js';
-import { mountShell } from './components/shell.js';
+import { mountShell, maybeShowIntro } from './components/shell.js';
 import { registerPage, setContainer, start } from './router.js';
 import { ensureWeather } from './state.js';
 import { toastError } from './core/toast.js';
@@ -76,6 +76,10 @@ async function boot() {
 
   await start(shell.pageRoot, 'home');
   hideSplash();
+  // 首次进入：等启动闪屏收起后再弹轻量引导，避免被闪屏盖住
+  setTimeout(() => {
+    maybeShowIntro().catch((err) => console.warn('[boot] 引导未显示', err));
+  }, 1600);
   registerServiceWorker();
   initUpdater();
   processReminders();

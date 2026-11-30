@@ -62,9 +62,14 @@ export default {
 
       <div class="card" style="padding:12px 16px;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start">
         <span style="color:var(--moss-400);flex:0 0 auto;margin-top:1px">${icon('sparkles', 16)}</span>
-        <span style="font-size:13px;line-height:1.55">无需注册即可使用：预报走 Open-Meteo，打开就是真实数据。下方的和风天气只是<strong>可选增强</strong>，可以跳过。</span>
+        <span style="font-size:13px;line-height:1.55">无需注册即可使用：预报走 Open-Meteo，打开就是真实数据。下方「高级设置」里的和风天气只是<strong>可选增强</strong>，可以跳过。</span>
       </div>
 
+      <details class="settings-adv">
+        <summary class="settings-adv__summary">
+          <span>${icon('settings', 16)} 高级设置 · 和风天气 / 模型校准</span>
+          <span class="settings-adv__hint">可选，普通使用可跳过</span>
+        </summary>
       <section class="section">
         <div class="settings-group">
           <div class="settings-group__title">和风天气 <span style="font-size:11px;font-weight:600;color:var(--moss-400);border:1px solid var(--moss-400);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle">可选 · 可跳过</span></div>
@@ -128,6 +133,7 @@ export default {
           </button>
         </div>
       </section>
+      </details>
 
       <section class="section">
         <div class="settings-group">

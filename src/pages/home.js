@@ -4,7 +4,8 @@ import { appState, ensureWeather, currentMountain, setMountain, setMyPosition } 
 import { loadWeather } from '../services/weather.js';
 import { bus, trailRepo, prefsStore } from '../core/store.js';
 import { formatDate, formatTime, formatDistance, relTime } from '../core/format.js';
-import { rankDays, advice, compensation, MODES, summitTemp } from '../services/chase.js';
+import { rankDays, advice, compensation, MODES, summitTemp, relativeDay } from '../services/chase.js';
+import { rankAcrossMountains } from '../services/mountainRank.js';
 import { calibrationFor, recordFeedback } from '../services/calibration.js';
 import { parseIntent, matchRoutes, describeIntent, QUICK_INTENTS } from '../services/intent.js';
 import { annualRecap, compareWithPrevious } from '../services/narrative.js';
@@ -126,6 +127,26 @@ export default {
 
       <div class="mini-modes" id="miniModes"></div>
 
+      <section class="section" id="rankSection">
+        <div class="section__head">
+          <div>
+            <h2 class="section__title">今晚 / 明早去哪座山</h2>
+            <p class="section__desc" id="rankDesc">全城山头按即时概率排序 · 点一座直接看详情</p>
+          </div>
+        </div>
+        <div class="segmented" style="margin-bottom:12px" id="rankModes">
+          ${['cloudsea', 'sunrise', 'stars']
+            .map(
+              (k, i) =>
+                `<button type="button" data-rank-mode="${k}" class="${i === 0 ? 'is-active' : ''}">${MODES[k].name}</button>`
+            )
+            .join('')}
+        </div>
+        <div class="card card--flush" id="rankList">
+          <div class="loading-inline"><span class="spinner"></span>正在计算全城山头…</div>
+        </div>
+      </section>
+
       <section class="section">
         <div class="section__head">
           <div>
@@ -152,8 +173,8 @@ export default {
       <section class="section">
         <div class="section__head">
           <div>
-            <h2 class="section__title">三个功能</h2>
-            <p class="section__desc">能用的只有这三个，其他都下架了</p>
+            <h2 class="section__title">专注三件事</h2>
+            <p class="section__desc">追光、轨迹、天气——把这三件事做到能用</p>
           </div>
         </div>
         <div class="feature-grid feature-grid--3">
@@ -722,6 +743,56 @@ export default {
         toastWarn(err.message || '天气获取失败');
       }
     }
+
+    /* ---------------- 今晚/明早去哪座山：全城 Top3 ---------------- */
+    const renderRank = async (rankMode) => {
+      const host = $('#rankList');
+      if (!host) return;
+      host.innerHTML = `<div class="loading-inline"><span class="spinner"></span>正在计算全城山头…</div>`;
+      try {
+        const rows = await rankAcrossMountains({ mode: rankMode });
+        const top = rows.filter((r) => Number.isFinite(r.probability)).slice(0, 3);
+        if (!top.length) {
+          host.innerHTML = `<div class="empty"><div class="empty__title">暂时算不出来</div><div class="empty__desc">天气数据未就绪，稍后再看</div></div>`;
+          return;
+        }
+        host.innerHTML = top
+          .map((r, i) => {
+            const dl = r.date
+              ? `${relativeDay(r.index, { dateObj: new Date(r.date) })}（${String(r.date).slice(5)}）`
+              : '';
+            const tone = r.grade?.tone || 'bad';
+            return `<button class="list-row rank-row" type="button" data-pick="${r.mountain.id}">
+              <span class="rank-row__no">${i + 1}</span>
+              <span class="list-row__main">
+                <span class="list-row__title">${escapeHtml(r.mountain.name)} <span class="muted" style="font-weight:400">${r.mountain.elevation}m</span></span>
+                <span class="list-row__sub">${escapeHtml(dl)} · ${escapeHtml(r.grade?.label || '')}</span>
+              </span>
+              <span class="rank-row__prob is-${tone}">${r.probability}%</span>
+            </button>`;
+          })
+          .join('');
+      } catch (err) {
+        host.innerHTML = `<div class="empty"><div class="empty__title">排行暂不可用</div><div class="empty__desc">${escapeHtml(err.message || '取数失败')}</div></div>`;
+      }
+    };
+
+    const rankModes = $('#rankModes');
+    rankModes?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-rank-mode]');
+      if (!btn) return;
+      rankModes
+        .querySelectorAll('[data-rank-mode]')
+        .forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderRank(btn.dataset.rankMode);
+    });
+    $('#rankList')?.addEventListener('click', (e) => {
+      const pick = e.target.closest('[data-pick]');
+      if (!pick) return;
+      setMountain(pick.dataset.pick);
+      navigate('chase');
+    });
+    renderRank('cloudsea');
 
     renderTrails();
     renderNearest();

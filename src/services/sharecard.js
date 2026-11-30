@@ -105,7 +105,7 @@ function fitLine(ctx, parts, maxWidth, sep = '  ·  ') {
  * @param {number} p.probability 追光概率（可选）
  * @param {string} p.sourceLabel 数据来源标注
  */
-export function renderCard({ narrative, mode = 'hike', probability = null, sourceLabel = '' }) {
+export function renderCard({ narrative, mode = 'hike', probability = null, sourceLabel = '', shareUrl = '' }) {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -250,6 +250,14 @@ export function renderCard({ narrative, mode = 'hike', probability = null, sourc
 
   ctx.textAlign = 'right';
   ctx.fillText(meta.date || '', W - padX, footerY);
+
+  /* 分享链接：让保存下来的图片本身也带着入口，朋友看到可手动打开 */
+  if (shareUrl) {
+    ctx.textAlign = 'left';
+    ctx.font = `400 18px ${FONT_SANS}`;
+    ctx.fillStyle = PALETTE.inkFaint;
+    ctx.fillText(fitLine(ctx, [`打开：${shareUrl}`], maxW), padX, footerY + 26);
+  }
 
   return canvas;
 }

@@ -202,8 +202,9 @@ export default {
         </div>
         <div class="map-empty" id="trailEmpty">
           <div class="map-empty__card">
-            ${icon('crosshair', 26)}
-            <div>正在获取定位…<br />点「开始记录」开始采集轨迹</div>
+            ${icon('mountain', 26)}
+            <div>地图准备中…<br />点「开始记录」采集轨迹，或先「载入示例轨迹」看看效果</div>
+            <div class="muted" style="font-size:11px;margin-top:8px;line-height:1.5">没有网络时这里只是一片深色地形，属正常；可在右上角图层里切「无 / 纯地形」。</div>
           </div>
         </div>
         <div class="trail-map__overlay">
