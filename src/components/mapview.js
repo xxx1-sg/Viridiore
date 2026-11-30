@@ -595,6 +595,7 @@ export class CanvasMap {
     const startY = Math.floor(originY / TILE);
     const endY = Math.floor((originY + this.height / scale) / TILE);
     const n = Math.pow(2, z);
+    this._prefetch = this._prefetch || [];
     let count = 0;
     for (let ty = startY; ty <= endY; ty++) {
       if (ty < 0 || ty >= n) continue;
@@ -602,9 +603,12 @@ export class CanvasMap {
         const tx = ((tx0 % n) + n) % n;
         const img = new Image();
         img.src = this._tileUrl(provider, z, tx, ty);
+        // 保留引用，避免图片尚在加载时就被 GC 取消请求
+        this._prefetch.push(img);
         count++;
       }
     }
+    if (this._prefetch.length > 400) this._prefetch.splice(0, this._prefetch.length - 400);
     return count;
   }
 

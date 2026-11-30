@@ -99,18 +99,13 @@ export function removeReminder(id) {
 
 /** 应用启动时调用：补发到点未发的，并重新排程未来的 */
 export function processDue() {
-  const list = read();
-  let changed = false;
-  list.forEach((r) => {
+  // 注意：fire() 内部会各自读-改-写存储。这里不能再用"开头读到的旧数组"
+  // 回写，否则会把刚标记的 fired=true 覆盖回 false，导致下次启动重复提醒。
+  read().forEach((r) => {
     if (r.fired) return;
-    if (r.fireAt <= Date.now()) {
-      fire(r);
-      changed = true;
-    } else {
-      arm(r);
-    }
+    if (r.fireAt <= Date.now()) fire(r);
+    else arm(r);
   });
-  if (changed) write(list);
 }
 
 /** 目标日的前一晚 21:00（本地时间） */

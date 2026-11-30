@@ -48,7 +48,13 @@ function ringSvg(prob, tone) {
   </svg>`;
 }
 
-const todayKey = () => new Date().toISOString().slice(0, 10);
+// 与 predictionLog.ymd 保持一致：用本地日期，避免 UTC 与本地跨午夜时打卡对不上预测
+const todayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+};
 
 export default {
   id: 'chase',

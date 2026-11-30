@@ -63,7 +63,7 @@ function openPhotos() {
         <button class="btn btn--sm btn--primary" type="button" id="photoAdd">添加照片</button>
         <span class="muted" style="font-size:12px;margin-left:8px">只保存在本机，不上传</span>
       </div>`,
-    actions: []
+    actions: [{ label: '关闭', variant: 'ghost' }]
   });
   const grid = modalEl.querySelector('#photoGrid');
   const input = modalEl.querySelector('#photoInput');
