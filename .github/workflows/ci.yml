@@ -27,9 +27,9 @@ jobs:
         with:
           node-version: '20'
 
-      # 临时用 npm install：新增依赖后 package-lock.json 待提交；提交后改回 `npm ci`
+      # 依赖可复现：package-lock.json 已与 package.json 同步，用 npm ci 严格按锁文件安装
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Run unit tests
         run: npm test

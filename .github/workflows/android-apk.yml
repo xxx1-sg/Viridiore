@@ -46,9 +46,9 @@ jobs:
           ls "$ANDROID_SDK_ROOT/platforms" 2>/dev/null || true
           ls "$ANDROID_SDK_ROOT/build-tools" 2>/dev/null || true
 
-      # 临时用 npm install：新增依赖后 package-lock.json 待提交；提交后改回 `npm ci`
+      # 依赖可复现：按 package-lock.json 安装
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build web assets
         run: npm run build

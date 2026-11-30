@@ -35,7 +35,8 @@ export function compassLabel(deg) {
  * outOfChina 之外两者等价，直接返回原值。
  */
 const GCJ_A = 6378245.0;
-const GCJ_EE = 0.00669342162296594323;
+// WGS-84 偏心率平方；写最短可精确表示的双精度字面量（值等价于 0.00669342162296594323）
+const GCJ_EE = 0.006693421622965943;
 
 function outOfChina(lat, lon) {
   return !(lon > 73.66 && lon < 135.05 && lat > 3.86 && lat < 53.55);

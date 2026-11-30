@@ -31,3 +31,12 @@ NVIDIA Corporation/
 # 宣传片制作工作区与成片（体积大：.video/ 含 ffmpeg 约 100 MB，不入仓）
 .video/
 晓山青_Viridiore_宣传片.mp4
+
+# 个人脚本与临时补丁（本地一次性产物，不入仓）
+build_persona_doc.py
+patches/
+
+# 大体量本地素材 / 导出成品（不入仓；正式截图走 docs/screenshots 与 site/assets 里已追踪的文件）
+site/assets/trail-basemap.png
+晓山青_封面.png
+晓山青_用户画像与场景地图_产品分析.docx

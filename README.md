@@ -4,7 +4,7 @@
 
 四端同源（浏览器 PWA / Windows / Android / iOS），离线可用。
 
-![version](https://img.shields.io/badge/version-2.6.3-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
+![version](https://img.shields.io/badge/version-2.6.9-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/xxx1-sg/Viridiore/main/docs/screenshots/cover.png" alt="晓山青 Viridiore" width="720" />
@@ -180,8 +180,8 @@ npm run desktop:build
 
   ```bash
   npm run build
-  cd dist && zip -r "../site/ota/bundle-2.6.3.zip" . && cd ..
-  node scripts/live-update/manifest.mjs --version 2.6.3 --zip site/ota/bundle-2.6.3.zip
+  cd dist && zip -r "../site/ota/bundle-2.6.9.zip" . && cd ..
+  node scripts/live-update/manifest.mjs --version 2.6.9 --zip site/ota/bundle-2.6.9.zip
   # 提交 site/ota/；Pages 会发布 https://xxx1-sg.github.io/Viridiore/ota/updates.json
   ```
 
@@ -366,6 +366,11 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 ---
 
 ## 九、更新日志
+
+### v2.6.9
+
+- **启动闪屏「破晓山谷」**：`index.html` 内联关键 CSS 绘制山谷 / 日出加载动画，首帧即渲染、无样式闪烁，并遵循系统「减少动态效果」设置
+- **Android 2.6.9**：CI 构建侧载 APK 时移除 `@capgo/capacitor-updater` 原生插件（其依赖 `androidx.work` 要求 compileSdk 35，本项目为 34），不影响 debug 侧载包
 
 ### v2.6.3
 
