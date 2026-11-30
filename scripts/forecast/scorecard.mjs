@@ -51,7 +51,9 @@ export function renderScorecard(ledger = {}) {
     L.push('| 提前量 | 样本 | 平均预测 | 实际成立 | Brier |');
     L.push('| --- | --- | --- | --- | --- |');
     for (const b of ledger.byLead) {
-      L.push(`| ${b.label} | ${b.n} | ${pct(b.predicted)} | ${pct(b.observed)} | ${fixed(b.brier)} |`);
+      L.push(
+        `| ${b.label} | ${b.n} | ${pct(b.predicted)} | ${pct(b.observed)} | ${fixed(b.brier)} |`
+      );
     }
     L.push('');
   }
@@ -62,7 +64,9 @@ export function renderScorecard(ledger = {}) {
     L.push('| 模式 | 样本 | 平均预测 | 实际成立 | Brier |');
     L.push('| --- | --- | --- | --- | --- |');
     for (const m of ledger.byMode) {
-      L.push(`| ${modeName[m.mode] || m.mode} | ${m.n} | ${pct(m.predicted)} | ${pct(m.observed)} | ${fixed(m.brier)} |`);
+      L.push(
+        `| ${modeName[m.mode] || m.mode} | ${m.n} | ${pct(m.predicted)} | ${pct(m.observed)} | ${fixed(m.brier)} |`
+      );
     }
     L.push('');
   }
@@ -103,7 +107,8 @@ function escapeRe(s) {
 async function main() {
   const write = process.argv.includes('--write');
   const li = process.argv.indexOf('--ledger');
-  const ledgerPath = li > -1 && process.argv[li + 1] ? path.resolve(process.argv[li + 1]) : LEDGER_JSON;
+  const ledgerPath =
+    li > -1 && process.argv[li + 1] ? path.resolve(process.argv[li + 1]) : LEDGER_JSON;
   const ledger = (await readJson(ledgerPath)) || {};
   const block = renderScorecard(ledger);
 
@@ -128,7 +133,10 @@ async function main() {
 }
 
 // 仅在直接运行时执行；被 report.mjs 之类的模块 import 时不跑
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+) {
   main().catch((err) => {
     console.error('记分牌生成失败：', err);
     process.exit(1);

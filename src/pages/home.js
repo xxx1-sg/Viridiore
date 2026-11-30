@@ -146,7 +146,9 @@ export default {
         </div>
         <div class="feature-grid feature-grid--3">
           ${FEATURES.map(
-            (f) => `<button class="feature ${f.tone ? `feature--${f.tone}` : ''}" type="button" data-go="${f.id}">
+            (
+              f
+            ) => `<button class="feature ${f.tone ? `feature--${f.tone}` : ''}" type="button" data-go="${f.id}">
               <span class="feature__icon">${icon(f.icon, 18)}</span>
               <span class="feature__name">${f.name}</span>
               <span class="feature__desc">${f.desc}</span>
@@ -213,7 +215,8 @@ export default {
             renderCompanion();
           })
           .catch((err) => {
-            $('#verdictSentence').innerHTML = `${escapeHtml(err.message || '仍然连不上')}。<br /><button class="btn btn--sm btn--ghost" type="button" data-action="retry-weather" style="margin-top:10px">再试一次</button>`;
+            $('#verdictSentence').innerHTML =
+              `${escapeHtml(err.message || '仍然连不上')}。<br /><button class="btn btn--sm btn--ghost" type="button" data-action="retry-weather" style="margin-top:10px">再试一次</button>`;
             toastWarn(err.message || '天气获取失败');
           });
       }
@@ -237,11 +240,14 @@ export default {
       if (!target) return;
 
       const p = target.probability;
-      const label = target.index === 0 ? '今天清晨' : target.index === 1 ? '明天清晨' : `${target.index} 天后`;
-      const dateObj = target.day.dateObj instanceof Date ? target.day.dateObj : new Date(target.day.date);
+      const label =
+        target.index === 0 ? '今天清晨' : target.index === 1 ? '明天清晨' : `${target.index} 天后`;
+      const dateObj =
+        target.day.dateObj instanceof Date ? target.day.dateObj : new Date(target.day.date);
       const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
 
-      $('#verdictKicker').innerHTML = `${icon('sparkles', 13)} ${label} · ${formatTime(sun.sunrise, false).slice(0, 5)} 前后`;
+      $('#verdictKicker').innerHTML =
+        `${icon('sparkles', 13)} ${label} · ${formatTime(sun.sunrise, false).slice(0, 5)} 前后`;
       $('#verdictNum').textContent = '0';
       $('#verdictNum').dataset.target = String(p);
       countUp($('#verdictNum'), p, { duration: 700 });
@@ -251,7 +257,9 @@ export default {
       $('#verdictSentence').textContent = advice(target, 'cloudsea', mountain);
 
       const facts = [];
-      target.factors.slice(0, 2).forEach((f) => facts.push({ tone: f.tone, text: f.detail || `${f.label} ${f.value}` }));
+      target.factors
+        .slice(0, 2)
+        .forEach((f) => facts.push({ tone: f.tone, text: f.detail || `${f.label} ${f.value}` }));
       if (target.grade && target.grade.tone !== 'bad') {
         const temp = summitTemp(target.day, mountain.elevation);
         if (temp != null) facts.push({ tone: 'neutral', text: `山顶约 ${temp} ℃` });
@@ -266,21 +274,26 @@ export default {
         )
         .join('');
 
-      $('#verdictFoot').textContent = `基准率 ${target.baseRate}% · 置信度 ${target.confidence.label} · ${
-        wx.providerName || '实时预报'
-      } ${formatTime(wx.updatedAt)} 更新`;
+      $('#verdictFoot').textContent =
+        `基准率 ${target.baseRate}% · 置信度 ${target.confidence.label} · ${
+          wx.providerName || '实时预报'
+        } ${formatTime(wx.updatedAt)} 更新`;
 
       /* 三个模式横排 */
       const otherModes = MODE_ORDER.map((key) => {
         const r =
           key === 'cloudsea'
             ? target
-            : rankDays(wx.daily, key, { mountain, source: wx.source, calibration: calib }).all[target.index];
+            : rankDays(wx.daily, key, { mountain, source: wx.source, calibration: calib }).all[
+                target.index
+              ];
         return { key, name: MODES[key].name, prob: r?.probability ?? 0, icon: MODES[key].icon };
       });
       $('#miniModes').innerHTML = otherModes
         .map(
-          (o) => `<button class="mini-mode ${o.key === 'cloudsea' ? 'is-active' : ''}" type="button" data-mode="${o.key}">
+          (
+            o
+          ) => `<button class="mini-mode ${o.key === 'cloudsea' ? 'is-active' : ''}" type="button" data-mode="${o.key}">
             <span class="mini-mode__icon">${icon(o.icon, 15)}</span>
             <span class="mini-mode__name">${o.name}</span>
             <span class="mini-mode__prob">${o.prob}%</span>
@@ -289,7 +302,11 @@ export default {
         .join('');
 
       /* 补偿：今天不值得去，就给下一个窗口 */
-      const comp = compensation({ all: ranked.all, mode: 'cloudsea', todayProb: target.probability });
+      const comp = compensation({
+        all: ranked.all,
+        mode: 'cloudsea',
+        todayProb: target.probability
+      });
       const show = target.grade && !['great', 'good'].includes(target.grade.tone) && comp;
       $('#compensateSection').hidden = !show;
       if (show) {
@@ -313,7 +330,12 @@ export default {
     /** 按山峰坐标取数；失败时退回城市天气，保证判断卡不空 */
     const fetchMountainWx = async (mountain, force = false) => {
       try {
-        return await loadWeather({ lat: mountain.lat, lon: mountain.lon, name: mountain.name, force });
+        return await loadWeather({
+          lat: mountain.lat,
+          lon: mountain.lon,
+          name: mountain.name,
+          force
+        });
       } catch (err) {
         if (cityWx) return cityWx;
         throw err;
@@ -351,7 +373,11 @@ export default {
     const buildWindow = (wx) => {
       if (!wx?.daily?.length) return null;
       const mountain = currentMountain();
-      const ranked = rankDays(wx.daily, 'cloudsea', { mountain, source: wx.source, calibration: calib });
+      const ranked = rankDays(wx.daily, 'cloudsea', {
+        mountain,
+        source: wx.source,
+        calibration: calib
+      });
       const target = pickTarget(ranked.all, mountain);
       if (!target) return null;
       const dateObj =
@@ -514,7 +540,8 @@ export default {
       const cmp = compareWithPrevious(trails[0], trails[1]);
       if (cmp && trails[0]?.id) {
         const row = host.querySelector(`[data-trail="${trails[0].id}"] .list-row__sub`);
-        if (row) row.textContent = `${formatDistance((trails[0].stats?.distanceKm || 0) * 1000)} · ${cmp}`;
+        if (row)
+          row.textContent = `${formatDistance((trails[0].stats?.distanceKm || 0) * 1000)} · ${cmp}`;
       }
     };
 
@@ -548,7 +575,8 @@ export default {
         $('#verdictNum').textContent = '--';
         $('#verdictGrade').textContent = '取数失败';
         $('#verdictKicker').innerHTML = `${icon('info', 13)} 没有数据`;
-        $('#verdictSentence').innerHTML = `${escapeHtml(err.message || '天气服务连不上')}。<br /><button class="btn btn--sm btn--ghost" type="button" data-action="retry-weather" style="margin-top:10px">重试</button>`;
+        $('#verdictSentence').innerHTML =
+          `${escapeHtml(err.message || '天气服务连不上')}。<br /><button class="btn btn--sm btn--ghost" type="button" data-action="retry-weather" style="margin-top:10px">重试</button>`;
         $('#verdictFacts').innerHTML = '';
         toastWarn(err.message || '天气获取失败');
       }

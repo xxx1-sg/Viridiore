@@ -116,7 +116,10 @@ function parseLocal(str) {
 }
 
 const pad2 = (n) => String(n).padStart(2, '0');
-const hhmm = (d) => (d instanceof Date && !Number.isNaN(d.getTime()) ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : '--:--');
+const hhmm = (d) =>
+  d instanceof Date && !Number.isNaN(d.getTime())
+    ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+    : '--:--';
 const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
 /** 平均值，自动跳过 null / NaN（高空变量偶有缺测） */
@@ -150,7 +153,7 @@ const DIRS = ['北风', '东北风', '东风', '东南风', '南风', '西南风
 export function windDirText(deg) {
   const d = Number(deg);
   if (!Number.isFinite(d)) return '--';
-  return DIRS[Math.round(((d % 360) + 360) % 360 / 45) % 8];
+  return DIRS[Math.round((((d % 360) + 360) % 360) / 45) % 8];
 }
 
 /* ---------------- WMO 天气代码 → 和风 code ---------------- */
@@ -212,13 +215,17 @@ async function getJson(url, params) {
   const timer = setTimeout(() => controller.abort(), TIMEOUT);
 
   try {
-    const res = await fetch(u.toString(), { signal: controller.signal, headers: { Accept: 'application/json' } });
+    const res = await fetch(u.toString(), {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' }
+    });
     if (!res.ok) throw new MeteoError(`天气接口返回 ${res.status}`, `HTTP_${res.status}`);
     const data = await res.json();
     if (data?.error) throw new MeteoError(data.reason || '天气接口返回错误', 'API_ERROR');
     return data;
   } catch (err) {
-    if (err.name === 'AbortError') throw new MeteoError('天气接口超时，请检查网络后重试', 'TIMEOUT');
+    if (err.name === 'AbortError')
+      throw new MeteoError('天气接口超时，请检查网络后重试', 'TIMEOUT');
     if (err instanceof MeteoError) throw err;
     throw new MeteoError(err.message || '网络不可达', 'NETWORK');
   } finally {
@@ -263,8 +270,18 @@ function deriveIndices({ temp, humidity, cloud, uv, precip, windScale }) {
     { type: '1', name: '运动指数', ...sport },
     { type: '2', name: '穿衣指数', ...dressing },
     { type: '3', name: '紫外线', category: uvCat, text: uvText },
-    { type: '6', name: '旅游指数', category: rainy ? '一般' : '适宜', text: rainy ? '降水会影响观景与路况。' : '适合出行，留意山区天气变化。' },
-    { type: '9', name: '过敏指数', category: Number(humidity) > 80 ? '易发' : '不易发', text: Number(humidity) > 80 ? '湿度大，霉菌孢子活跃。' : '过敏风险较低。' }
+    {
+      type: '6',
+      name: '旅游指数',
+      category: rainy ? '一般' : '适宜',
+      text: rainy ? '降水会影响观景与路况。' : '适合出行，留意山区天气变化。'
+    },
+    {
+      type: '9',
+      name: '过敏指数',
+      category: Number(humidity) > 80 ? '易发' : '不易发',
+      text: Number(humidity) > 80 ? '湿度大，霉菌孢子活跃。' : '过敏风险较低。'
+    }
   ];
 }
 
@@ -368,7 +385,8 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
   // 严格 3 小时变压：拿两个整点值相减，不用 09:30 去减 06:00
   const pHourly = at(series.pressure, nowIdx);
   const p3hAgo = nowIdx >= 3 ? at(series.pressure, nowIdx - 3) : NaN;
-  const pDelta = Number.isFinite(pHourly) && Number.isFinite(p3hAgo) ? round(pHourly - p3hAgo, 1) : null;
+  const pDelta =
+    Number.isFinite(pHourly) && Number.isFinite(p3hAgo) ? round(pHourly - p3hAgo, 1) : null;
 
   const nowBlock = {
     temp: live('temperature_2m', at(series.temp, nowIdx)),
@@ -382,7 +400,9 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
     /** 海平面气压。本站气压受海拔影响，同一城市不同海拔没法比，所以主显海平面 */
     pressure: String(live('pressure_msl', at(series.pressure, nowIdx))),
     /** 本站气压，留给数据说明区对照 */
-    pressureStation: Number.isFinite(Number(cur.surface_pressure)) ? String(round(cur.surface_pressure)) : null,
+    pressureStation: Number.isFinite(Number(cur.surface_pressure))
+      ? String(round(cur.surface_pressure))
+      : null,
     /** 3 小时变压，negative = 下降 */
     pressureDelta: pDelta,
     vis: String(round(live('visibility', at(series.vis, nowIdx)) / 1000, 1)),
@@ -409,7 +429,9 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
       temp: isNow ? nowBlock.temp : round(at(series.temp, i)),
       code: isNow ? nowBlock.code : qwCode(at(series.code, i), isNight),
       pop: round(at(series.pop, i)),
-      windScale: isNow ? Number(nowBlock.windScale) || 0 : Number(beaufort(at(series.wind, i))) || 0,
+      windScale: isNow
+        ? Number(nowBlock.windScale) || 0
+        : Number(beaufort(at(series.wind, i))) || 0,
       windSpeed: round(at(series.wind, i), 1),
       windDir: windDirText(at(series.windDir, i)),
       humidity: round(at(series.rh, i)),
@@ -437,7 +459,10 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
     const windowIdx = sunrise
       ? dayIdx.filter((i) => {
           const t = times[i];
-          return t >= new Date(sunrise.getTime() - 90 * 60e3) && t <= new Date(sunrise.getTime() + 30 * 60e3);
+          return (
+            t >= new Date(sunrise.getTime() - 90 * 60e3) &&
+            t <= new Date(sunrise.getTime() + 30 * 60e3)
+          );
         })
       : dayIdx.slice(4, 8);
 
@@ -470,7 +495,9 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
       nightCloudLow: round(avg(pick(series.cloudLow, nightIdx)), 0),
       nightCloudHigh: round(avg(pick(series.cloudHigh, nightIdx)), 0),
       nightRh: round(avg(pick(series.rh, nightIdx)), 0),
-      nightVis: Number.isFinite(avg(pick(series.vis, nightIdx))) ? round(avg(pick(series.vis, nightIdx)) / 1000, 1) : null,
+      nightVis: Number.isFinite(avg(pick(series.vis, nightIdx)))
+        ? round(avg(pick(series.vis, nightIdx)) / 1000, 1)
+        : null,
       nightWind: round(avg(pick(series.wind, nightIdx)), 1),
       stationElevation: round(stationElevation)
     };
@@ -491,10 +518,20 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
     daily.push({
       date: dateStr,
       dateObj: new Date(`${dateStr}T12:00:00`),
-      max: Number.isFinite(maxRaw) ? round(maxRaw) : dayTemps.length ? round(Math.max(...dayTemps)) : null,
-      min: Number.isFinite(minRaw) ? round(minRaw) : dayTemps.length ? round(Math.min(...dayTemps)) : null,
+      max: Number.isFinite(maxRaw)
+        ? round(maxRaw)
+        : dayTemps.length
+          ? round(Math.max(...dayTemps))
+          : null,
+      min: Number.isFinite(minRaw)
+        ? round(minRaw)
+        : dayTemps.length
+          ? round(Math.min(...dayTemps))
+          : null,
       tempNight: (() => {
-        const list = (nightIdx.length ? pick(series.temp, nightIdx) : [at(series.temp, dayIdx[0])]).filter(Number.isFinite);
+        const list = (
+          nightIdx.length ? pick(series.temp, nightIdx) : [at(series.temp, dayIdx[0])]
+        ).filter(Number.isFinite);
         if (list.length) return round(Math.min(...list));
         const fallback = Number(d.temperature_2m_min?.[di]);
         return Number.isFinite(fallback) ? round(fallback) : null;

@@ -220,7 +220,9 @@ export default {
       const themeBtn = e.target.closest('[data-theme-set]');
       if (themeBtn) {
         themeManager.set(themeBtn.dataset.themeSet);
-        el.querySelectorAll('[data-theme-set]').forEach((b) => b.classList.toggle('is-active', b === themeBtn));
+        el.querySelectorAll('[data-theme-set]').forEach((b) =>
+          b.classList.toggle('is-active', b === themeBtn)
+        );
         $('#themeDesc').textContent = themeManager.label();
         return;
       }
@@ -299,7 +301,8 @@ export default {
             danger: true
           });
           if (ok) {
-            const { idb } = await import('../core/db.js');            await idb.clear('feedback').catch(() => {});
+            const { idb } = await import('../core/db.js');
+            await idb.clear('feedback').catch(() => {});
             invalidateCalibrationCache();
             refreshFeedback();
             toastOk('已重置');
@@ -331,7 +334,8 @@ export default {
             window.__installPrompt.prompt();
             const choice = await window.__installPrompt.userChoice;
             window.__installPrompt = null;
-            $('#installState').textContent = choice.outcome === 'accepted' ? '已发起安装' : '已取消';
+            $('#installState').textContent =
+              choice.outcome === 'accepted' ? '已发起安装' : '已取消';
           } else if (window.matchMedia('(display-mode: standalone)').matches) {
             toastOk('已在独立窗口中运行');
           } else {
@@ -359,7 +363,10 @@ export default {
             try {
               const m = await import('../services/liveupdate.js');
               const r = await m.manualLiveCheck();
-              if (sub) sub.textContent = r.available ? `发现 v${r.version}（下次启动生效）` : '已是最新版本';
+              if (sub)
+                sub.textContent = r.available
+                  ? `发现 v${r.version}（下次启动生效）`
+                  : '已是最新版本';
               if (r.available) toastOk(`已下载 v${r.version}，下次启动生效`);
               else toastOk('已是最新版本');
             } catch (err) {
@@ -367,7 +374,8 @@ export default {
             }
           } else {
             const r = await manualCheck();
-            if (sub && r && !r.error) sub.textContent = r.available ? `发现新版本 v${r.version}` : '已是最新版本';
+            if (sub && r && !r.error)
+              sub.textContent = r.available ? `发现新版本 v${r.version}` : '已是最新版本';
           }
           break;
         }

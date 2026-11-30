@@ -171,7 +171,11 @@ export function renderCard({ narrative, mode = 'hike', probability = null, sourc
   ctx.font = `400 22px ${FONT_SANS}`;
   ctx.fillStyle = 'rgba(242,247,242,0.34)';
   ctx.textAlign = 'right';
-  ctx.fillText(meta.weather ? `${meta.weather}${meta.temp !== undefined ? ` ${meta.temp}℃` : ''}` : '', W - 72, 78);
+  ctx.fillText(
+    meta.weather ? `${meta.weather}${meta.temp !== undefined ? ` ${meta.temp}℃` : ''}` : '',
+    W - 72,
+    78
+  );
 
   /* 概率徽标（仅追光卡） */
   if (Number.isFinite(probability)) {
@@ -254,7 +258,8 @@ export function renderCard({ narrative, mode = 'hike', probability = null, sourc
 
 export function canvasToBlob(canvas) {
   return new Promise((resolve, reject) => {
-    if (canvas.toBlob) canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('导出失败'))), 'image/png');
+    if (canvas.toBlob)
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('导出失败'))), 'image/png');
     else reject(new Error('当前环境不支持导出图片'));
   });
 }

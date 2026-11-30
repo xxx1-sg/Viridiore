@@ -14,7 +14,13 @@ const SCHEMA = {
   trails: { keyPath: 'id', indexes: [['startedAt', 'startedAt']] },
   cache: { keyPath: 'key', indexes: [['expireAt', 'expireAt']] },
   /* 追光结果反馈：用户"看到了 / 白跑一趟"是校准概率的唯一真实标签 */
-  feedback: { keyPath: 'id', indexes: [['mountainId', 'mountainId'], ['ts', 'ts']] }
+  feedback: {
+    keyPath: 'id',
+    indexes: [
+      ['mountainId', 'mountainId'],
+      ['ts', 'ts']
+    ]
+  }
 };
 
 let dbPromise = null;

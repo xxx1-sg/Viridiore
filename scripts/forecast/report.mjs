@@ -58,8 +58,14 @@ async function main() {
     const v = await readJson(path.join(VERIFIED_DIR, file));
     if (!v?.entries) continue;
     // 星空在 RULE_VERSION 2 之前用日出窗口判定，口径不同，不计入当前统计
-    const ents = v.entries.filter((e) => !(e.mode === 'stars' && (e.ruleVersion ?? 1) < RULE_VERSION));
-    days.push({ date: v.date, entries: ents.length, observed: ents.filter((x) => x.observed).length });
+    const ents = v.entries.filter(
+      (e) => !(e.mode === 'stars' && (e.ruleVersion ?? 1) < RULE_VERSION)
+    );
+    days.push({
+      date: v.date,
+      entries: ents.length,
+      observed: ents.filter((x) => x.observed).length
+    });
     for (const e of ents) allRows.push(e);
   }
 
@@ -135,7 +141,8 @@ async function main() {
   const byMountainMap = new Map();
   for (const r of allRows) {
     const key = r.mountainId;
-    if (!byMountainMap.has(key)) byMountainMap.set(key, { mountainId: key, mountain: r.mountain, rows: [] });
+    if (!byMountainMap.has(key))
+      byMountainMap.set(key, { mountainId: key, mountain: r.mountain, rows: [] });
     byMountainMap.get(key).rows.push(r);
   }
   const byMountain = [...byMountainMap.values()].map((m) => ({
@@ -170,7 +177,9 @@ async function main() {
       };
       const topOf = (e) => {
         const ref = refOf(e);
-        return ref === null ? null : ref + (Number(e.inputs?.lcl) || 0) + (Number(e.inputs?.thickness) || 0);
+        return ref === null
+          ? null
+          : ref + (Number(e.inputs?.lcl) || 0) + (Number(e.inputs?.thickness) || 0);
       };
       const marginOf = (e) => {
         const top = topOf(e);
@@ -221,9 +230,13 @@ async function main() {
         structurallyImpossible: impossible.length,
         impossibleMountains: [...new Set(impossible.map((e) => e.mountain))],
         headroom: [...byMtn.values()].sort((a, b) => a.headroom - b.headroom),
-        referenceNote: '参考面 = min(格点海拔, 谷底海拔)，云底从此起算（v2.4.1 起）。旧账本按当前模型重算。',
+        referenceNote:
+          '参考面 = min(格点海拔, 谷底海拔)，云底从此起算（v2.4.1 起）。旧账本按当前模型重算。',
         gridElevationMedian: (() => {
-          const list = seaRows.map((e) => e.inputs?.gridElevation).filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+          const list = seaRows
+            .map((e) => e.inputs?.gridElevation)
+            .filter((v) => Number.isFinite(v))
+            .sort((a, b) => a - b);
           return list.length ? list[Math.floor(list.length / 2)] : null;
         })()
       };
@@ -310,7 +323,9 @@ async function main() {
   lines.push('| 提前量 | 样本 | 平均预测 | 实际成立 | Brier |');
   lines.push('| --- | --- | --- | --- | --- |');
   for (const b of payload.byLead) {
-    lines.push(`| ${b.label} | ${b.n} | ${pct(b.predicted)} | ${pct(b.observed)} | ${fixed(b.brier)} |`);
+    lines.push(
+      `| ${b.label} | ${b.n} | ${pct(b.predicted)} | ${pct(b.observed)} | ${fixed(b.brier)} |`
+    );
   }
   if (!payload.byLead.length) lines.push('| — | 0 | — | — | — |');
   lines.push('');
@@ -320,7 +335,9 @@ async function main() {
   lines.push('| --- | --- | --- | --- | --- |');
   for (const m of payload.byMode) {
     const name = { cloudsea: '云海', sunrise: '日出', stars: '星空' }[m.mode] || m.mode;
-    lines.push(`| ${name} | ${m.n} | ${pct(m.predicted)} | ${pct(m.observed)} | ${fixed(m.brier)} |`);
+    lines.push(
+      `| ${name} | ${m.n} | ${pct(m.predicted)} | ${pct(m.observed)} | ${fixed(m.brier)} |`
+    );
   }
   if (!payload.byMode.length) lines.push('| — | 0 | — | — | — |');
   lines.push('');
@@ -336,9 +353,13 @@ async function main() {
     lines.push(`| Brier | ${fixed(u.brier)} |`);
     if (u.dateRange) lines.push(`| 日期范围 | ${u.dateRange.from} ~ ${u.dateRange.to} |`);
     lines.push('');
-    lines.push('> 用户打卡来自本机导出的匿名样本，basis=user；与上面的 ERA5 再分析分开统计，不合并。');
+    lines.push(
+      '> 用户打卡来自本机导出的匿名样本，basis=user；与上面的 ERA5 再分析分开统计，不合并。'
+    );
   } else {
-    lines.push('暂无用户打卡样本。设置页「导出反馈样本（匿名）」→ 放进 `data/inbox/feedback/` → `npm run ledger:feedback` 合并，之后在此单列。');
+    lines.push(
+      '暂无用户打卡样本。设置页「导出反馈样本（匿名）」→ 放进 `data/inbox/feedback/` → `npm run ledger:feedback` 合并，之后在此单列。'
+    );
   }
   lines.push('');
 
@@ -352,7 +373,9 @@ async function main() {
     lines.push(`| 有低云层的条目 | ${health.withLayer} / ${health.entries} |`);
     lines.push(`| 云顶低于山顶（margin ≥ 0） | ${health.marginPositive} / ${health.entries} |`);
     lines.push(`| 云顶低于山顶 50 m 以上 | ${health.marginAbove50} / ${health.entries} |`);
-    lines.push(`| **即使露点差为 0 也不可能成立** | **${health.structurallyImpossible} / ${health.entries}** |`);
+    lines.push(
+      `| **即使露点差为 0 也不可能成立** | **${health.structurallyImpossible} / ${health.entries}** |`
+    );
     lines.push(`| margin 中位数 | ${health.marginMedian ?? '—'} m |`);
     lines.push(`| margin 区间 | ${health.marginMin ?? '—'} ~ ${health.marginMax ?? '—'} m |`);
     lines.push(`| 格点海拔中位数 | ${health.gridElevationMedian ?? '—'} m |`);
@@ -365,8 +388,11 @@ async function main() {
       for (const h of health.headroom) {
         const flag = h.headroom < 0 ? ' ❌' : '';
         const ref = h.reference ?? h.grid ?? '—';
-        const from = Number.isFinite(h.grid) && h.reference !== h.grid ? `（格点 ${h.grid} m）` : '';
-        lines.push(`| ${h.mountain} | ${h.elevation} m | ${ref} m${from} | ${h.headroom} m${flag} |`);
+        const from =
+          Number.isFinite(h.grid) && h.reference !== h.grid ? `（格点 ${h.grid} m）` : '';
+        lines.push(
+          `| ${h.mountain} | ${h.elevation} m | ${ref} m${from} | ${h.headroom} m${flag} |`
+        );
       }
       lines.push('');
       if (health.referenceNote) {
@@ -398,19 +424,29 @@ async function main() {
   lines.push('');
   lines.push('## 口径与局限');
   lines.push('');
-  lines.push('- 真值来自 ERA5 再分析（archive-api），**不是**预报的 past_days，避免同一套模式自证。');
+  lines.push(
+    '- 真值来自 ERA5 再分析（archive-api），**不是**预报的 past_days，避免同一套模式自证。'
+  );
   lines.push('- ERA5 通常延迟约 5 天，延迟期内日期保持 pending，不提前判。');
-  lines.push('- ERA5 归档不提供 850 / 925 hPa 温度，**逆温维度未经验证**，记录里标 `degraded: ["inv"]`。');
+  lines.push(
+    '- ERA5 归档不提供 850 / 925 hPa 温度，**逆温维度未经验证**，记录里标 `degraded: ["inv"]`。'
+  );
   lines.push('- 判定为"气象条件成立"，与人眼是否看到不是一回事；用户打卡今后单列 `basis: user`。');
-  lines.push('- 校准与命中率用全量记录；头条口径（每山每模式每日期取最晚一次预言）见 `primaryEntries`。');
+  lines.push(
+    '- 校准与命中率用全量记录；头条口径（每山每模式每日期取最晚一次预言）见 `primaryEntries`。'
+  );
   lines.push('');
 
   await writeFile(LEDGER_MD, `${lines.join('\n')}`, 'utf8');
 
   log(`写入 data/ledger.json 与 data/ledger.md`);
-  log(`  ${payload.totals.verifiedEntries} 条对账记录 · 命中率 ${pct(payload.hitRate)} · Brier ${fixed(payload.brier)}`);
+  log(
+    `  ${payload.totals.verifiedEntries} 条对账记录 · 命中率 ${pct(payload.hitRate)} · Brier ${fixed(payload.brier)}`
+  );
   if (health) {
-    log(`  体检：云顶低于山顶 ${health.marginPositive}/${health.entries}，margin 中位数 ${health.marginMedian} m`);
+    log(
+      `  体检：云顶低于山顶 ${health.marginPositive}/${health.entries}，margin 中位数 ${health.marginMedian} m`
+    );
   }
 }
 

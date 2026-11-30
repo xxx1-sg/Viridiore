@@ -94,7 +94,10 @@ export default [
       'no-prototype-builtins': 'off',
       'no-control-regex': 'off',
       // 台账生成的 Markdown 里刻意使用全角空格（U+3000）做视觉留白
-      'no-irregular-whitespace': ['error', { skipStrings: true, skipComments: true, skipTemplates: true }]
+      'no-irregular-whitespace': [
+        'error',
+        { skipStrings: true, skipComments: true, skipTemplates: true }
+      ]
     }
   },
   {

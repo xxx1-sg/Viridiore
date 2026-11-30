@@ -34,7 +34,9 @@ class WorkerClient {
 
   ensure() {
     if (this.worker) return this.worker;
-    this.worker = new Worker(new URL('../workers/trail.worker.js', import.meta.url), { type: 'module' });
+    this.worker = new Worker(new URL('../workers/trail.worker.js', import.meta.url), {
+      type: 'module'
+    });
     this.worker.addEventListener('message', (e) => {
       const { id, ok, payload } = e.data || {};
       const task = this.pending.get(id);
@@ -278,7 +280,12 @@ export class TrailTracker {
     }
 
     this.onStatus({ running: false, paused: false, pointCount: this.points.length });
-    return { stats: this.stats, points: this.points, startedAt: this.startedAt, endedAt: Date.now() };
+    return {
+      stats: this.stats,
+      points: this.points,
+      startedAt: this.startedAt,
+      endedAt: Date.now()
+    };
   }
 
   discard() {

@@ -5,7 +5,14 @@ import { TrailTracker } from '../services/tracker.js';
 import { watchPosition, getPosition, haversine } from '../services/geo.js';
 import { trailRepo, bus } from '../core/store.js';
 import { config } from '../config.js';
-import { formatDate, formatTime, formatDistance, formatDuration, humanDuration, relTime } from '../core/format.js';
+import {
+  formatDate,
+  formatTime,
+  formatDistance,
+  formatDuration,
+  humanDuration,
+  relTime
+} from '../core/format.js';
 import { download, toGPX } from '../services/exporter.js';
 import { buildNarrative, compareWithPrevious } from '../services/narrative.js';
 import { mountainRemembers } from '../services/companion.js';
@@ -57,7 +64,10 @@ function demoPoints() {
     pts.push({
       lat: base.lat + Math.cos(angle) * radius + Math.sin(t * 9) * 0.0012,
       lon: base.lon + Math.sin(angle) * radius * 0.9,
-      altitude: base.elevation * 0.35 + base.elevation * 0.6 * Math.sin(Math.min(1, t * 1.25) * Math.PI) + Math.sin(t * 30) * 6,
+      altitude:
+        base.elevation * 0.35 +
+        base.elevation * 0.6 * Math.sin(Math.min(1, t * 1.25) * Math.PI) +
+        Math.sin(t * 30) * 6,
       accuracy: 8,
       ts: start + i * 72000
     });
@@ -228,11 +238,25 @@ export default {
         markers.push({ id: `poi-${p.id}`, lat: p.lat, lon: p.lon, kind: 'poi', color: '#a7cdb4' });
       });
       // 任务所在的山峰
-      markers.push({ id: 'peak', lat: m.lat, lon: m.lon, label: m.name, color: '#e5a457', kind: 'peak' });
+      markers.push({
+        id: 'peak',
+        lat: m.lat,
+        lon: m.lon,
+        label: m.name,
+        color: '#e5a457',
+        kind: 'peak'
+      });
       // 我当前的位置（实时定位优先，其次取最后轨迹点）
       const here = myPos || (currentPoints.length ? currentPoints[currentPoints.length - 1] : null);
       if (here && Number.isFinite(here.lat) && Number.isFinite(here.lon)) {
-        markers.push({ id: 'self', lat: here.lat, lon: here.lon, label: '我', color: '#7fd39a', kind: 'self' });
+        markers.push({
+          id: 'self',
+          lat: here.lat,
+          lon: here.lon,
+          label: '我',
+          color: '#7fd39a',
+          kind: 'self'
+        });
       }
       map.setMarkers(markers);
     };
@@ -283,7 +307,10 @@ export default {
     /* ---------- 绘制 ---------- */
     const drawProfile = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(80, profileCanvas.clientWidth || profileCanvas.parentElement.clientWidth - 28);
+      const w = Math.max(
+        80,
+        profileCanvas.clientWidth || profileCanvas.parentElement.clientWidth - 28
+      );
       const h = 74;
       profileCanvas.width = Math.max(1, w * dpr);
       profileCanvas.height = h * dpr;
@@ -444,8 +471,18 @@ export default {
         title: '保存轨迹',
         desc: `共 ${formatDistance(stats.distance)}，累计爬升 ${stats.elevation?.gain || 0} m`,
         fields: [
-          { name: 'name', label: '轨迹名称', value: `${currentMountain().name} · ${new Date().getMonth() + 1}/${new Date().getDate()}`, required: true },
-          { name: 'note', label: '备注（可选）', type: 'textarea', placeholder: '路况、天气、同行的人…' }
+          {
+            name: 'name',
+            label: '轨迹名称',
+            value: `${currentMountain().name} · ${new Date().getMonth() + 1}/${new Date().getDate()}`,
+            required: true
+          },
+          {
+            name: 'note',
+            label: '备注（可选）',
+            type: 'textarea',
+            placeholder: '路况、天气、同行的人…'
+          }
         ],
         submitText: '保存'
       });
@@ -607,7 +644,9 @@ export default {
         return;
       }
 
-      const target = e.target.closest('[data-action], [data-preview], [data-gpx], [data-share], [data-del]');
+      const target = e.target.closest(
+        '[data-action], [data-preview], [data-gpx], [data-share], [data-del]'
+      );
       if (!target) return;
 
       if (target.id === 'recordBtn') return;
@@ -641,7 +680,12 @@ export default {
       }
       if (action === 'zoom-in') map.zoomBy(1);
       if (action === 'zoom-out') map.zoomBy(-1);
-      if (action === 'fit') map.fitBounds(currentPoints.length ? currentPoints : [{ lat: currentMountain().lat, lon: currentMountain().lon }]);
+      if (action === 'fit')
+        map.fitBounds(
+          currentPoints.length
+            ? currentPoints
+            : [{ lat: currentMountain().lat, lon: currentMountain().lon }]
+        );
       if (action === 'pause') {
         if (tracker.paused) tracker.resume();
         else tracker.pause();
@@ -651,7 +695,11 @@ export default {
           toastWarn('当前没有可导出的轨迹');
           return;
         }
-        download(`track-${Date.now()}.gpx`, toGPX({ name: '晓山青轨迹', points: currentPoints, startedAt: currentPoints[0]?.ts }), 'application/gpx+xml');
+        download(
+          `track-${Date.now()}.gpx`,
+          toGPX({ name: '晓山青轨迹', points: currentPoints, startedAt: currentPoints[0]?.ts }),
+          'application/gpx+xml'
+        );
         toastOk('GPX 已导出');
       }
       if (action === 'card') {
@@ -673,7 +721,10 @@ export default {
         const points = demoPoints();
         const fake = await new Promise((resolve) => {
           const worker = tracker.worker;
-          worker.analyze(points).then(resolve).catch(() => resolve(null));
+          worker
+            .analyze(points)
+            .then(resolve)
+            .catch(() => resolve(null));
         });
         if (!fake) {
           toastError('示例计算失败');

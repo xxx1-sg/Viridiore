@@ -132,7 +132,10 @@ function normalizeQWeather(lat, lon, placeName, parts) {
 async function enrichFromQWeather(bundle, lat, lon) {
   if (!config.hasQWeather() || !bundle) return bundle;
 
-  const [warnings, air] = await Promise.allSettled([qweather.warnings(lat, lon), qweather.air(lat, lon)]);
+  const [warnings, air] = await Promise.allSettled([
+    qweather.warnings(lat, lon),
+    qweather.air(lat, lon)
+  ]);
 
   if (warnings.status === 'fulfilled' && warnings.value?.warning?.length) {
     bundle.warnings = warnings.value.warning;

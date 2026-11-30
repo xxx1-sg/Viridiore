@@ -37,7 +37,9 @@ async function main() {
   try {
     buf = await readFile(zipPath);
   } catch {
-    console.error(`找不到 zip：${zipPath}\n请先打包：cd dist && zip -r "../site/ota/bundle-${version}.zip" .`);
+    console.error(
+      `找不到 zip：${zipPath}\n请先打包：cd dist && zip -r "../site/ota/bundle-${version}.zip" .`
+    );
     process.exit(1);
   }
 

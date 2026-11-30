@@ -2,7 +2,15 @@
 import { icon, weatherIcon } from '../core/icons.js';
 import { appState, currentMountain, setMountain, setMyPosition } from '../state.js';
 import { loadWeather } from '../services/weather.js';
-import { rankDays, advice, compensation, MODES, summitTemp, relativeDay, isWindowPast } from '../services/chase.js';
+import {
+  rankDays,
+  advice,
+  compensation,
+  MODES,
+  summitTemp,
+  relativeDay,
+  isWindowPast
+} from '../services/chase.js';
 import { calibrationFor, recordFeedback } from '../services/calibration.js';
 import { sunTimes, sunriseAzimuth, facingSlopeLabel } from '../services/sun.js';
 import { buildNarrative } from '../services/narrative.js';
@@ -20,7 +28,14 @@ const CIRC = 2 * Math.PI * RING_R;
 
 function ringSvg(prob, tone) {
   const offset = CIRC * (1 - prob / 100);
-  const color = tone === 'great' ? '#f0bb7f' : tone === 'good' ? '#e5a457' : tone === 'fair' ? '#9dbd9f' : '#7d8f83';
+  const color =
+    tone === 'great'
+      ? '#f0bb7f'
+      : tone === 'good'
+        ? '#e5a457'
+        : tone === 'fair'
+          ? '#9dbd9f'
+          : '#7d8f83';
   return `<svg width="84" height="84" viewBox="0 0 84 84">
     <circle cx="42" cy="42" r="${RING_R}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="5"/>
     <circle cx="42" cy="42" r="${RING_R}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"
@@ -186,7 +201,9 @@ export default {
     const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('mode');
     if (requested && MODES[requested]) {
       mode = requested;
-      el.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === mode));
+      el.querySelectorAll('[data-mode]').forEach((b) =>
+        b.classList.toggle('is-active', b.dataset.mode === mode)
+      );
     }
 
     /* ---------------- 渲染 ---------------- */
@@ -199,7 +216,8 @@ export default {
       const now = Date.now();
       // 跳过已经过去的当日窗口（云海/日出：日出已过；星空按今晚算，不判过期）
       const best =
-        ranked.ranked.find((d) => !isWindowPast(d.day, d.index, mode, mountain, now)) || ranked.ranked[0];
+        ranked.ranked.find((d) => !isWindowPast(d.day, d.index, mode, mountain, now)) ||
+        ranked.ranked[0];
       if (!best) return;
       lastBest = best;
 
@@ -216,7 +234,9 @@ export default {
       const az = sunriseAzimuth(dateObj, mountain.lat);
 
       $('#chaseBestK').textContent =
-        mode === 'stars' ? '最佳夜空' : `${relativeDay(best.index, best.day)} · ${formatTime(sun.sunrise)} 前后`;
+        mode === 'stars'
+          ? '最佳夜空'
+          : `${relativeDay(best.index, best.day)} · ${formatTime(sun.sunrise)} 前后`;
       $('#chaseBest').textContent = `${best.probability}% · ${best.verdict}`;
       $('#chaseSentence').textContent = advice(best, mode, mountain);
 
@@ -267,7 +287,8 @@ export default {
       $('#chaseSunset').textContent = sun.sunset ? formatTime(sun.sunset) : '--:--';
       $('#chaseAzimuth').textContent = `${Math.round(az)}°`;
       $('#chaseSlope').textContent = facingSlopeLabel(az);
-      $('#chaseRoute').textContent = `${mountain.route.distance} km / 爬升 ${mountain.route.ascent} m / 约 ${mountain.route.hours} h`;
+      $('#chaseRoute').textContent =
+        `${mountain.route.distance} km / 爬升 ${mountain.route.ascent} m / 约 ${mountain.route.hours} h`;
       $('#chaseSeason').textContent = mountain.season;
 
       const conf = target.confidence;
@@ -369,10 +390,11 @@ export default {
       const warnHtml = tp.warnings.length
         ? `<div class="travel-warns">${tp.warnings
             .map(
-              (w) => `<div class="travel-warn is-${w.tone}">${icon(
-                w.tone === 'warn' ? 'alert' : 'info',
-                14
-              )}<span>${escapeHtml(w.text)}</span></div>`
+              (w) =>
+                `<div class="travel-warn is-${w.tone}">${icon(
+                  w.tone === 'warn' ? 'alert' : 'info',
+                  14
+                )}<span>${escapeHtml(w.text)}</span></div>`
             )
             .join('')}</div>`
         : '';
@@ -420,7 +442,8 @@ export default {
 
       const desc = $('#travelDesc');
       if (desc) {
-        desc.textContent = mode === 'stars' ? '按夜间观星安排，从出发地到山顶' : '从出发地到登山口，再到山顶';
+        desc.textContent =
+          mode === 'stars' ? '按夜间观星安排，从出发地到山顶' : '从出发地到登山口，再到山顶';
       }
     };
 
@@ -448,7 +471,12 @@ export default {
       $('#chaseWindowDesc').textContent = '正在获取山区天气…';
       try {
         const c = await calibrationFor(mountain.id, reqMode);
-        const data = await loadWeather({ lat: mountain.lat, lon: mountain.lon, name: mountain.name, force });
+        const data = await loadWeather({
+          lat: mountain.lat,
+          lon: mountain.lon,
+          name: mountain.name,
+          force
+        });
         if (seq !== loadSeq) return;
         calib = c;
         wx = data;
@@ -475,9 +503,9 @@ export default {
       const temp = summitTemp(best.day, mountain.elevation);
 
       const narrative = {
-        headline: `${dateObj.getMonth() + 1} 月 ${dateObj.getDate()} 日 ${formatTime(sun.sunrise)}，${mountain.name}${
-          facingSlopeLabel(az)
-        }，看到${MODES[mode].name}概率 ${best.probability}%。`,
+        headline: `${dateObj.getMonth() + 1} 月 ${dateObj.getDate()} 日 ${formatTime(sun.sunrise)}，${mountain.name}${facingSlopeLabel(
+          az
+        )}，看到${MODES[mode].name}概率 ${best.probability}%。`,
         detail: `山顶约 ${temp} ℃`,
         tags: [MODES[mode].name, `${best.probability}%`, best.grade.label],
         meta: {
@@ -509,7 +537,10 @@ export default {
             variant: 'primary',
             close: false,
             onClick: async () => {
-              const ok = await shareCard(canvas, { title: '晓山青 · 预测卡', text: narrative.headline });
+              const ok = await shareCard(canvas, {
+                title: '晓山青 · 预测卡',
+                text: narrative.headline
+              });
               if (!ok) {
                 await downloadCard(canvas, `晓山青-预测-${best.day.date}.png`);
                 toastOk('已保存图片');
@@ -603,7 +634,9 @@ export default {
       const modeBtn = e.target.closest('[data-mode]');
       if (modeBtn) {
         mode = modeBtn.dataset.mode;
-        el.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('is-active', b === modeBtn));
+        el.querySelectorAll('[data-mode]').forEach((b) =>
+          b.classList.toggle('is-active', b === modeBtn)
+        );
         load(false);
         return;
       }

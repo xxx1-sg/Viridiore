@@ -190,12 +190,24 @@ export function judge(mode, { geometry, inversion, precip, cloud, elevation }) {
     const { minLowCloud, minMargin, maxPrecip } = JUDGE.cloudsea;
     const margin = Math.round(elevation - geometry.top);
 
-    push('低云成片', geometry.hasLayer, `低云 ${Math.round(geometry.cloudLow)}%（需 ≥ ${minLowCloud}%）`);
-    push('云顶低于山顶', margin >= minMargin, `云顶约 ${Math.round(geometry.top)} m，山顶 ${elevation} m，差 ${margin} m`);
+    push(
+      '低云成片',
+      geometry.hasLayer,
+      `低云 ${Math.round(geometry.cloudLow)}%（需 ≥ ${minLowCloud}%）`
+    );
+    push(
+      '云顶低于山顶',
+      margin >= minMargin,
+      `云顶约 ${Math.round(geometry.top)} m，山顶 ${elevation} m，差 ${margin} m`
+    );
     push('无降水', precip <= maxPrecip, `观测窗降水 ${precip.toFixed(1)} mm`);
 
     if (inversion?.available) {
-      push('逆温', inversion.index >= 0.35, `${inversion.label}（指数 ${inversion.index.toFixed(2)}）`);
+      push(
+        '逆温',
+        inversion.index >= 0.35,
+        `${inversion.label}（指数 ${inversion.index.toFixed(2)}）`
+      );
     } else {
       degraded.push('inv');
     }
@@ -206,7 +218,11 @@ export function judge(mode, { geometry, inversion, precip, cloud, elevation }) {
     const margin = Math.round(elevation - geometry.top);
 
     push('无降水', precip <= maxPrecip, `观测窗降水 ${precip.toFixed(1)} mm`);
-    push('低云不挡地平线', geometry.cloudLow < maxLowCloud, `低云 ${Math.round(geometry.cloudLow)}%`);
+    push(
+      '低云不挡地平线',
+      geometry.cloudLow < maxLowCloud,
+      `低云 ${Math.round(geometry.cloudLow)}%`
+    );
     push('不在云里', margin > minMargin, `云顶与山顶相差 ${margin} m`);
     degraded.push('inv');
   }

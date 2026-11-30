@@ -17,7 +17,10 @@ function severityRank(severity = '') {
 }
 
 function severityTone(severity = '') {
-  return { Minor: 'minor', Moderate: 'moderate', Severe: 'severe', Extreme: 'extreme' }[severity] || 'minor';
+  return (
+    { Minor: 'minor', Moderate: 'moderate', Severe: 'severe', Extreme: 'extreme' }[severity] ||
+    'minor'
+  );
 }
 
 export default {
@@ -61,11 +64,15 @@ export default {
           <div class="wx-now__icon" id="wxIcon">${icon('cloudSun', 84)}</div>
         </div>
         <div class="wx-metrics" id="wxMetrics">
-          ${['湿度', '风', '气压', '能见度'].map((k) => `
+          ${['湿度', '风', '气压', '能见度']
+            .map(
+              (k) => `
             <div class="wx-metric">
               <div class="wx-metric__k">${k}</div>
               <div class="wx-metric__v" data-metric="${k}">--</div>
-            </div>`).join('')}
+            </div>`
+            )
+            .join('')}
         </div>
       </div>
 
@@ -76,7 +83,9 @@ export default {
         </div>
         <div class="card" style="padding:10px 12px">
           <div class="hourly-scroll" id="wxHourly">
-            ${Array.from({ length: 6 }).map(() => '<div class="skeleton" style="width:62px;height:170px;flex:none"></div>').join('')}
+            ${Array.from({ length: 6 })
+              .map(() => '<div class="skeleton" style="width:62px;height:170px;flex:none"></div>')
+              .join('')}
           </div>
         </div>
       </section>
@@ -149,7 +158,9 @@ export default {
       if (!warnings.length) {
         wxBox.innerHTML = '';
       } else {
-        const ranked = [...warnings].sort((a, b) => severityRank(b.severity) - severityRank(a.severity));
+        const ranked = [...warnings].sort(
+          (a, b) => severityRank(b.severity) - severityRank(a.severity)
+        );
         wxBox.innerHTML = ranked
           .slice(0, 3)
           .map(
@@ -165,26 +176,31 @@ export default {
           )
           .join('');
       }
-      $('#wxFeel').textContent = `体感 ${now.feels}° · 今日 ${daily[0]?.min ?? '--'}~${daily[0]?.max ?? '--'}°`;
+      $('#wxFeel').textContent =
+        `体感 ${now.feels}° · 今日 ${daily[0]?.min ?? '--'}~${daily[0]?.max ?? '--'}°`;
       $('#wxIcon').innerHTML = weatherIcon(now.code, 84);
 
       /* 四指标：主值下面补一行真实的附加信息，不留空格子 */
       const delta = Number(now.pressureDelta);
-      const trend =
-        !Number.isFinite(delta)
-          ? { icon: '', text: '海平面' }
-          : delta > 0.8
-            ? { icon: icon('arrowUp', 10), text: '3h 上升' }
-            : delta < -0.8
-              ? { icon: icon('arrowDown', 10), text: '3h 下降' }
-              : { icon: icon('minus', 10), text: '3h 平稳' };
+      const trend = !Number.isFinite(delta)
+        ? { icon: '', text: '海平面' }
+        : delta > 0.8
+          ? { icon: icon('arrowUp', 10), text: '3h 上升' }
+          : delta < -0.8
+            ? { icon: icon('arrowDown', 10), text: '3h 下降' }
+            : { icon: icon('minus', 10), text: '3h 平稳' };
 
       const visNum = Number(now.vis);
-      const visPhrase = visNum >= 20 ? '通透' : visNum >= 10 ? '良好' : visNum >= 5 ? '一般' : '较差';
+      const visPhrase =
+        visNum >= 20 ? '通透' : visNum >= 10 ? '良好' : visNum >= 5 ? '一般' : '较差';
 
       $('#wxMetrics').innerHTML = [
         { k: '湿度', v: `${now.humidity}<i>%</i>`, sub: `露点 ${now.dew}°` },
-        { k: '风', v: `${now.windDir}<b>${now.windScale}</b><i>级</i>`, sub: `阵风 ${now.gust} m/s` },
+        {
+          k: '风',
+          v: `${now.windDir}<b>${now.windScale}</b><i>级</i>`,
+          sub: `阵风 ${now.gust} m/s`
+        },
         { k: '气压', v: `${now.pressure}<i>hPa</i>`, sub: `${trend.icon}${trend.text}`, raw: true },
         { k: '能见度', v: `${now.vis}<i>km</i>`, sub: `${visPhrase} · 云量 ${now.cloud}%` }
       ]
@@ -197,7 +213,8 @@ export default {
         )
         .join('');
 
-      $('#wxUpdated').textContent = `${formatTime(wx.updatedAt)} 更新 · ${wx.providerName || '实时预报'}`;
+      $('#wxUpdated').textContent =
+        `${formatTime(wx.updatedAt)} 更新 · ${wx.providerName || '实时预报'}`;
 
       /* 逐小时：时间 / 天气 / 温度曲线 / 降水概率 / 风力
          曲线是这一屏"像不像天气预报"的分水岭。只有数字没有走势，
@@ -236,17 +253,18 @@ export default {
               ${hourly
                 .map(
                   (h, i) =>
-                    `<span class="hourly-dot" style="left:${pts[i][0].toFixed(2)}%;top:${((pts[i][1] / H) * 100).toFixed(
-                      2
-                    )}%"></span>`
+                    `<span class="hourly-dot" style="left:${pts[i][0].toFixed(2)}%;top:${(
+                      (pts[i][1] / H) *
+                      100
+                    ).toFixed(2)}%"></span>`
                 )
                 .join('')}
               ${hourly
                 .map(
                   (h, i) =>
-                    `<span class="hourly-pt ${pts[i][1] > H / 2 ? 'is-low' : ''}" style="left:${pts[i][0].toFixed(
-                      2
-                    )}%;top:${((pts[i][1] / H) * 100).toFixed(2)}%">${h.temp}°</span>`
+                    `<span class="hourly-pt ${pts[i][1] > H / 2 ? 'is-low' : ''}" style="left:${pts[
+                      i
+                    ][0].toFixed(2)}%;top:${((pts[i][1] / H) * 100).toFixed(2)}%">${h.temp}°</span>`
                 )
                 .join('')}
             </div>
@@ -304,7 +322,10 @@ export default {
           : air.standard === 'CN MEE'
             ? '模式估算 · HJ 633'
             : '欧洲 EAQI';
-        const primaryKey = air.pollutants.reduce((a, b) => ((b.iaqi || 0) > (a.iaqi || 0) ? b : a), air.pollutants[0]).key;
+        const primaryKey = air.pollutants.reduce(
+          (a, b) => ((b.iaqi || 0) > (a.iaqi || 0) ? b : a),
+          air.pollutants[0]
+        ).key;
         airHost.innerHTML = `
           <div class="air-head">
             <div class="air-score is-${air.tone}">
@@ -321,7 +342,9 @@ export default {
           <div class="air-grid">
             ${air.pollutants
               .map(
-                (p) => `<div class="air-item ${p.key === primaryKey && air.aqi > 50 ? 'is-primary' : ''}">
+                (
+                  p
+                ) => `<div class="air-item ${p.key === primaryKey && air.aqi > 50 ? 'is-primary' : ''}">
                   <span class="air-item__k">${p.name}</span>
                   <span class="air-item__v">${p.value}<i>${p.unit.replace('μg/m³', '')}</i></span>
                   <span class="air-item__bar"><i style="width:${Math.min(100, Math.round((p.iaqi || 0) / 2))}%"></i></span>
@@ -345,7 +368,14 @@ export default {
       /* 生活指数 */
       const idxHost = $('#wxIndices');
       if (indices?.length) {
-        const icons = { 1: 'activity', 2: 'thermometer', 3: 'sun', 5: 'droplet', 6: 'tent', 9: 'heart' };
+        const icons = {
+          1: 'activity',
+          2: 'thermometer',
+          3: 'sun',
+          5: 'droplet',
+          6: 'tent',
+          9: 'heart'
+        };
         idxHost.innerHTML = indices
           .slice(0, 6)
           .map(
@@ -362,8 +392,12 @@ export default {
 
       /* 说明 */
       const isQW = wx.providerName === '和风天气';
-      $('#wxProvider').textContent = isQW ? '和风天气 QWeather（中国）' : 'Open-Meteo（ECMWF / GFS）';
-      $('#wxObserved2').textContent = isQW ? `${formatTime(obsAt)}（实况观测）` : `${formatTime(obsAt)}（15 分钟插值）`;
+      $('#wxProvider').textContent = isQW
+        ? '和风天气 QWeather（中国）'
+        : 'Open-Meteo（ECMWF / GFS）';
+      $('#wxObserved2').textContent = isQW
+        ? `${formatTime(obsAt)}（实况观测）`
+        : `${formatTime(obsAt)}（15 分钟插值）`;
       const dataNote = $('#wxDataNote');
       if (dataNote) {
         dataNote.textContent = isQW
@@ -377,7 +411,9 @@ export default {
       $('#wxSun').textContent = sun?.sunrise
         ? `${formatTime(sun.sunrise)} / ${formatTime(sun.sunset)}`
         : '--';
-      $('#wxMoon').textContent = moon ? `${moon.phaseName} · 照亮 ${Math.round(moon.illumination * 100)}%` : '--';
+      $('#wxMoon').textContent = moon
+        ? `${moon.phaseName} · 照亮 ${Math.round(moon.illumination * 100)}%`
+        : '--';
     };
 
     const load = async (force = false) => {
@@ -404,7 +440,9 @@ export default {
                 <div class="settings-group__title">${g}</div>
                 ${CITIES.filter((c) => c.group === g)
                   .map(
-                    (c) => `<button class="list-row" type="button" data-city='${JSON.stringify({ name: c.name, lat: c.lat, lon: c.lon })}'>
+                    (
+                      c
+                    ) => `<button class="list-row" type="button" data-city='${JSON.stringify({ name: c.name, lat: c.lat, lon: c.lon })}'>
                       <span class="list-row__main"><span class="list-row__title">${c.name}</span></span>
                       <span class="list-row__tail">${c.name === appState.location.name ? '当前' : ''}</span>
                     </button>`
@@ -433,7 +471,8 @@ export default {
         const kw = sheet.querySelector('#citySearch').value.trim();
         if (!kw) return;
         const listHost = sheet.querySelector('#cityList');
-        listHost.innerHTML = '<div class="loading-inline"><span class="spinner"></span>搜索中…</div>';
+        listHost.innerHTML =
+          '<div class="loading-inline"><span class="spinner"></span>搜索中…</div>';
         const results = await searchCity(kw);
         const merged = results.length
           ? results
@@ -444,7 +483,9 @@ export default {
         }
         listHost.innerHTML = merged
           .map(
-            (c) => `<button class="list-row" type="button" data-city='${JSON.stringify({ name: c.name, lat: Number(c.lat), lon: Number(c.lon) })}'>
+            (
+              c
+            ) => `<button class="list-row" type="button" data-city='${JSON.stringify({ name: c.name, lat: Number(c.lat), lon: Number(c.lon) })}'>
               <span class="list-row__main">
                 <span class="list-row__title">${escapeHtml(c.name)}</span>
                 <span class="list-row__sub">${escapeHtml(c.admin || '')}</span>

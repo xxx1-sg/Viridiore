@@ -33,7 +33,9 @@ function dayGap(a, b) {
 const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const md = (d) => `${new Date(d).getMonth() + 1} 月 ${new Date(d).getDate()} 日`;
 const hm = (d) =>
-  d ? `${String(new Date(d).getHours()).padStart(2, '0')}:${String(new Date(d).getMinutes()).padStart(2, '0')}` : '--:--';
+  d
+    ? `${String(new Date(d).getHours()).padStart(2, '0')}:${String(new Date(d).getMinutes()).padStart(2, '0')}`
+    : '--:--';
 
 /* ---------------- 主线：生成陪伴句 ---------------- */
 
@@ -48,7 +50,12 @@ const hm = (d) =>
  *   tone: sunrise | hopeful | fair | lonely | memory | rain | empty
  *   source: 这句话依据的数据来源，透明可查
  */
-export function companionLine({ weather = null, window: win = null, trails = [], now = new Date() } = {}) {
+export function companionLine({
+  weather = null,
+  window: win = null,
+  trails = [],
+  now = new Date()
+} = {}) {
   const list = Array.isArray(trails) ? trails : [];
 
   /* 1. 没有任何轨迹 —— 先不谈陪伴，先给一个不设门槛的邀请 */
@@ -150,7 +157,9 @@ function relLabel(index, date) {
 function isRainyStretch(weather) {
   const daily = weather?.daily;
   if (!Array.isArray(daily) || !daily.length) return '';
-  const rainyDays = daily.slice(0, 4).filter((d) => num(d.precip, 0) >= 1 || num(d.pop, 0) >= 60).length;
+  const rainyDays = daily
+    .slice(0, 4)
+    .filter((d) => num(d.precip, 0) >= 1 || num(d.pop, 0) >= 60).length;
   if (rainyDays >= 3) return `有 ${rainyDays} 天在下雨`;
   return '';
 }

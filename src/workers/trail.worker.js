@@ -40,7 +40,12 @@ function calcDistance(points) {
 function calcElevation(points) {
   const alts = points.map((p) => p.altitude).filter((a) => Number.isFinite(a));
   if (alts.length < 3) {
-    return { gain: 0, loss: 0, max: alts.length ? Math.max(...alts) : 0, min: alts.length ? Math.min(...alts) : 0 };
+    return {
+      gain: 0,
+      loss: 0,
+      max: alts.length ? Math.max(...alts) : 0,
+      min: alts.length ? Math.min(...alts) : 0
+    };
   }
 
   // 3 点滑动平均 + 2m 阈值，抑制 GPS 高程噪声

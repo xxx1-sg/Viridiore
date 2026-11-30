@@ -196,7 +196,10 @@ function verifyEntry(entry, stats, mountain) {
     // rh850 归档不提供，cloudGeometry 会退回默认 70
   };
 
-  const geo = cloudGeometry({ soundings, min: stats.t2m }, { valleyElevation: mountain.valleyElevation });
+  const geo = cloudGeometry(
+    { soundings, min: stats.t2m },
+    { valleyElevation: mountain.valleyElevation }
+  );
   const inv = inversionProfile({ t2m: stats.t2m, z2m: soundings.stationElevation });
 
   const result = judge(entry.mode, {
@@ -327,7 +330,9 @@ async function main() {
     };
 
     if (args.dry) {
-      log(`  [dry] ${date}：${rows.length} 条，成立 ${hits} 条（${Math.round((hits / rows.length) * 100)}%）`);
+      log(
+        `  [dry] ${date}：${rows.length} 条，成立 ${hits} 条（${Math.round((hits / rows.length) * 100)}%）`
+      );
       continue;
     }
 
@@ -338,11 +343,15 @@ async function main() {
     }
     await writeJson(file, payload);
     written += 1;
-    log(`  · ${date}：${rows.length} 条，成立 ${hits} 条（${Math.round((hits / rows.length) * 100)}%）`);
+    log(
+      `  · ${date}：${rows.length} 条，成立 ${hits} 条（${Math.round((hits / rows.length) * 100)}%）`
+    );
   }
 
   if (pendingDays.length) {
-    log(`\n  ${pendingDays.join('、')} 的再分析数据还没到位（ERA5 通常延迟约 5 天），保持 pending。`);
+    log(
+      `\n  ${pendingDays.join('、')} 的再分析数据还没到位（ERA5 通常延迟约 5 天），保持 pending。`
+    );
   }
   log(written ? `\n已写入 ${written} 份对账文件。` : '\n本次没有新写入。');
 }

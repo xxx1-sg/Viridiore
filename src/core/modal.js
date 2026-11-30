@@ -131,7 +131,10 @@ export function confirmDialog(options = {}) {
 
     const titleEl = document.querySelector('.modal__title');
     if (titleEl && iconName) {
-      titleEl.insertAdjacentHTML('afterbegin', `<span style="color:var(--${danger ? 'danger' : 'moss-500'});margin-right:6px;vertical-align:-2px;display:inline-block">${icon(iconName, 18)}</span>`);
+      titleEl.insertAdjacentHTML(
+        'afterbegin',
+        `<span style="color:var(--${danger ? 'danger' : 'moss-500'});margin-right:6px;vertical-align:-2px;display:inline-block">${icon(iconName, 18)}</span>`
+      );
     }
     void close;
   });

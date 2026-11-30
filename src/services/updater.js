@@ -28,7 +28,9 @@ export function isNativePlatform() {
 }
 
 function isNative() {
-  return typeof window !== 'undefined' && !!(window.Capacitor && window.Capacitor.isNativePlatform?.());
+  return (
+    typeof window !== 'undefined' && !!(window.Capacitor && window.Capacitor.isNativePlatform?.())
+  );
 }
 
 function openExternal(url) {
@@ -42,9 +44,12 @@ function openExternal(url) {
 }
 
 export async function fetchLatestRelease() {
-  const res = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/releases/latest`, {
-    headers: { Accept: 'application/vnd.github+json' }
-  });
+  const res = await fetch(
+    `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/releases/latest`,
+    {
+      headers: { Accept: 'application/vnd.github+json' }
+    }
+  );
   if (!res.ok) throw new Error(`GitHub 返回 ${res.status}`);
   const d = await res.json();
   const apk = (d.assets || []).find((a) => /\.apk$/i.test(a.name));
@@ -153,14 +158,16 @@ export function initUpdater() {
   if (hasDesktopUpdater()) {
     window.desktop.updater.onStatus?.((p) => {
       if (!p) return;
-      if (p.state === 'available') toastOk(`发现新版本${p.version ? ` v${p.version}` : ''}，正在后台下载…`);
+      if (p.state === 'available')
+        toastOk(`发现新版本${p.version ? ` v${p.version}` : ''}，正在后台下载…`);
       else if (p.state === 'ready') promptDesktopRestart(p.version);
     });
     return;
   }
   checkForUpdate()
     .then((info) => {
-      if (info.channel === 'github' && info.available && !isDismissed(info.latest)) promptGithubUpdate(info);
+      if (info.channel === 'github' && info.available && !isDismissed(info.latest))
+        promptGithubUpdate(info);
     })
     .catch(() => {});
 }

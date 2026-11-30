@@ -115,9 +115,7 @@ export function parseIntent(input = '') {
     constraints.kidAge = kid ? Number(kid[1]) : null;
     constraints.difficultyMax = constraints.kidAge && constraints.kidAge <= 8 ? 2 : 3;
     if (constraints.maxHours == null) constraints.maxHours = 4;
-    understood.push(
-      constraints.kidAge ? `带 ${constraints.kidAge} 岁小孩` : '带孩子'
-    );
+    understood.push(constraints.kidAge ? `带 ${constraints.kidAge} 岁小孩` : '带孩子');
   } else if (hasElder) {
     constraints.audience = 'elder';
     constraints.difficultyMax = 2;
@@ -160,16 +158,24 @@ export function matchRoutes(intent) {
 
     let difDelta = 0;
     if (c.difficultyMax != null) difDelta = Math.max(0, m.difficulty - c.difficultyMax);
-    if (c.difficultyMin != null) difDelta = Math.max(difDelta, Math.max(0, c.difficultyMin - m.difficulty));
+    if (c.difficultyMin != null)
+      difDelta = Math.max(difDelta, Math.max(0, c.difficultyMin - m.difficulty));
 
     // 云海/日出偏好高海拔：给一点海拔加权
     const elevBonus = c.tags.has('云海') || c.tags.has('星空') ? (m.elevation - 400) / 600 : 0;
 
-    const score = tagHits * 3 - Math.max(0, overHours) * 1.6 - Math.max(0, overAscent) / 180 - difDelta * 2 + elevBonus;
+    const score =
+      tagHits * 3 -
+      Math.max(0, overHours) * 1.6 -
+      Math.max(0, overAscent) / 180 -
+      difDelta * 2 +
+      elevBonus;
     return { mountain: m, score, tagHits, overHours, overAscent, difDelta };
   });
 
-  const strict = scored.filter((s) => s.overHours <= 0.25 && s.overAscent <= 60 && s.difDelta === 0);
+  const strict = scored.filter(
+    (s) => s.overHours <= 0.25 && s.overAscent <= 60 && s.difDelta === 0
+  );
   const pool = strict.length ? strict : scored.filter((s) => s.overHours <= 1.5 && s.difDelta <= 1);
   const relaxed = !strict.length;
 
@@ -195,10 +201,18 @@ export function matchRoutes(intent) {
 function reasonsFor(s, c) {
   const r = [];
   if (c.maxHours) {
-    r.push(s.overHours <= 0 ? `约 ${s.mountain.route.hours} 小时，在 ${c.maxHours} 小时内` : `约 ${s.mountain.route.hours} 小时，比你说的多 ${s.overHours.toFixed(1)} 小时`);
+    r.push(
+      s.overHours <= 0
+        ? `约 ${s.mountain.route.hours} 小时，在 ${c.maxHours} 小时内`
+        : `约 ${s.mountain.route.hours} 小时，比你说的多 ${s.overHours.toFixed(1)} 小时`
+    );
   }
   if (c.maxAscent) {
-    r.push(s.overAscent <= 0 ? `爬升 ${s.mountain.route.ascent} 米` : `爬升 ${s.mountain.route.ascent} 米，略超 ${Math.round(s.overAscent)} 米`);
+    r.push(
+      s.overAscent <= 0
+        ? `爬升 ${s.mountain.route.ascent} 米`
+        : `爬升 ${s.mountain.route.ascent} 米，略超 ${Math.round(s.overAscent)} 米`
+    );
   }
   if (c.difficultyMax != null && s.mountain.difficulty <= c.difficultyMax) {
     r.push(`难度 ${s.mountain.difficulty}/5，适合当前水平`);
@@ -228,7 +242,11 @@ export async function parseWithLLM(text, llmAnswer) {
 用户说：${text}`;
   try {
     const raw = await llmAnswer({ system: '只输出 JSON。', user: prompt });
-    const json = JSON.parse(String(raw).replace(/```json|```/g, '').trim());
+    const json = JSON.parse(
+      String(raw)
+        .replace(/```json|```/g, '')
+        .trim()
+    );
     return json;
   } catch {
     return null;
