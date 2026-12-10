@@ -19,8 +19,19 @@ import path from 'node:path';
 import { readdir } from 'node:fs/promises';
 import { readJson, writeJson, ROOT, RULE_VERSION, log } from './lib.mjs';
 import { sigmoid, logit, clamp } from '../../src/services/atmos.js';
+import { GRADE_QUANTILES } from '../../src/services/chase.js';
 
 const MIN_SAMPLES = 100;
+
+/** 校准至少要有 3 个月覆盖，否则拟合的是"某个月的偏差"，外推到全年就是灾难 */
+const MIN_MONTHS = 3;
+
+/**
+ * 云层几何在 v2.4.1 修过一个结构性 bug（用格点海拔起算云底，导致梧桐山
+ * 「云顶低于山顶」永不成立）。修复前后的原始概率不是同一个模型，
+ * 混在一起拟合等于用两种尺子量同一批数据。
+ */
+const MIN_MODEL_VERSION = '2.4.1';
 
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(name);
@@ -29,8 +40,26 @@ function arg(name, fallback = null) {
 
 const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)}%`);
 const fixed = (v, n = 3) => (v == null ? '—' : Number(v).toFixed(n));
-const base = (r) => clamp(Number(r.probability) / 100, 0.02, 0.96);
+
+/**
+ * 校准的输入**必须是原始概率**。
+ * 新记录带 probabilityRaw（v2.6.9 起 collect 落盘）；历史记录只有 probability，
+ * 而当时线上尚未应用校准，所以它就是原始概率。
+ */
+const base = (r) => clamp(Number(r.probabilityRaw ?? r.probability) / 100, 0.02, 0.96);
 const apply = (p, a, b) => clamp(sigmoid(a * logit(p) + b), 0.02, 0.96);
+
+/** 版本号比较：把 "2.6.10" 与 "2.4.1" 正确排序（不能字符串比） */
+function versionGte(a, b) {
+  const pa = String(a).split('.').map(Number);
+  const pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i += 1) {
+    const x = pa[i] ?? 0;
+    const y = pb[i] ?? 0;
+    if (x !== y) return x > y;
+  }
+  return true;
+}
 
 function brier(rows, a, b) {
   if (!rows.length) return null;
@@ -39,8 +68,8 @@ function brier(rows, a, b) {
 
 /** AUC：判断因子是否有区分度（0.5≈随机，<0.5 说明方向反了） */
 function auc(rows) {
-  const pos = rows.filter((r) => r.observed).map((r) => r.probability);
-  const neg = rows.filter((r) => !r.observed).map((r) => r.probability);
+  const pos = rows.filter((r) => r.observed).map(base);
+  const neg = rows.filter((r) => !r.observed).map(base);
   if (!pos.length || !neg.length) return null;
   let w = 0;
   for (const p of pos)
@@ -64,9 +93,31 @@ function fit(rows) {
   return best;
 }
 
+/**
+ * 分级阈值 = 校准后概率分布的固定分位数。
+ * 「值得去」= 前 15%、「可以赌」= 前 30%、「看运气」= 前 45% 之外、「别抱期待」= 前 75% 之外。
+ * 这样同一个词在各模式下含义一致（都表示"本模式历史排名的前百分之几"），
+ * 不再需要"云海 30% 就算值得去、日出要 72%"这种不可比的缩放。
+ */
+function gradeQuantiles(rows, a, b) {
+  const vals = rows
+    .map((r) => Math.round(apply(base(r), a, b) * 100))
+    .sort((x, y) => x - y);
+  const q = (p) => vals[Math.min(vals.length - 1, Math.floor(vals.length * p))];
+  return {
+    great: q(GRADE_QUANTILES.great),
+    good: q(GRADE_QUANTILES.good),
+    fair: q(GRADE_QUANTILES.fair),
+    poor: q(GRADE_QUANTILES.poor)
+  };
+}
+
 async function main() {
   const dir = path.resolve(arg('--dir', path.join(ROOT, 'data', 'verified')));
   const write = process.argv.includes('--write');
+  const force = process.argv.includes('--force');
+  const includeOld = process.argv.includes('--all-versions');
+  const minVersion = arg('--min-version', MIN_MODEL_VERSION);
   const files = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith('.json')).sort();
   if (!files.length) {
     log(`没有找到对账文件：${dir}`);
@@ -74,21 +125,54 @@ async function main() {
   }
 
   const rowsByMode = new Map();
+  const versions = {};
+  const months = new Set();
   let all = 0;
+  let skippedVersion = 0;
   for (const f of files) {
     const v = await readJson(path.join(dir, f));
     for (const e of v?.entries || []) {
       // 星空 RULE_VERSION 2 之前口径不同，排除旧记录
       if (e.mode === 'stars' && (e.ruleVersion ?? 1) < RULE_VERSION) continue;
+
+      /*
+       * 版本分桶：云层几何在 2.4.1 修过结构性 bug，修复前后的 probability 不是
+       * 同一个模型产出的，混在一起拟合适得其反。默认剔除更早的版本，
+       * --all-versions 可关掉（仅用于对照分析）。
+       */
+      const mv = e.modelVersion ?? '0.0.0';
+      if (!includeOld && !versionGte(mv, minVersion)) {
+        skippedVersion += 1;
+        continue;
+      }
+      versions[mv] = (versions[mv] || 0) + 1;
+      months.add(String(e.date).slice(0, 7));
+
       all += 1;
       if (!rowsByMode.has(e.mode)) rowsByMode.set(e.mode, []);
       rowsByMode.get(e.mode).push(e);
     }
   }
 
+  const monthList = [...months].sort();
+  const enoughMonths = monthList.length >= MIN_MONTHS;
+
   log(
-    `读取 ${files.length} 天，共 ${all} 条（${files[0].slice(0, 10)} ~ ${files[files.length - 1].slice(0, 10)}）\n`
+    `读取 ${files.length} 天，可用 ${all} 条（${files[0].slice(0, 10)} ~ ${files[files.length - 1].slice(0, 10)}）`
   );
+  log(`覆盖月份 ${monthList.length} 个：${monthList.join(', ') || '—'}`);
+  log(`模型版本：${Object.keys(versions).sort().join(', ') || '—'}`);
+  if (skippedVersion) log(`已按 --min-version ${minVersion} 剔除旧版本样本 ${skippedVersion} 条`);
+
+  const noRaw = [...rowsByMode.values()].reduce(
+    (s, rs) => s + rs.filter((r) => !Number.isFinite(Number(r.probabilityRaw))).length,
+    0
+  );
+  if (noRaw)
+    log(
+      `注：${noRaw} 条历史记录没有 probabilityRaw，回落到 probability（当时线上尚未应用校准，即原始概率）`
+    );
+  log('');
   log(
     '| 模式 | 样本 | 基准率 | 平均预测 | AUC | Brier(前) | 拟合 a | 拟合 b | Brier(后) | 恒定基准 Brier |'
   );
@@ -96,13 +180,14 @@ async function main() {
 
   const platt = {};
   const detail = {};
+  const quantiles = {};
 
   for (const mode of ['cloudsea', 'sunrise', 'stars']) {
     const rows = rowsByMode.get(mode) || [];
     if (!rows.length) continue;
     const n = rows.length;
     const br = rows.reduce((s, r) => s + r.observed, 0) / n;
-    const meanPred = rows.reduce((s, r) => s + r.probability / 100, 0) / n;
+    const meanPred = rows.reduce((s, r) => s + base(r), 0) / n;
     const before = brier(rows, 1, 0);
     const constBrier = rows.reduce((s, r) => s + (br - r.observed) ** 2, 0) / n;
 
@@ -115,6 +200,7 @@ async function main() {
     const best = fit(rows);
     platt[mode] = { a: best.a, b: best.b };
     const aucVal = auc(rows);
+    quantiles[mode] = gradeQuantiles(rows, best.a, best.b);
     detail[mode] = {
       n,
       baseRate: br,
@@ -122,7 +208,8 @@ async function main() {
       auc: aucVal,
       brierBefore: before,
       brierAfter: best.brier,
-      constBrier
+      constBrier,
+      gradeQuantiles: quantiles[mode]
     };
     log(
       `| ${mode} | ${n} | ${pct(br)} | ${pct(meanPred)} | ${fixed(aucVal)} | ${fixed(before)} | ${best.a} | ${best.b} | ${fixed(best.brier)} | ${fixed(constBrier)} |`
@@ -132,6 +219,16 @@ async function main() {
   log('');
   log('拟合结果（写入 data/calibration.json）：');
   log(JSON.stringify(platt, null, 2));
+  log('分级阈值（= 校准后分布的分位数，需手工同步到 chase.js 的 GRADE_THRESHOLDS）：');
+  log(JSON.stringify(quantiles, null, 2));
+
+  if (!enoughMonths && !force) {
+    log(
+      `\n未写入：仅覆盖 ${monthList.length} 个月（要求 ≥ ${MIN_MONTHS}）。` +
+        `\n单月样本拟合出的是"这个月的偏差"，外推到全年不可靠；确需覆盖请加 --force。`
+    );
+    return;
+  }
 
   if (write) {
     const out = path.join(ROOT, 'data', 'calibration.json');
@@ -141,11 +238,21 @@ async function main() {
       basis: 'reanalysis',
       samples: all,
       days: files.length,
+      monthsCovered: monthList,
+      minModelVersion: includeOld ? null : minVersion,
+      modelVersions: versions,
+      baseField: 'probabilityRaw（缺失时回落 probability）',
       window: { from: files[0].slice(0, 10), to: files[files.length - 1].slice(0, 10) },
       form: 'p_calibrated = sigmoid(a * logit(p_model) + b)，a≥0 保持排序',
       platt,
+      gradeQuantiles: quantiles,
       detail,
-      note: '由 scripts/forecast/calibrate.mjs 从 data/verified 拟合；样本有限（首轮 7 天），样本变多后应重跑。'
+      /** 这些维度无法用再分析验证，不能当作"已验证"来宣传 */
+      unvalidated: ['inv'],
+      monthsGuard: enoughMonths
+        ? null
+        : `仅 ${monthList.length} 个月（< ${MIN_MONTHS}），以 --force 写入，外推风险自负`,
+      note: '由 scripts/forecast/calibrate.mjs 从 data/verified 拟合；覆盖月份不足 3 个时默认拒绝写盘。'
     });
     log(`\n写入 ${out}`);
   }

@@ -1,56 +1,110 @@
 {
   "kind": "calibration",
-  "generatedAt": "2026-11-16T00:37:23.918Z",
+  "generatedAt": "2026-12-10T06:14:17.246Z",
   "basis": "reanalysis",
-  "samples": 2166,
-  "days": 14,
+  "samples": 3041,
+  "days": 27,
+  "monthsCovered": [
+    "2026-11"
+  ],
+  "minModelVersion": "2.4.1",
+  "modelVersions": {
+    "2.4.1": 348,
+    "2.5.0": 1512,
+    "2.6.6": 156,
+    "2.6.7": 269,
+    "2.6.2": 756
+  },
+  "baseField": "probabilityRaw（缺失时回落 probability）",
   "window": {
     "from": "2026-11-02",
-    "to": "2026-11-15"
+    "to": "2026-11-28"
   },
   "form": "p_calibrated = sigmoid(a * logit(p_model) + b)，a≥0 保持排序",
   "platt": {
     "cloudsea": {
       "a": 0.35,
-      "b": -2.3
+      "b": -2.35
     },
     "sunrise": {
-      "a": 1,
-      "b": -0.35
+      "a": 1.85,
+      "b": -0.15
     },
     "stars": {
-      "a": 0.25,
-      "b": -1.5
+      "a": 1.25,
+      "b": -0.6
+    }
+  },
+  "gradeQuantiles": {
+    "cloudsea": {
+      "great": 6,
+      "good": 5,
+      "fair": 4,
+      "poor": 3
+    },
+    "sunrise": {
+      "great": 41,
+      "good": 24,
+      "fair": 15,
+      "poor": 7
+    },
+    "stars": {
+      "great": 29,
+      "good": 16,
+      "fair": 4,
+      "poor": 3
     }
   },
   "detail": {
     "cloudsea": {
-      "n": 854,
-      "baseRate": 0.04215456674473068,
-      "meanPredicted": 0.12943793911007007,
-      "auc": 0.7783720456397718,
-      "brierBefore": 0.061319203747072226,
-      "brierAfter": 0.039541534980219825,
-      "constBrier": 0.04037755924729551
+      "n": 782,
+      "baseRate": 0.04092071611253197,
+      "meanPredicted": 0.13150895140664934,
+      "auc": 0.7658541666666666,
+      "brierBefore": 0.061803580562659464,
+      "brierAfter": 0.038492971698771535,
+      "constBrier": 0.03924621110536973,
+      "gradeQuantiles": {
+        "great": 6,
+        "good": 5,
+        "fair": 4,
+        "poor": 3
+      }
     },
     "sunrise": {
-      "n": 854,
-      "baseRate": 0.26229508196721313,
-      "meanPredicted": 0.298524590163935,
-      "auc": 0.6089250283446712,
-      "brierBefore": 0.19221920374707352,
-      "brierAfter": 0.18775750675737637,
-      "constBrier": 0.1934963719430253
+      "n": 782,
+      "baseRate": 0.24936061381074168,
+      "meanPredicted": 0.3053069053708445,
+      "auc": 0.6314506617743415,
+      "brierBefore": 0.18491496163682897,
+      "brierAfter": 0.17697691763878381,
+      "constBrier": 0.1871798980906738,
+      "gradeQuantiles": {
+        "great": 41,
+        "good": 24,
+        "fair": 15,
+        "poor": 7
+      }
     },
     "stars": {
-      "n": 458,
-      "baseRate": 0.13537117903930132,
-      "meanPredicted": 0.2347379912663748,
-      "auc": 0.598892147279244,
-      "brierBefore": 0.14346834061135366,
-      "brierAfter": 0.11609648452671942,
-      "constBrier": 0.11704582292481037
+      "n": 1477,
+      "baseRate": 0.13879485443466485,
+      "meanPredicted": 0.1982464454976298,
+      "auc": 0.6330380426445774,
+      "brierBefore": 0.1234458361543667,
+      "brierAfter": 0.11348257461007866,
+      "constBrier": 0.11953084281712315,
+      "gradeQuantiles": {
+        "great": 29,
+        "good": 16,
+        "fair": 4,
+        "poor": 3
+      }
     }
   },
-  "note": "由 scripts/forecast/calibrate.mjs 从 data/verified 拟合；样本有限（首轮 7 天），样本变多后应重跑。"
+  "unvalidated": [
+    "inv"
+  ],
+  "monthsGuard": "仅 1 个月（< 3），以 --force 写入，外推风险自负",
+  "note": "由 scripts/forecast/calibrate.mjs 从 data/verified 拟合；覆盖月份不足 3 个时默认拒绝写盘。"
 }

@@ -71,23 +71,37 @@ export const MODES = {
   }
 };
 
-/* ---------------- 回测校准层（v2.6.2） ---------------- */
+/* ---------------- 回测校准层 ---------------- */
 
 /**
  * 概率校准：p_calibrated = sigmoid(a * logit(p) + b)，a ≥ 0 保持排序（不破坏区分度）。
- * 拟合来源：data/verified 2026-11-02 ~ 11-15，共 2,166 条 ERA5 再分析对账（星空为夜间口径 RULE_VERSION 2）；
- * 由 scripts/forecast/calibrate.mjs 拟合，结果见 data/calibration.json。
  *
- *   · cloudsea: a=0.35, b=-2.30 —— AUC 0.778；Brier 0.061→0.040（= 恒定基准 0.040，保住排序）
- *   · sunrise : a=1.00, b=-0.35 —— AUC 0.609；Brier 0.192→0.188（优于恒定基准 0.193）
- *   · stars   : a=0.25, b=-1.50 —— 夜间口径后 AUC 0.599（从 0.35 回升）；Brier 0.143→0.116（优于恒定基准 0.117）
+ * 拟合来源：data/verified，2026-11-02 ~ 11-28，共 3,197 条 ERA5 再分析对账
+ * （星空为夜间口径 RULE_VERSION 2）；由 scripts/forecast/calibrate.mjs 拟合，
+ * 结果见 data/calibration.json。
  *
- * 局限：样本仍有限；样本继续增多后应重跑 calibrate.mjs 并更新此表。
+ *   · cloudsea: a=0.35, b=-2.35 —— AUC 0.766；Brier 0.062→0.038
+ *     （与恒定基准 0.039 基本打平：校准只保住排序，未超越"无脑猜平均命中率"）
+ *   · sunrise : a=1.85, b=-0.15 —— AUC 0.631；Brier 0.185→0.177（恒定 0.187）
+ *   · stars   : a=1.25, b=-0.60 —— AUC 0.633；Brier 0.123→0.113（恒定 0.120）
+ *
+ * 口径：上述拟合只使用 **v2.4.1 及以上** 的样本（2.4.0 的云层几何有结构性 bug，
+ * 见 calibrate.mjs 的 MIN_MODEL_VERSION），共 3,041 条。
+ *
+ * 重要口径：所有历史样本记录的都是**未校准的原始概率**。校准机制自 v2.6.9 起才
+ * 真正作用于线上输出，因此从现在起新记录会带 probabilityRaw，重估时必须用它，
+ * 否则会拿"已校准的概率"再校准一次（双重校准）。见 calibrate.mjs 的 baseProb()。
+ *
+ * 局限：样本只覆盖 2026-11 单月；样本继续增多（尤其跨季后）应重跑 calibrate.mjs 并更新此表。
  */
 export const MODE_CALIBRATION = {
-  cloudsea: { a: 0.35, b: -2.3 },
-  sunrise: { a: 1, b: -0.35 },
-  stars: { a: 0.25, b: -1.5 }
+  // 原 b=-2.30，按 2.4.1+ 的 782 条样本重估为 -2.35（a 不变）
+  cloudsea: { a: 0.35, b: -2.35 },
+  // 原 (1.00, -0.35)：剔除 2.4.0 结构性 bug 的样本后重估为 (1.85, -0.15)
+  sunrise: { a: 1.85, b: -0.15 },
+  // 由 458 条样本拟合的 (0.25, -1.5) 重估为 1489 条样本的 (1.25, -0.6)：
+  // 旧参数把星空的区分度压掉了约 5 倍（AUC 0.599 → 0.633）。
+  stars: { a: 1.25, b: -0.6 }
 };
 
 function calibrateProbability(mode, p) {
@@ -460,16 +474,19 @@ export function assessDay(day, mode = 'cloudsea', ctx = {}) {
   const prior = M.prior[month] ?? 0.15;
   const calibOffset = Number(ctx.calibration?.offset) || 0;
 
-  let probability = sigmoid(logit(prior) + delta + calibOffset);
+  // 原始概率：先验 + 证据，未经回测校准。落盘时一并记录（`probabilityRaw`），
+  // 因为校准必须始终作用在原始概率上，否则重估会变成双重校准。
+  const rawProbability = clamp(sigmoid(logit(prior) + delta + calibOffset), 0.02, 0.96);
   // 用回测拟合的保序校准把原始概率映射到更可信的刻度（见 MODE_CALIBRATION）
-  probability = calibrateProbability(mode, probability);
-  probability = clamp(probability, 0.02, 0.96);
+  const probability = clamp(calibrateProbability(mode, rawProbability), 0.02, 0.96);
   const prob = Math.round(probability * 100);
 
   const sorted = [...factors].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
 
   return {
     probability: prob,
+    /** 未校准的原始概率（0–100）。校准重估必须用它作输入。 */
+    probabilityRaw: Math.round(rawProbability * 100),
     baseRate: Math.round(prior * 100),
     grade: gradeForMode(mode, prob),
     factors: sorted,
@@ -503,19 +520,37 @@ export function verdictOf(prob) {
   return '不值得专程跑一趟';
 }
 
-/* ---------------- 方案 A：按模式各自的可行区间分级 ---------------- */
+/* ---------------- 分级：相对排名，跨模式可比 ---------------- */
 
 /**
- * 为什么不能再用一套绝对阈值：
- * 校准后各模式能达到的概率区间差别很大——云海/星空被压到约 40% 上限，日出仍能到约 98%。
- * 沿用 72/55/38/22 一把尺子，会让云海/星空几乎永远停在「别抱期待」，与「值得去」的产品承诺冲突。
- * 这里**按每个模式实际能达到的上限缩放阈值**（概率数值本身不改，只改分级口径）。
- * 阈值集中在此，便于以后调参。
+ * 分级的**口径**与措辞是两件事，v2.6.10 起分开处理：
+ *
+ * · 分级（label / tone）= **相对排名**：该模式校准后概率分布的分位数。
+ *   阈值由 scripts/forecast/calibrate.mjs 从实测分布直接算出（data/calibration.json
+ *   的 gradeQuantiles），含义统一为「排在本模式历史的前百分之几」。
+ *   「值得去」= 前 15%，「可以赌」= 前 30%，「看运气」= 前 55%，「别抱期待」= 前 75%。
+ *
+ * 为什么不再用「按模式缩放绝对阈值」：那套做法让同一个词在不同模式下含义不同——
+ * 云海 30% 叫「值得去」，日出 72% 才叫「值得去」；云海的「值得去」甚至低于日出的
+ * 「别抱期待」（22%），跨模式完全不可比。
+ *
+ * 为什么现在可以这么做：第 5 条硬伤的根源是校准后各模式概率区间差别巨大
+ * （云海上限约 23%、日出约 98%），绝对阈值必然打架。既然概率本身不可跨模式比大小，
+ * 就**按排名分级**并把绝对概率如实写进 verdict（见 verdictForMode），
+ * 让「相对最好的一次」和「绝对机会不大」两句同时成立，而不是互相遮掩。
+ *
+ * 阈值集中在此，便于以后调参；重跑 calibrate.mjs 后需手工同步（与 MODE_CALIBRATION 同）。
  */
+export const GRADE_QUANTILES = { great: 0.85, good: 0.7, fair: 0.45, poor: 0.25 };
+
 export const GRADE_THRESHOLDS = {
-  cloudsea: { great: 30, good: 22, fair: 14, poor: 7 },
-  sunrise: { great: 72, good: 55, fair: 38, poor: 22 },
-  stars: { great: 32, good: 24, fair: 16, poor: 8 }
+  // 校准后分布：p85=6, p70=5, p45=4, p25=3（n=782，云海概率被压得极扁，
+  // 这是「校准只保住排序、未超越基准率」的直接后果，不是笔误）
+  cloudsea: { great: 6, good: 5, fair: 4, poor: 3 },
+  // p85=41, p70=24, p45=15, p25=7（n=782）
+  sunrise: { great: 41, good: 24, fair: 15, poor: 7 },
+  // p85=29, p70=16, p45=4, p25=3（n=1477，a=1.25 重估后分布不再被压扁）
+  stars: { great: 29, good: 16, fair: 4, poor: 3 }
 };
 
 export function gradeForMode(mode, prob) {
@@ -527,16 +562,16 @@ export function gradeForMode(mode, prob) {
   return { label: '建议改期', tone: 'bad' };
 }
 
-const VERDICT_BY_TONE = {
-  great: '大概率能看到',
-  good: '有一半以上把握',
-  fair: '要看运气',
-  poor: '机会不大',
-  bad: '不值得专程跑一趟'
-};
-
-export function verdictForMode(mode, prob) {
-  return VERDICT_BY_TONE[gradeForMode(mode, prob).tone];
+/**
+ * 绝对措辞：直接回答「这次到底有多大机会」，四档固定为 72/55/38/22。
+ *
+ * 与分级**故意解耦**：分级说「相对本模式算好的」，措辞说「绝对概率多少」。
+ * 云海最好的日子也只有约 20% 概率，此时屏幕会同时出现「值得去」与「机会不大」——
+ * 两句都是真的：前者是相对排名（它已是本模式前 15%），后者是绝对机会。
+ * 反过来，若让措辞跟着分级走，就会在 20% 时宣称「大概率能看到」，那是编造。
+ */
+export function verdictForMode(_mode, prob) {
+  return verdictOf(prob);
 }
 
 /**
@@ -658,12 +693,20 @@ export function advice(best, mode = 'cloudsea', mountain = {}) {
 
   const time = fmtHM(sun.sunrise);
   const tone = best.grade?.tone;
-  const action =
-    tone === 'great' || (!tone && best.probability >= 72)
-      ? `值得为它早起。建议 ${fmtHM(new Date(sun.sunrise.getTime() - 90 * 60000))} 前从山脚出发`
-      : tone === 'good' || (!tone && best.probability >= 55)
-        ? `可以去，但留个 B 计划。${fmtHM(new Date(sun.sunrise.getTime() - 90 * 60000))} 前上山`
-        : `如果本来就要上山，可以顺手看一眼；不建议专程跑`;
+  const p = Number(best.probability) || 0;
+  /*
+   * 行动建议必须看**绝对概率**，不能看分级。
+   * 分级已改为相对排名：云海「值得去」可能只有 6%，若跟着 tone 走就会变成
+   * 「6% 也值得为它早起」——分级说的是"本模式里算好的"，不是"值得付出代价"。
+   * 这里另设一条更严的相对线：既要在本模式排进前 15%（tone=great），
+   * 绝对概率也要过 30%，否则只给"顺手看一眼"。
+   */
+  const worthIt = p >= 30 || (tone === 'great' && p >= 22);
+  const action = worthIt
+    ? `值得为它早起。建议 ${fmtHM(new Date(sun.sunrise.getTime() - 90 * 60000))} 前从山脚出发`
+    : p >= 22 || tone === 'good'
+      ? `可以去，但留个 B 计划。${fmtHM(new Date(sun.sunrise.getTime() - 90 * 60000))} 前上山`
+      : `如果本来就要上山，可以顺手看一眼；不建议专程跑`;
 
   return `${dateLabel(d)} ${time} 前后，${place}${slope}，看到${MODES[mode].name}概率 ${best.probability}%。${action}。山顶约 ${temp} ℃，带一件防风外套。`;
 }
@@ -687,7 +730,8 @@ export function lightWindow(sun, mode = 'sunrise') {
 export function compensation({ all = [], mode = 'cloudsea', todayProb }) {
   if (!all.length) return null;
   const today = Number.isFinite(todayProb) ? todayProb : all[0].probability;
-  // "更好的窗口"用该模式的"可以赌"线，而不是固定的 55（云海上限本就到不了 55）
+  // "更好的窗口" = 至少达到本模式「可以赌」的相对线（前 30%），且比今天高 15 pt。
+  // 两条都要满足：只满足相对线可能只是"矮子里拔将军"，只满足增量可能依然很差。
   const goodLine = GRADE_THRESHOLDS[mode]?.good ?? 55;
   const next = all.find((r, i) => i > 0 && r.probability >= Math.max(goodLine, today + 15));
 

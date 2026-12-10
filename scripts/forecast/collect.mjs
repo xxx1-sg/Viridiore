@@ -17,7 +17,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { MOUNTAINS } from '../../src/data/mountains.js';
 import { fetchOpenMeteo } from '../../src/services/openmeteo.js';
-import { rankDays, MODES } from '../../src/services/chase.js';
+import { rankDays, MODES, MODE_CALIBRATION, GRADE_THRESHOLDS } from '../../src/services/chase.js';
 import {
   FORECAST_DIR,
   ROOT,
@@ -99,6 +99,19 @@ async function main() {
           date: d.date,
           leadDays: r.index,
           probability: r.probability,
+          /*
+           * 未校准的原始概率。校准必须作用在它上面，而不是作用在 probability 上——
+           * 校准机制自 v2.6.9 起才真正上线，若重估时误用已校准的 probability，
+           * 就会把同一个偏差修正两次（双重校准）。
+           * 历史记录没有这个字段（当时线上还没校准），calibrate.mjs 会回落到 probability。
+           */
+          probabilityRaw: Number.isFinite(r.probabilityRaw) ? r.probabilityRaw : null,
+          /*
+           * 当时生效的校准与分级参数。版本号区分不了「同一个 v2.6.10 里先旧后新」
+           * 这种情况，所以把参数本身记账：事后能精确判断一条记录是在哪套参数下产生的。
+           */
+          calibration: MODE_CALIBRATION[mode] ? { ...MODE_CALIBRATION[mode] } : null,
+          gradeThresholds: GRADE_THRESHOLDS[mode] ? { ...GRADE_THRESHOLDS[mode] } : null,
           baseRate: r.baseRate,
           grade: r.grade.label,
           verdict: r.verdict,
