@@ -9,7 +9,6 @@ import {
   MODE_CALIBRATION,
   cloudGeometry,
   assessDay,
-  gradeOf,
   verdictOf,
   confidenceOf,
   rankDays,
@@ -116,14 +115,13 @@ test('assessDay：降水越多，云海概率越低', () => {
   assert.ok(dry > wet, `无降水(${dry}) 应高于大雨(${wet})`);
 });
 
-test('gradeOf / verdictOf：阈值边界正确', () => {
-  assert.equal(gradeOf(72).label, '值得去');
-  assert.equal(gradeOf(71).label, '可以赌');
-  assert.equal(gradeOf(55).label, '可以赌');
-  assert.equal(gradeOf(38).label, '看运气');
-  assert.equal(gradeOf(22).label, '别抱期待');
-  assert.equal(gradeOf(21).label, '建议改期');
-  assert.ok(typeof verdictOf(80) === 'string');
+test('verdictOf：绝对措辞的阈值边界正确（与分级解耦，措辞只看绝对概率）', () => {
+  assert.equal(verdictOf(72), '大概率能看到');
+  assert.equal(verdictOf(71), '有一半以上把握');
+  assert.equal(verdictOf(55), '有一半以上把握');
+  assert.equal(verdictOf(38), '要看运气');
+  assert.equal(verdictOf(22), '机会不大');
+  assert.equal(verdictOf(21), '不值得专程跑一趟');
 });
 
 test('confidenceOf：时效越远越低，缺高空层结再降一档，样本多了回升', () => {
@@ -186,3 +184,54 @@ test('relativeDay：0/1/2 为今天/明天/后天', () => {
   assert.equal(relativeDay(1), '明天');
   assert.equal(relativeDay(2), '后天');
 });
+
+test('assessDay(sunrise)：产出合法概率，且低云遮挡 / 云顶压顶因子齐全', () => {
+  const r = assessDay(mkDay(), 'sunrise', { mountain });
+  assert.ok(r.probability >= 2 && r.probability <= 96);
+  const keys = r.factors.map((f) => f.key);
+  assert.ok(keys.includes('cloudmid'), '日出要看出霞层次（中云量）');
+  assert.ok(keys.includes('cloudtop'), '日出要判断是否在云上');
+  assert.ok(keys.includes('cloudlow'), '日出要判断低云是否挡地平线');
+  assert.ok(typeof r.probabilityRaw === 'number');
+});
+
+test('assessDay(stars)：使用当晚窗口 starNightCloud，云越多概率越低', () => {
+  const baseSoundings = mkDay().soundings;
+  const clear = assessDay(
+    mkDay({ soundings: { ...baseSoundings, starNightCloud: 10 } }),
+    'stars',
+    { mountain }
+  );
+  const cloudy = assessDay(
+    mkDay({ soundings: { ...baseSoundings, starNightCloud: 90 } }),
+    'stars',
+    { mountain }
+  );
+  assert.ok(
+    clear.probability > cloudy.probability,
+    `晴朗当晚(${clear.probability}) 应高于多云当晚(${cloudy.probability})`
+  );
+});
+
+test('本地反馈校准作用在校准后空间：probabilityRaw 不受影响，offset 单调', () => {
+  const base = assessDay(mkDay(), 'cloudsea', { mountain });
+  const withOffset = assessDay(mkDay(), 'cloudsea', {
+    mountain,
+    calibration: { offset: 1.0, n: 5 }
+  });
+  const negative = assessDay(mkDay(), 'cloudsea', {
+    mountain,
+    calibration: { offset: -1.0, n: 5 }
+  });
+
+  // probabilityRaw 是"先验 + 证据"的未校准量，本地 offset 不应污染它
+  assert.equal(base.probabilityRaw, withOffset.probabilityRaw);
+  assert.equal(base.probabilityRaw, negative.probabilityRaw);
+
+  // offset 必须作用在校准后概率上：正偏移升高、负偏移降低
+  assert.ok(withOffset.probability > base.probability, '正 offset 应提高校准后概率');
+  assert.ok(negative.probability < base.probability, '负 offset 应降低校准后概率');
+  assert.ok(withOffset.probability >= 2 && withOffset.probability <= 96);
+  assert.ok(negative.probability >= 2 && negative.probability <= 96);
+});
+

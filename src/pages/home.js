@@ -296,7 +296,6 @@ export default {
               data = wx;
             }
             if (seq !== mountainSeq) return;
-            mountainWx = data;
             renderVerdict(data);
             renderCompanion();
           })
@@ -429,7 +428,6 @@ export default {
     /* ---------------- 山峰快速切换（横排） ---------------- */
     let mountainSeq = 0;
     let cityWx = null; // 城市实况（顶部 hero 用）
-    let mountainWx = null; // 所选山峰天气（判断卡用）
 
     /** 按山峰坐标取数；失败时退回城市天气，保证判断卡不空 */
     const fetchMountainWx = async (mountain, force = false) => {
@@ -464,7 +462,6 @@ export default {
         const data = await fetchMountainWx(mountain);
         if (seq !== mountainSeq) return;
         calib = c;
-        mountainWx = data;
         renderVerdict(data);
         renderCompanion();
       } catch {
@@ -726,7 +723,6 @@ export default {
       const data = await fetchMountainWx(m);
       if (bootSeq === mountainSeq) {
         calib = c;
-        mountainWx = data;
         renderVerdict(data);
         renderCompanion();
       }

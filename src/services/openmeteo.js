@@ -122,6 +122,45 @@ const hhmm = (d) =>
     : '--:--';
 const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
+/** "YYYY-MM-DD" → 当日 00:00 的本地 Date（中国无夏令时，本地时日运算安全） */
+function dayStart(dateStr) {
+  const [y, m, d] = String(dateStr).split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1, 0, 0, 0, 0);
+}
+
+/** 日期字符串加减天数，仍返回 YYYY-MM-DD */
+function shiftDate(dateStr, n) {
+  return ymd(new Date(dayStart(dateStr).getTime() + n * 86400000));
+}
+
+/**
+ * 连续夜间窗口的逐时索引。
+ *
+ * 文档口径是「20:00–次日 06:00」。**不能**在一个日历日里各取 00–06 与 20–24 来拼，
+ * 那样会得到两个不相邻的半晚，而且会引入未来信息：
+ *   · 对清晨事件（云海 / 日出），真正影响辐射降温的是「前一夜」，
+ *     若取当天 20:00–23:59，等于把事件**之后**的晚上当成了前夜；
+ *   · 对星空，当晚是 D 20:00 → D+1 06:00，取 D 00:00–06:00 则混入了前一夜的凌晨。
+ *
+ * @param {Date[]} times 逐时时间（本地）
+ * @param {string} dateStr 目标日 YYYY-MM-DD
+ * @param {{before?: boolean}} opts
+ *   before=true  → [D-1 20:00, D 06:00]，清晨事件的前夜（云海 / 日出）
+ *   before=false → [D 20:00, D+1 06:00]，当晚（星空）
+ */
+export function nightWindowIndices(times, dateStr, { before = false } = {}) {
+  const base = shiftDate(dateStr, before ? -1 : 0);
+  const from = dayStart(base).getTime() + 20 * 3600000;
+  const to = dayStart(shiftDate(base, 1)).getTime() + 6 * 3600000;
+  const idx = [];
+  times.forEach((t, i) => {
+    if (!(t instanceof Date) || Number.isNaN(t.getTime())) return;
+    const ms = t.getTime();
+    if (ms >= from && ms <= to) idx.push(i);
+  });
+  return idx;
+}
+
 /** 平均值，自动跳过 null / NaN（高空变量偶有缺测） */
 function avg(values) {
   const nums = values.filter((v) => Number.isFinite(v));
@@ -239,7 +278,7 @@ async function getJson(url, params) {
  * 生活指数：由实时温湿风云推导，不是外部给的"指数"。
  * 放在这里而不是页面里，是因为它和可视化用的是同一组数。
  */
-function deriveIndices({ temp, humidity, cloud, uv, precip, windScale }) {
+function deriveIndices({ temp, humidity, uv, precip, windScale }) {
   const rainy = Number(precip) > 0.2;
   const hot = Number(temp) >= 30;
   const windy = Number(windScale) >= 6;
@@ -371,6 +410,13 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
 
   const at = (arr, i) => (Number.isFinite(arr?.[i]) ? arr[i] : NaN);
 
+  /** 对指定时间索引列表取平均（跳过缺测），缺测返回 NaN */
+  const avgAt = (arr, idxList, digits = 0) => {
+    const vals = idxList.map((i) => at(arr, i)).filter(Number.isFinite);
+    if (!vals.length) return NaN;
+    return round(vals.reduce((a, b) => a + b, 0) / vals.length, digits);
+  };
+
   /* ---- 当前时刻 ---- */
   // nowIdx 只用来定位逐小时列表的起点与观测窗口，不再代表"现在"。
   // "现在"一律取自 current 块（15 分钟插值），否则会和手机自带的天气对不上。
@@ -390,7 +436,6 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
   // is_day 比"早 6 点晚 19 点"准，冬夏日出时间差一个多小时
   const isDayNow = Number(cur.is_day) === 1;
 
-  const pNow = Number(cur.pressure_msl);
   // 严格 3 小时变压：拿两个整点值相减，不用 09:30 去减 06:00
   const pHourly = at(series.pressure, nowIdx);
   const p3hAgo = nowIdx >= 3 ? at(series.pressure, nowIdx - 3) : NaN;
@@ -477,10 +522,18 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
 
     const obsIdx = windowIdx.length ? windowIdx : dayIdx.slice(4, 8);
 
-    // 夜间（20:00 — 次日 06:00）用于辐射降温与逆温判断
-    const nightIdx = dayIdx.filter((i) => times[i].getHours() <= 6 || times[i].getHours() >= 20);
+    // 夜间窗口：清晨事件取「前夜」(D-1 20:00 → D 06:00)，星空取「当晚」(D 20:00 → D+1 06:00)。
+    // 两者都是连续窗口，不能在单个日历日里拼 00–06 与 20–24（会引入未来信息）。
+    const nightIdx = nightWindowIndices(times, dateStr, { before: true });
+    const starNightIdx = nightWindowIndices(times, dateStr, { before: false });
 
     const pick = (arr, list) => list.map((i) => at(arr, i));
+
+    /** 当晚窗口平均；缺测才回落到前夜。0 是合法值，不能当作缺测 */
+    const starAvg = (arr, digits = 0) => {
+      const v = round(avg(pick(arr, starNightIdx)), digits);
+      return Number.isFinite(v) ? v : avgAt(arr, nightIdx, digits);
+    };
 
     const soundings = {
       /** 观测窗口平均的近地面要素 */
@@ -499,7 +552,7 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
       t850: round(avg(pick(series.t850, obsIdx)), 1),
       rh850: round(avg(pick(series.rh850, obsIdx)), 0),
       ws850: round(avg(pick(series.ws850, obsIdx)), 1),
-      /** 夜间（20:00–次日 06:00）平均要素：云海辐射降温与星空可见性都用它 */
+      /** 清晨事件的前夜（D-1 20:00 → D 06:00）平均要素：辐射降温、逆温判断用它 */
       nightCloud: round(avg(pick(series.cloud, nightIdx)), 0),
       nightCloudLow: round(avg(pick(series.cloudLow, nightIdx)), 0),
       nightCloudHigh: round(avg(pick(series.cloudHigh, nightIdx)), 0),
@@ -508,6 +561,18 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
         ? round(avg(pick(series.vis, nightIdx)) / 1000, 1)
         : null,
       nightWind: round(avg(pick(series.wind, nightIdx)), 1),
+      /**
+       * 星空当晚（D 20:00 → D+1 06:00）平均要素。
+       * 缺测时回落到上方的「前夜」字段，保证旧数据 / 缺数据仍可显示。
+       */
+      starNightCloud: starAvg(series.cloud, 0),
+      starNightCloudLow: starAvg(series.cloudLow, 0),
+      starNightCloudHigh: starAvg(series.cloudHigh, 0),
+      starNightRh: starAvg(series.rh, 0),
+      starNightVis: Number.isFinite(avg(pick(series.vis, starNightIdx)))
+        ? round(avg(pick(series.vis, starNightIdx)) / 1000, 1)
+        : null,
+      starNightWind: starAvg(series.wind, 1),
       stationElevation: round(stationElevation)
     };
 
@@ -616,7 +681,6 @@ export async function fetchOpenMeteo(lat, lon, placeName = '当前位置', opts 
     indices: deriveIndices({
       temp: nowBlock.temp,
       humidity: nowBlock.humidity,
-      cloud: nowBlock.cloud,
       uv: at(series.uv, nowIdx),
       precip: at(series.precip, nowIdx),
       windScale: nowBlock.windScale

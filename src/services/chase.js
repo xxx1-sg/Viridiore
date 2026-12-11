@@ -407,14 +407,15 @@ export function assessDay(day, mode = 'cloudsea', ctx = {}) {
 
   if (mode === 'stars') {
     /*
-     * 星空必须用**夜间窗口**（20:00–次日 06:00），不能拿日出时的云量冒充。
-     * v2.6.1 起模型输入与 ERA5 对账都改用同一夜间窗口（RULE_VERSION 2）。
+     * 星空必须用**目标当晚**窗口（D 20:00 → D+1 06:00），不能拿清晨事件的前夜窗口冒充，
+     * 也不能在单个日历日里拼 00–06 与 20–24（会混入前一夜的凌晨）。
+     * v2.6.11 起模型输入与 ERA5 对账都改用同一连续窗口（RULE_VERSION 3）。
      */
-    const nightCloud = num(s.nightCloud, cloud);
-    const nightLow = num(s.nightCloudLow, cloudLow);
-    const nightHigh = num(s.nightCloudHigh, s.cloudHigh, cloud);
-    const nightRh = num(s.nightRh, s.rh850, geo.rh850);
-    const nightVis = num(s.nightVis, vis);
+    const nightCloud = num(s.starNightCloud, s.nightCloud, cloud);
+    const nightLow = num(s.starNightCloudLow, s.nightCloudLow, cloudLow);
+    const nightHigh = num(s.starNightCloudHigh, s.cloudHigh, cloud);
+    const nightRh = num(s.starNightRh, s.rh850, geo.rh850);
+    const nightVis = num(s.starNightVis, vis);
     // 高云薄但会糊掉银河，低云则直接挡死，权重分开
     const highBlock = clamp01((nightHigh - 25) / 50);
     add(
@@ -476,9 +477,15 @@ export function assessDay(day, mode = 'cloudsea', ctx = {}) {
 
   // 原始概率：先验 + 证据，未经回测校准。落盘时一并记录（`probabilityRaw`），
   // 因为校准必须始终作用在原始概率上，否则重估会变成双重校准。
-  const rawProbability = clamp(sigmoid(logit(prior) + delta + calibOffset), 0.02, 0.96);
+  const rawProbability = clamp(sigmoid(logit(prior) + delta), 0.02, 0.96);
   // 用回测拟合的保序校准把原始概率映射到更可信的刻度（见 MODE_CALIBRATION）
-  const probability = clamp(calibrateProbability(mode, rawProbability), 0.02, 0.96);
+  // 本地反馈校准的 offset 必须作用在**校准后**的概率上：
+  // feedback 里存的 predicted 是界面显示的校准后概率，估计与施加的空间必须一致，
+  // 否则等于拿校准后的偏差去校正校准前的量，两种偏差会互相污染。
+  let probability = clamp(calibrateProbability(mode, rawProbability), 0.02, 0.96);
+  if (calibOffset) {
+    probability = clamp(sigmoid(logit(probability) + calibOffset), 0.02, 0.96);
+  }
   const prob = Math.round(probability * 100);
 
   const sorted = [...factors].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
@@ -504,14 +511,15 @@ export function assessDay(day, mode = 'cloudsea', ctx = {}) {
 
 /* ---------------- 分级与措辞 ---------------- */
 
-export function gradeOf(prob) {
-  if (prob >= 72) return { label: '值得去', tone: 'great' };
-  if (prob >= 55) return { label: '可以赌', tone: 'good' };
-  if (prob >= 38) return { label: '看运气', tone: 'fair' };
-  if (prob >= 22) return { label: '别抱期待', tone: 'poor' };
-  return { label: '建议改期', tone: 'bad' };
-}
-
+/**
+ * 绝对措辞：只回答「这次到底有多大机会」，四档固定为 72/55/38/22。
+ * 这是措辞的唯一真源，verdictForMode 转发它。
+ *
+ * 注意：这里**不**再提供绝对阈值分级。v2.6.10 起分级改为各模式校准后
+ * 分布的分位数（见 GRADE_THRESHOLDS / gradeForMode），因为云海的绝对概率
+ * 长期被压在 3–6%，用固定 72/55/38/22 去分级会让云海永远拿不到「值得去」。
+ * 需要绝对阈值分级时，请用 gradeForMode（分位数）而非历史绝对阈值。
+ */
 export function verdictOf(prob) {
   if (prob >= 72) return '大概率能看到';
   if (prob >= 55) return '有一半以上把握';

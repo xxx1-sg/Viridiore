@@ -124,6 +124,12 @@ async function main() {
     return;
   }
 
+  // 规则口径升级（如 RULE_VERSION +1）会把部分模式的历史样本整批排除。
+  // 此时若直接丢弃该模式参数，线上会突然退化成"未校准"。改为沿用上一版参数，
+  // 但显式标记 stale，等重新对账后再重估——既不断供，也不假装是新拟合结果。
+  const prevCalibration = await readJson(path.join(ROOT, 'data', 'calibration.json'), null);
+  const staleModes = [];
+
   const rowsByMode = new Map();
   const versions = {};
   const months = new Set();
@@ -184,7 +190,21 @@ async function main() {
 
   for (const mode of ['cloudsea', 'sunrise', 'stars']) {
     const rows = rowsByMode.get(mode) || [];
-    if (!rows.length) continue;
+    if (!rows.length) {
+      // 规则口径升级后该模式样本被整批排除：沿用上一版参数并标记 stale
+      const carried = prevCalibration?.platt?.[mode];
+      if (carried) {
+        platt[mode] = { ...carried };
+        quantiles[mode] = prevCalibration?.gradeQuantiles?.[mode] ?? null;
+        detail[mode] = {
+          ...(prevCalibration?.detail?.[mode] || {}),
+          stale: true,
+          staleReason: `RULE_VERSION ${RULE_VERSION} 下无可用样本，沿用上一版参数，待重新对账后重估`
+        };
+        staleModes.push(mode);
+      }
+      continue;
+    }
     const n = rows.length;
     const br = rows.reduce((s, r) => s + r.observed, 0) / n;
     const meanPred = rows.reduce((s, r) => s + base(r), 0) / n;
@@ -192,8 +212,22 @@ async function main() {
     const constBrier = rows.reduce((s, r) => s + (br - r.observed) ** 2, 0) / n;
 
     if (n < MIN_SAMPLES) {
+      const carried = prevCalibration?.platt?.[mode];
+      let note = '样本不足';
+      if (carried) {
+        // 沿用上一版参数：不静默丢弃，也不假装是新拟合
+        platt[mode] = { ...carried };
+        quantiles[mode] = prevCalibration?.gradeQuantiles?.[mode] ?? null;
+        detail[mode] = {
+          ...(prevCalibration?.detail?.[mode] || {}),
+          stale: true,
+          staleReason: `RULE_VERSION ${RULE_VERSION} 下可用样本不足（${n} < ${MIN_SAMPLES}），沿用上一版参数，待重新对账后重估`,
+        };
+        staleModes.push(mode);
+        note = '样本不足（沿用旧参数 · stale）';
+      }
       log(
-        `| ${mode} | ${n} | ${pct(br)} | ${pct(meanPred)} | — | ${fixed(before)} | — | — | — | 样本不足 |`
+        `| ${mode} | ${n} | ${pct(br)} | ${pct(meanPred)} | — | ${fixed(before)} | — | — | — | ${note} |`
       );
       continue;
     }
@@ -209,7 +243,8 @@ async function main() {
       brierBefore: before,
       brierAfter: best.brier,
       constBrier,
-      gradeQuantiles: quantiles[mode]
+      gradeQuantiles: quantiles[mode],
+      stale: false
     };
     log(
       `| ${mode} | ${n} | ${pct(br)} | ${pct(meanPred)} | ${fixed(aucVal)} | ${fixed(before)} | ${best.a} | ${best.b} | ${fixed(best.brier)} | ${fixed(constBrier)} |`
@@ -247,6 +282,8 @@ async function main() {
       platt,
       gradeQuantiles: quantiles,
       detail,
+      /** 规则口径升级后样本被剔除、沿用上一版参数的模式；待重新对账后重估 */
+      staleModes,
       /** 这些维度无法用再分析验证，不能当作"已验证"来宣传 */
       unvalidated: ['inv'],
       monthsGuard: enoughMonths

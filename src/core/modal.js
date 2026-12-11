@@ -46,7 +46,7 @@ export function openModal(options = {}) {
   layer.innerHTML = `
     <div class="modal ${wide ? 'modal--wide' : ''}" role="dialog" aria-modal="true">
       ${title ? `<h3 class="modal__title">${escapeHtml(title)}</h3>` : ''}
-      ${desc ? `<p class="modal__desc">${desc}</p>` : ''}
+      ${desc ? `<p class="modal__desc">${escapeHtml(desc)}</p>` : ''}
       ${body ? `<div class="modal__body">${body}</div>` : ''}
       ${actions.length ? '<div class="modal__actions"></div>' : ''}
     </div>`;

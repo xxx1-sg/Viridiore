@@ -3,7 +3,7 @@
  * - 自定义 app:// 协议加载打包产物（等同安全上下文，便于定位 / 缓存 / 地图）
  * - 单实例、窗口状态记忆、外链走系统浏览器
  */
-const { app, BrowserWindow, protocol, session, shell, net, Menu, ipcMain } = require('electron');
+const { app, BrowserWindow, protocol, session, shell, Menu, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -151,7 +151,10 @@ async function registerAppProtocol() {
 
     // hash 路由由前端处理；这里只处理静态文件
     const target = path.normalize(path.join(DIST_DIR, pathname));
-    if (!target.startsWith(DIST_DIR)) {
+    // 不能用 startsWith(DIST_DIR)：同前缀的兄弟目录（如 dist-evil）会被放行。
+    // 用 path.relative 判断是否仍在 DIST_DIR 之内。
+    const rel = path.relative(DIST_DIR, target);
+    if (rel.startsWith('..') || path.isAbsolute(rel)) {
       return new Response('Forbidden', { status: 403 });
     }
 

@@ -484,7 +484,7 @@ export class CanvasMap {
     });
 
     // 比例尺
-    this._scaleBar(c);
+    this._scaleBar();
 
     // 底图版权
     if (hasTiles) this._attribution(c);
@@ -739,8 +739,8 @@ export class CanvasMap {
     }
   }
 
-  _scaleBar(c) {
-    const { ctx, width: w, height: h } = this;
+  _scaleBar() {
+    const { ctx, height: h } = this;
     const mpp = metersPerPixel(this.view.lat, this.view.zoom);
     const targetPx = 80;
     const meters = mpp * targetPx;

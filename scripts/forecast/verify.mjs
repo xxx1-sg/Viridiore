@@ -25,14 +25,13 @@ import { MOUNTAINS } from '../../src/data/mountains.js';
 import { cloudGeometry } from '../../src/services/chase.js';
 import { inversionProfile } from '../../src/services/atmos.js';
 import { sunTimes } from '../../src/services/sun.js';
-import { parseLocal } from '../../src/services/openmeteo.js';
+import { parseLocal, nightWindowIndices } from '../../src/services/openmeteo.js';
 import {
   FORECAST_DIR,
   VERIFIED_DIR,
   SCHEMA,
   RULE_VERSION,
   shDate,
-  addDays,
   readJson,
   writeJson,
   listJsonFiles,
@@ -122,15 +121,11 @@ async function fetchArchive(lat, lon, start, end) {
   return fetchJson(url.toString(), { tries: 3, timeout: 40000 });
 }
 
-function ymdLocal(d) {
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
 /**
  * 观测窗内的逐时平均。
  * · 云海 / 日出：日出前 90 分钟 ~ 日出后 30 分钟；
- * · 星空：夜间窗口 20:00–次日 06:00（与 openmeteo 的 nightIdx 口径一致）。
+ * · 星空：目标当晚窗口 D 20:00 → D+1 06:00（连续窗口，
+ *   与 openmeteo 的 starNight* 字段同源，RULE_VERSION 3）。
  */
 function windowStats(hourly, dateStr, lat, lon, mode = 'cloudsea') {
   const times = (hourly.time || []).map(parseLocal);
@@ -140,11 +135,8 @@ function windowStats(hourly, dateStr, lat, lon, mode = 'cloudsea') {
 
   const idx = [];
   if (mode === 'stars') {
-    times.forEach((t, i) => {
-      if (!t || ymdLocal(t) !== dateStr) return;
-      const h = t.getHours();
-      if (h >= 20 || h <= 6) idx.push(i);
-    });
+    // 连续当晚窗口；不能再用"同日 00–06 + 20–24"拼半晚
+    idx.push(...nightWindowIndices(times, dateStr, { before: false }));
   } else {
     if (!sun?.sunrise) return null;
     const from = new Date(sun.sunrise.getTime() - 90 * 60000);

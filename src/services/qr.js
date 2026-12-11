@@ -15,7 +15,6 @@
 
 const VERSION = 6;
 const SIZE = VERSION * 4 + 17; // 41
-const TOTAL_CODEWORDS = 172;
 const DATA_CODEWORDS = 108;
 const EC_PER_BLOCK = 16;
 const NUM_BLOCKS = 4;

@@ -1,19 +1,18 @@
 {
   "kind": "calibration",
-  "generatedAt": "2026-12-10T06:14:17.246Z",
+  "generatedAt": "2026-12-11T01:36:40.055Z",
   "basis": "reanalysis",
-  "samples": 3041,
+  "samples": 1564,
   "days": 27,
   "monthsCovered": [
     "2026-11"
   ],
   "minModelVersion": "2.4.1",
   "modelVersions": {
-    "2.4.1": 348,
-    "2.5.0": 1512,
-    "2.6.6": 156,
-    "2.6.7": 269,
-    "2.6.2": 756
+    "2.4.1": 336,
+    "2.5.0": 1104,
+    "2.6.6": 72,
+    "2.6.7": 52
   },
   "baseField": "probabilityRaw（缺失时回落 probability）",
   "window": {
@@ -69,7 +68,8 @@
         "good": 5,
         "fair": 4,
         "poor": 3
-      }
+      },
+      "stale": false
     },
     "sunrise": {
       "n": 782,
@@ -84,7 +84,8 @@
         "good": 24,
         "fair": 15,
         "poor": 7
-      }
+      },
+      "stale": false
     },
     "stars": {
       "n": 1477,
@@ -99,9 +100,14 @@
         "good": 16,
         "fair": 4,
         "poor": 3
-      }
+      },
+      "stale": true,
+      "staleReason": "RULE_VERSION 3 下无可用样本，沿用上一版参数，待重新对账后重估"
     }
   },
+  "staleModes": [
+    "stars"
+  ],
   "unvalidated": [
     "inv"
   ],

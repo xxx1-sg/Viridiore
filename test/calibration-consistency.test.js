@@ -55,6 +55,27 @@ test('分级阈值确实取自 GRADE_QUANTILES 声明的分位', () => {
   assert.deepEqual(GRADE_QUANTILES, { great: 0.85, good: 0.7, fair: 0.45, poor: 0.25 });
 });
 
+test('stale 标记与 staleModes 一致：被排除的模式必须显式标注，不能假装是新拟合', () => {
+  assert.ok(Array.isArray(calibration.staleModes), '台账必须有 staleModes 字段');
+  for (const mode of calibration.staleModes) {
+    assert.ok(
+      calibration.detail[mode]?.stale === true,
+      `${mode} 在 staleModes 里，detail.${mode}.stale 必须为 true`
+    );
+    assert.ok(calibration.platt[mode], `${mode} 在 staleModes 里，必须沿用上一版 platt`);
+  }
+  // 未被标记 stale 的模式，必须给出 stale:false
+  for (const mode of ['cloudsea', 'sunrise', 'stars']) {
+    if (calibration.detail[mode]) {
+      assert.equal(
+        calibration.detail[mode].stale,
+        calibration.staleModes.includes(mode),
+        `${mode} 的 stale 标记应与 staleModes 一致`
+      );
+    }
+  }
+});
+
 test('未验证维度被显式标注（逆温无法用 ERA5 归档验证）', () => {
   assert.ok(Array.isArray(calibration.unvalidated));
   assert.ok(calibration.unvalidated.includes('inv'));

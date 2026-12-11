@@ -13,7 +13,6 @@
  *   node scripts/forecast/collect.mjs
  *   node scripts/forecast/collect.mjs --date 2026-11-02   # 补跑指定日期
  */
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { MOUNTAINS } from '../../src/data/mountains.js';
 import { fetchOpenMeteo } from '../../src/services/openmeteo.js';

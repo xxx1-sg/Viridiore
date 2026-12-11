@@ -4,7 +4,7 @@
 
 四端同源（浏览器 PWA / Windows / Android / iOS），离线可用。
 
-![version](https://img.shields.io/badge/version-2.6.9-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
+![version](https://img.shields.io/badge/version-2.6.11-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/xxx1-sg/Viridiore/main/docs/screenshots/cover.png" alt="晓山青 Viridiore" width="720" />
@@ -40,6 +40,8 @@
 [模型与回测档案](docs/AI模型与回测.md)。
 
 <!-- SCORECARD:END -->
+
+> **口径说明（v2.6.11）**：上表是 `RULE_VERSION 2` 时代的历史结果。`v2.6.11` 起星空夜间窗口改为连续窗口（`RULE_VERSION 3`），旧星空对账样本被整批排除；在重新对账并刷新记分牌之前，星空相关数字不再代表当前模型，详见 [模型与回测档案 §4.1](docs/AI模型与回测.md)。
 
 ---
 
@@ -184,8 +186,8 @@ npm run desktop:build
 
   ```bash
   npm run build
-  cd dist && zip -r "../site/ota/bundle-2.6.9.zip" . && cd ..
-  node scripts/live-update/manifest.mjs --version 2.6.9 --zip site/ota/bundle-2.6.9.zip
+  cd dist && zip -r "../site/ota/bundle-2.6.11.zip" . && cd ..
+  node scripts/live-update/manifest.mjs --version 2.6.11 --zip site/ota/bundle-2.6.11.zip
   # 提交 site/ota/；Pages 会发布 https://xxx1-sg.github.io/Viridiore/ota/updates.json
   ```
 
@@ -281,7 +283,7 @@ site/                       官网（纯静态，独立于应用构建）
 └─ download/                Windows 安装包副本（已 gitignore）
 ```
 
-规模：37 个 JS 文件约 7,400 行，CSS 约 3,100 行。运行时依赖只有 3 个 Capacitor 包；构建依赖 4 个（Vite / Electron / electron-builder / Capacitor CLI）。
+规模：`src/` 下 55 个 JS 文件约 1.19 万行，CSS 约 3,200 行。运行时依赖只有 3 个 Capacitor 包；构建依赖 4 个（Vite / Electron / electron-builder / Capacitor CLI）。
 
 ### 官网的发布方式
 
@@ -364,12 +366,23 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 - **出行方案不含实时交通**：距离与耗时是从坐标估算的参考值，公交 / 地铁只给站点与换乘方式，不提供班次、票价与实时路况；出行前请以导航与官方信息为准。
 - **叙事层是模板**，不是生成式。想更好看需要接大模型，但那样会引入"编造细节"的风险，暂不做。
 - **Windows 安装包没有代码签名**，首次运行会被 SmartScreen 提示"未知发布者"。要消除需要购买代码签名证书。
-- **模型已有再分析回测，但仍有未关闭的硬伤**：3197 条 ERA5 对账（27 天、仅 2026-11 一个月）显示总账 Brier 0.125、云海排序能力 AUC 0.766（v2.4.1+ 口径）。校准参数已按版本分桶重估，但**校准仍只覆盖单月**（`calibrate.mjs` 在月份 < 3 时拒绝写盘，台账带 `monthsGuard`），**逆温维度从未被验证**（ERA5 归档不提供 850/925 hPa 温度，实测全 null，记 `unvalidated: ["inv"]`）。详见 [docs/AI模型与回测.md](docs/AI模型与回测.md)。
+- **模型已有再分析回测，但仍有未关闭的硬伤**：3197 条 ERA5 对账（27 天、仅 2026-11 一个月）显示总账 Brier 0.125、云海排序能力 AUC 0.766（v2.4.1+ 口径）。校准参数已按版本分桶重估，但**校准仍只覆盖单月**（`calibrate.mjs` 在月份 < 3 时拒绝写盘，台账带 `monthsGuard`），**逆温维度从未被验证**（ERA5 归档不提供 850/925 hPa 温度，实测全 null，记 `unvalidated: ["inv"]`）。`v2.6.11` 起星空夜间窗口改为连续窗口（`RULE_VERSION 3`），旧星空样本被排除，**星空校准参数当前标记 `stale`、沿用上一版**，待重新对账后重估。详见 [docs/AI模型与回测.md](docs/AI模型与回测.md)。
 - **用户打卡靠手动收件箱汇总**，没有自动上报。愿意贡献的用户导出 JSON、再手动 `npm run ledger:feedback` 合并；样本量取决于有多少人愿意发来，这一点没有捷径。
 
 ---
 
 ## 九、更新日志
+
+### v2.6.11（修复与可信度）
+
+- **修复夜间窗口跨午夜切分**：夜间窗口改为**连续**的 `D 20:00 → D+1 06:00`。此前在单个日历日里各取 00–06 与 20–24，拼出两个不相邻的半晚——对清晨事件把"当天日出之后的晚上"当成前夜（引入未来信息），对星空又混入前一夜的凌晨。模型输入（`starNight*`）与 ERA5 对账窗口同源，`RULE_VERSION` 升到 3。
+- **星空校准参数不再静默断供**：口径升级后旧 `stars` 对账样本被整批排除，校准脚本现在沿用上一版参数并显式标记 `stale`，等重新对账后再重估——既不假装是新拟合，也不让线上突然退化。
+- **修复离线地图随更新归零**：Service Worker 的离线瓦片缓存改为固定缓存名 + 容量裁剪，不再绑定构建版本号，每次更新不再清空已浏览区域。
+- **和风 Key 不再落入缓存**：和风响应不再写入 Cache Storage（Key 在 URL query 里），只缓存无 Key 的 Open-Meteo。
+- **本地反馈校准空间对齐**：本地 `offset` 改在**校准后**概率上施加，与反馈样本里记录的 `predicted` 同一空间，避免校准前/后两种偏差互相污染。
+- **Web 端补 CSP**：GitHub Pages 上的 PWA 与 Electron 同口径的 `Content-Security-Policy`。
+- **措辞与死代码**：`judge` 失败时给出实测说明（如「总云量 45%（需 < 30%）」）而非判据键名；删除已废弃的绝对阈值分级 `gradeOf`。
+- **测试**：新增夜间窗口、Service Worker、三模式 `assessDay`、校准空间等单元测试，测试总数 89 → 104。
 
 ### v2.6.10（四端通用 · 本地优先）
 

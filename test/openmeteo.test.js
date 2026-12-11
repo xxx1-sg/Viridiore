@@ -217,3 +217,27 @@ test('fetchOpenMeteo：空气质量接口失败时不阻断主流程，air 为 n
     }
   );
 });
+
+test('fetchOpenMeteo：当晚 0% 云量是合法值，不能回落到前夜的云量', async () => {
+  // 01-10 凌晨（前夜窗口）云量 80%，01-10 20:00 起的当晚窗口云量 0%
+  const cloudSeries = Array.from({ length: HOURS }, (_, i) => {
+    const d = new Date(2026, 0, 10, 0, 0, 0);
+    d.setHours(d.getHours() + i);
+    return d.getDate() === 10 && d.getHours() <= 6 ? 80 : 0;
+  });
+  const json = {
+    ...forecastJson,
+    hourly: { ...forecastJson.hourly, cloud_cover: cloudSeries, cloud_cover_low: cloudSeries }
+  };
+
+  await withFetch(
+    async (url) => makeResponse(String(url).includes('air-quality') ? airJson : json),
+    async () => {
+      const res = await fetchOpenMeteo(22.6, 114.1, '测试点');
+      const s0 = res.daily[0].soundings;
+      assert.equal(s0.nightCloud, 80, '前夜窗口应取 01-10 凌晨的 80%');
+      assert.equal(s0.starNightCloud, 0, '当晚 0% 不能被当成缺测而回落到 80%');
+      assert.equal(s0.starNightCloudLow, 0);
+    }
+  );
+});

@@ -11,6 +11,16 @@
   <meta name="apple-mobile-web-app-title" content="晓山青" />
   <meta name="format-detection" content="telephone=no" />
   <title>晓山青 · 户外智能出行伴侣</title>
+  <!--
+    内容安全策略：与 desktop/main.cjs 的生产 CSP 同口径，覆盖 GitHub Pages 上的 PWA。
+    脚本只允许同源（打包产物与 Vite dev 的 /@vite/client 都是同源模块）；
+    样式允许内联（组件大量使用内联 style，无法全部迁移）；
+    天气/瓦片/分享域名按需放行，不放开通配。
+  -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.is.autonavi.com https://tile.openstreetmap.org; connect-src 'self' https://*.open-meteo.com https://*.qweatherapi.com https://*.qweather.com https://api.github.com ws:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+  />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-180.png" />

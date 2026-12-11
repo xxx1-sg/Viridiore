@@ -13,7 +13,6 @@ import {
 } from '../services/chase.js';
 import { calibrationFor, recordFeedback } from '../services/calibration.js';
 import { sunTimes, sunriseAzimuth, facingSlopeLabel } from '../services/sun.js';
-import { buildNarrative } from '../services/narrative.js';
 import { renderCard, downloadCard, shareCard } from '../services/sharecard.js';
 import { buildTravelPlan } from '../services/travel.js';
 import { getPosition } from '../services/geo.js';

@@ -2,12 +2,11 @@
 import { icon, weatherIcon } from '../core/icons.js';
 import { appState, ensureWeather, setLocation } from '../state.js';
 import { bus } from '../core/store.js';
-import { config } from '../config.js';
 import { CITIES } from '../data/mountains.js';
 import { formatTime, WEEK } from '../core/format.js';
 import { searchCity } from '../services/weather.js';
 import { getPosition, nearestCity } from '../services/geo.js';
-import { openSheet, formDialog } from '../core/modal.js';
+import { openSheet } from '../core/modal.js';
 import { toastOk, toastError, toastWarn } from '../core/toast.js';
 import { escapeHtml } from '../core/dom.js';
 

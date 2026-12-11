@@ -23,8 +23,12 @@ export const LEDGER_MD = path.join(ROOT, 'data', 'ledger.md');
  * 判定规则的版本号。规则一改就 +1，旧的 verified 文件保持原样、不重判。
  * v2：星空改用夜间窗口（20:00–次日 06:00）判定，不再复用日出窗口。
  *     旧 stars 记录 ruleVersion=1，报告与校准时排除，避免新旧口径混算。
+ * v3：星空窗口改为**连续当晚窗口**（D 20:00 → D+1 06:00）。
+ *     此前实现把同日 00–06 与 20–24 拼成"半晚"，既混入了前一夜的凌晨，
+ *     对清晨事件又会把事件之后的晚上当成前夜（未来信息）。模型输入
+ *     （starNight*）与对账窗口同源，旧 stars 记录（ruleVersion=2）继续排除。
  */
-export const RULE_VERSION = 2;
+export const RULE_VERSION = 3;
 
 /** 台账 schema 版本 */
 export const SCHEMA = 1;
@@ -236,13 +240,15 @@ export function judge(mode, { geometry, inversion, precip, cloud, elevation }) {
   }
 
   const observed = checks.every((c) => c.ok) ? 1 : 0;
-  const failed = checks.filter((c) => !c.ok).map((c) => c.key);
+  // 失败时直接给出各判据的实测说明（如「总云量 45%（需 < 30%）」），
+  // 比只报判据键名（「云量通透」）更能说明"为什么没成立"。
+  const failed = checks.filter((c) => !c.ok).map((c) => c.text);
 
   return {
     observed,
     checks,
     degraded: [...new Set(degraded)],
-    verdict: observed ? '成立' : `未成立（${failed.join('、')}）`
+    verdict: observed ? '成立' : `未成立（${failed.join('；')}）`
   };
 }
 

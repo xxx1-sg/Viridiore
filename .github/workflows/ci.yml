@@ -34,5 +34,9 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      # 零警告门槛：历史 warning 已清零，之后新增未使用变量会直接失败
+      - name: Lint (zero warnings)
+        run: npm run lint:strict
+
       - name: Build web app
         run: npm run build

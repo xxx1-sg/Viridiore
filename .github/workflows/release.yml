@@ -59,6 +59,14 @@ jobs:
         shell: pwsh
         run: Get-ChildItem release -Filter '*.exe' | Select-Object Name, Length | Format-Table -AutoSize
 
+      - name: Generate release notes
+        id: notes
+        shell: pwsh
+        run: |
+          # 从 README 更新日志提取本版本说明，避免每次发版都手改 workflow
+          node scripts/release-notes.mjs "${{ github.event.inputs.tag }}" |
+            Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -NoNewline
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -67,16 +75,7 @@ jobs:
           body: |
             晓山青 Viridiore ${{ github.event.inputs.tag }}
 
-            **本次更新（四端通用 · 本地优先）**
-            - **追光提醒**：Android / iOS 接入 Capacitor 本地通知，App 关闭也能按时提醒；浏览器 / 桌面端退化为应用存活时提醒
-            - **分钟级降水**：天气页「未来 2 小时降水」，Open-Meteo 15 分钟一档，地区不支持时回退逐小时
-            - **数据导入 / 恢复**：与「导出全部数据」配套，换机、误删可找回
-            - **自定义山峰 + 就近推荐**：可添加自己的山头，并按定位推荐最近的山
-            - **昨日打卡 + 成就 + 照片墙**：次日一键打卡（可「忽略」），成就由真实数据推导，照片只存本机
-            - **离线地图**：浏览过的瓦片离线可看，轨迹页可「缓存当前视野」
-            - **上山计划分享卡**：追光页生成可分享的出发计划图
-            - **登山口信息**：出行页展示停车 / 门票 / 水源 / 厕所（人工整理）
-            - **修复**：提醒重复触发、打卡日期口径、清除数据残留、瓦片预取中断等
+            ${{ steps.notes.outputs.body }}
 
             桌面：Setup 安装版支持应用内自动更新；便携版需手动更新。安装包未签名，首次运行 SmartScreen 选「仍要运行」。
           files: |

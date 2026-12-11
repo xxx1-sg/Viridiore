@@ -10,11 +10,10 @@ import {
   formatTime,
   formatDistance,
   formatDuration,
-  humanDuration,
-  relTime
+  humanDuration
 } from '../core/format.js';
 import { download, toGPX } from '../services/exporter.js';
-import { buildNarrative, compareWithPrevious } from '../services/narrative.js';
+import { buildNarrative } from '../services/narrative.js';
 import { mountainRemembers } from '../services/companion.js';
 import { renderCard, downloadCard, shareCard } from '../services/sharecard.js';
 import { confirmDialog, formDialog, openModal } from '../core/modal.js';
@@ -249,7 +248,7 @@ export default {
     `;
   },
 
-  async mount(el, ctx) {
+  async mount(el) {
     const $ = (s) => el.querySelector(s);
     const canvas = $('#trailCanvas');
     const map = new CanvasMap(canvas, {
