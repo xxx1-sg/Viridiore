@@ -2,7 +2,7 @@
 
 一款为华南户外爱好者做的**追光工具**：告诉你明早几点、去哪座山、多大几率看到云海，并把走过的路变成一张能保存的卡片。
 
-四端同源（浏览器 PWA / Windows / Android / iOS），离线可用。
+四端同源（浏览器 PWA / Windows / Android / iOS）。
 
 ![version](https://img.shields.io/badge/version-2.6.9-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
 
