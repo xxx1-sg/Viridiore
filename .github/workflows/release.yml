@@ -18,6 +18,10 @@ on:
         description: '发布说明取 README 哪个版本的更新日志（覆盖 v2.6.10 但实际是 v2.6.11 时用 v2.6.11）'
         required: false
         default: 'v2.6.11'
+      replaceVersion:
+        description: '要被替换掉的旧版本号（发布前删除旧版本安装包与校验文件，避免同名不同版本堆积）'
+        required: false
+        default: '2.6.10'
 
 permissions:
   contents: write
@@ -64,12 +68,29 @@ jobs:
         run: Get-ChildItem release -Filter '*.exe' | Select-Object Name, Length | Format-Table -AutoSize
 
       - name: Generate release notes
-        id: notes
         shell: pwsh
         run: |
-          # 从 README 更新日志提取说明；覆盖旧 tag 时用 notesVersion 指定实际版本
-          node scripts/release-notes.mjs "${{ github.event.inputs.notesVersion }}" |
-            Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -NoNewline
+          {
+            echo "晓山青 Viridiore ${{ github.event.inputs.tag }}"
+            echo
+            node scripts/release-notes.mjs "${{ github.event.inputs.notesVersion }}"
+            echo
+            echo "桌面：Setup 安装版支持应用内自动更新；便携版需手动更新。安装包未签名，首次运行 SmartScreen 选「仍要运行」。"
+          } > notes.md
+
+      # 覆盖发布前删除上一个版本的安装包 / 校验文件：
+      # 新产物文件名带当前版本号，action-gh-release 只覆盖同名资产，
+      # 不清理会同时留着 2.6.10 与 2.6.11 两套包。
+      - name: Delete replaced-version assets
+        shell: pwsh
+        run: |
+          $assets = gh release view "${{ github.event.inputs.tag }}" --repo "${{ github.repository }}" --json assets --jq '.assets[].name'
+          foreach ($a in $assets) {
+            if ($a -match "XiaoShanQing-${{ github.event.inputs.replaceVersion }}") {
+              Write-Host "删除旧资产：$a"
+              gh release delete-asset --repo "${{ github.repository }}" --tag "${{ github.event.inputs.tag }}" --asset "$a"
+            }
+          }
 
       # action-gh-release@v3：tag 已有 Release 时自动更新，assets 默认覆盖（overwrite_files 默认 true）
       - name: Publish GitHub Release
@@ -77,12 +98,7 @@ jobs:
         with:
           tag_name: ${{ github.event.inputs.tag }}
           name: 晓山青 ${{ github.event.inputs.tag }}
-          body: |
-            晓山青 Viridiore ${{ github.event.inputs.tag }}
-
-            ${{ steps.notes.outputs.body }}
-
-            桌面：Setup 安装版支持应用内自动更新；便携版需手动更新。安装包未签名，首次运行 SmartScreen 选「仍要运行」。
+          body_path: notes.md
           files: |
             release/XiaoShanQing-*-Setup-x64.exe
             release/XiaoShanQing-*-Portable-x64.exe
