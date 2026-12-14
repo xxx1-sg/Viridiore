@@ -11,9 +11,13 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag（如 v2.6.10）'
+        description: '发布到的 Release tag（覆盖已有 Release 用同 tag）'
         required: true
-        default: 'v2.6.10'
+        default: 'v2.6.11'
+      notesVersion:
+        description: '发布说明取 README 哪个版本的更新日志（覆盖 v2.6.10 但实际是 v2.6.11 时用 v2.6.11）'
+        required: false
+        default: 'v2.6.11'
 
 permissions:
   contents: write
@@ -63,12 +67,13 @@ jobs:
         id: notes
         shell: pwsh
         run: |
-          # 从 README 更新日志提取本版本说明，避免每次发版都手改 workflow
-          node scripts/release-notes.mjs "${{ github.event.inputs.tag }}" |
+          # 从 README 更新日志提取说明；覆盖旧 tag 时用 notesVersion 指定实际版本
+          node scripts/release-notes.mjs "${{ github.event.inputs.notesVersion }}" |
             Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -NoNewline
 
+      # action-gh-release@v3：tag 已有 Release 时自动更新，assets 默认覆盖（overwrite_files 默认 true）
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.inputs.tag }}
           name: 晓山青 ${{ github.event.inputs.tag }}
