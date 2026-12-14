@@ -70,13 +70,14 @@ jobs:
       - name: Generate release notes
         shell: pwsh
         run: |
-          {
-            echo "晓山青 Viridiore ${{ github.event.inputs.tag }}"
-            echo
-            node scripts/release-notes.mjs "${{ github.event.inputs.notesVersion }}"
-            echo
-            echo "桌面：Setup 安装版支持应用内自动更新；便携版需手动更新。安装包未签名，首次运行 SmartScreen 选「仍要运行」。"
-          } > notes.md
+          $lines = @(
+            "晓山青 Viridiore ${{ github.event.inputs.tag }}",
+            "",
+            (node scripts/release-notes.mjs "${{ github.event.inputs.notesVersion }}"),
+            "",
+            "桌面：Setup 安装版支持应用内自动更新；便携版需手动更新。安装包未签名，首次运行 SmartScreen 选「仍要运行」。"
+          )
+          $lines | Set-Content -Path notes.md -Encoding utf8
 
       # 覆盖发布前删除上一个版本的安装包 / 校验文件：
       # 新产物文件名带当前版本号，action-gh-release 只覆盖同名资产，
