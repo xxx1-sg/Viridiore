@@ -1,0 +1,4228 @@
+{
+  "schema": 1,
+  "kind": "verified",
+  "date": "2026-11-29",
+  "verifiedAt": "2026-11-30T08:53:37.608Z",
+  "basis": "reanalysis",
+  "provider": "archive-api.open-meteo.com (ERA5)",
+  "ruleVersion": 2,
+  "verifiedScope": [
+    "cloud_layers",
+    "surface_temp_humidity",
+    "precipitation",
+    "wind"
+  ],
+  "unverifiedScope": [
+    "pressure_level_temperature"
+  ],
+  "prev": "f25196d085fd09b3f89249c0d169c6369b150bb0f52390590338e42bde552077",
+  "prevFile": "2026-11-28.json",
+  "summary": {
+    "entries": 84,
+    "observed": 84,
+    "hitRate": 1,
+    "missing": 168
+  },
+  "entries": [
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 16,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 0%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 0,
+        "cloud": 19,
+        "cloudMid": 1,
+        "cloudHigh": 17,
+        "t2m": 11.7,
+        "td2m": 6.6,
+        "cloudBase": 696,
+        "cloudTop": 982,
+        "margin": -39,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 16,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 15%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 15,
+        "cloudMid": 3,
+        "cloudHigh": 11,
+        "t2m": 18,
+        "td2m": 13,
+        "cloudBase": 661,
+        "cloudTop": 954,
+        "margin": -85,
+        "precip": 0,
+        "windMs": 13.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 16,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 14.9,
+        "td2m": 9.5,
+        "cloudBase": 727,
+        "cloudTop": 1014,
+        "margin": -424,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 16%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 16,
+        "cloudMid": 2,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 11,
+        "cloudBase": 709,
+        "cloudTop": 997,
+        "margin": -290,
+        "precip": 0,
+        "windMs": 10.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 16,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 17.2,
+        "td2m": 11.8,
+        "cloudBase": 667,
+        "cloudTop": 954,
+        "margin": -201,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 664,
+        "cloudTop": 958,
+        "margin": -528,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 21%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 21,
+        "cloud": 28,
+        "cloudMid": 1,
+        "cloudHigh": 7,
+        "t2m": 17,
+        "td2m": 11.5,
+        "cloudBase": 717,
+        "cloudTop": 1100,
+        "margin": -724,
+        "precip": 0,
+        "windMs": 11,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 704,
+        "cloudTop": 998,
+        "margin": -411,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 7%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 7,
+        "cloud": 28,
+        "cloudMid": 5,
+        "cloudHigh": 18,
+        "t2m": 18.3,
+        "td2m": 11.2,
+        "cloudBase": 898,
+        "cloudTop": 1214,
+        "margin": -878,
+        "precip": 0,
+        "windMs": 11.7,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 18,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 5%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 5,
+        "cloud": 19,
+        "cloudMid": 0,
+        "cloudHigh": 13,
+        "t2m": 15.5,
+        "td2m": 9.1,
+        "cloudBase": 919,
+        "cloudTop": 1229,
+        "margin": 67,
+        "precip": 0,
+        "windMs": 7.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 18,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 11%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 11,
+        "cloudMid": 0,
+        "cloudHigh": 8,
+        "t2m": 13.7,
+        "td2m": 5.1,
+        "cloudBase": 1428,
+        "cloudTop": 1724,
+        "margin": -496,
+        "precip": 0,
+        "windMs": 6,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-23",
+      "leadDays": 6,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 23%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 23,
+        "cloudMid": 3,
+        "cloudHigh": 19,
+        "t2m": 17.3,
+        "td2m": 11,
+        "cloudBase": 812,
+        "cloudTop": 1099,
+        "margin": -654,
+        "precip": 0,
+        "windMs": 9.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 0%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 0,
+        "cloud": 19,
+        "cloudMid": 1,
+        "cloudHigh": 17,
+        "t2m": 11.7,
+        "td2m": 6.6,
+        "cloudBase": 696,
+        "cloudTop": 982,
+        "margin": -39,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 15%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 15,
+        "cloudMid": 3,
+        "cloudHigh": 11,
+        "t2m": 18,
+        "td2m": 13,
+        "cloudBase": 661,
+        "cloudTop": 954,
+        "margin": -85,
+        "precip": 0,
+        "windMs": 13.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 14.9,
+        "td2m": 9.5,
+        "cloudBase": 727,
+        "cloudTop": 1014,
+        "margin": -424,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 16%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 16,
+        "cloudMid": 2,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 11,
+        "cloudBase": 709,
+        "cloudTop": 997,
+        "margin": -290,
+        "precip": 0,
+        "windMs": 10.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 17.2,
+        "td2m": 11.8,
+        "cloudBase": 667,
+        "cloudTop": 954,
+        "margin": -201,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 664,
+        "cloudTop": 958,
+        "margin": -528,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 21%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 21,
+        "cloud": 28,
+        "cloudMid": 1,
+        "cloudHigh": 7,
+        "t2m": 17,
+        "td2m": 11.5,
+        "cloudBase": 717,
+        "cloudTop": 1100,
+        "margin": -724,
+        "precip": 0,
+        "windMs": 11,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 704,
+        "cloudTop": 998,
+        "margin": -411,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 7%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 7,
+        "cloud": 28,
+        "cloudMid": 5,
+        "cloudHigh": 18,
+        "t2m": 18.3,
+        "td2m": 11.2,
+        "cloudBase": 898,
+        "cloudTop": 1214,
+        "margin": -878,
+        "precip": 0,
+        "windMs": 11.7,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 15,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 5%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 5,
+        "cloud": 19,
+        "cloudMid": 0,
+        "cloudHigh": 13,
+        "t2m": 15.5,
+        "td2m": 9.1,
+        "cloudBase": 919,
+        "cloudTop": 1229,
+        "margin": 67,
+        "precip": 0,
+        "windMs": 7.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 11%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 11,
+        "cloudMid": 0,
+        "cloudHigh": 8,
+        "t2m": 13.7,
+        "td2m": 5.1,
+        "cloudBase": 1428,
+        "cloudTop": 1724,
+        "margin": -496,
+        "precip": 0,
+        "windMs": 6,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-24",
+      "leadDays": 5,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 23%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 23,
+        "cloudMid": 3,
+        "cloudHigh": 19,
+        "t2m": 17.3,
+        "td2m": 11,
+        "cloudBase": 812,
+        "cloudTop": 1099,
+        "margin": -654,
+        "precip": 0,
+        "windMs": 9.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 14,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 0%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 0,
+        "cloud": 19,
+        "cloudMid": 1,
+        "cloudHigh": 17,
+        "t2m": 11.7,
+        "td2m": 6.6,
+        "cloudBase": 696,
+        "cloudTop": 982,
+        "margin": -39,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 14,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 15%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 15,
+        "cloudMid": 3,
+        "cloudHigh": 11,
+        "t2m": 18,
+        "td2m": 13,
+        "cloudBase": 661,
+        "cloudTop": 954,
+        "margin": -85,
+        "precip": 0,
+        "windMs": 13.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 14.9,
+        "td2m": 9.5,
+        "cloudBase": 727,
+        "cloudTop": 1014,
+        "margin": -424,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 16%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 16,
+        "cloudMid": 2,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 11,
+        "cloudBase": 709,
+        "cloudTop": 997,
+        "margin": -290,
+        "precip": 0,
+        "windMs": 10.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 17.2,
+        "td2m": 11.8,
+        "cloudBase": 667,
+        "cloudTop": 954,
+        "margin": -201,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 664,
+        "cloudTop": 958,
+        "margin": -528,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 15,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 21%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 21,
+        "cloud": 28,
+        "cloudMid": 1,
+        "cloudHigh": 7,
+        "t2m": 17,
+        "td2m": 11.5,
+        "cloudBase": 717,
+        "cloudTop": 1100,
+        "margin": -724,
+        "precip": 0,
+        "windMs": 11,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 704,
+        "cloudTop": 998,
+        "margin": -411,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 14,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 7%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 7,
+        "cloud": 28,
+        "cloudMid": 5,
+        "cloudHigh": 18,
+        "t2m": 18.3,
+        "td2m": 11.2,
+        "cloudBase": 898,
+        "cloudTop": 1214,
+        "margin": -878,
+        "precip": 0,
+        "windMs": 11.7,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 5%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 5,
+        "cloud": 19,
+        "cloudMid": 0,
+        "cloudHigh": 13,
+        "t2m": 15.5,
+        "td2m": 9.1,
+        "cloudBase": 919,
+        "cloudTop": 1229,
+        "margin": 67,
+        "precip": 0,
+        "windMs": 7.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 18,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 11%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 11,
+        "cloudMid": 0,
+        "cloudHigh": 8,
+        "t2m": 13.7,
+        "td2m": 5.1,
+        "cloudBase": 1428,
+        "cloudTop": 1724,
+        "margin": -496,
+        "precip": 0,
+        "windMs": 6,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-25",
+      "leadDays": 4,
+      "probability": 14,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 23%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 23,
+        "cloudMid": 3,
+        "cloudHigh": 19,
+        "t2m": 17.3,
+        "td2m": 11,
+        "cloudBase": 812,
+        "cloudTop": 1099,
+        "margin": -654,
+        "precip": 0,
+        "windMs": 9.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 0%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 0,
+        "cloud": 19,
+        "cloudMid": 1,
+        "cloudHigh": 17,
+        "t2m": 11.7,
+        "td2m": 6.6,
+        "cloudBase": 696,
+        "cloudTop": 982,
+        "margin": -39,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 15%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 15,
+        "cloudMid": 3,
+        "cloudHigh": 11,
+        "t2m": 18,
+        "td2m": 13,
+        "cloudBase": 661,
+        "cloudTop": 954,
+        "margin": -85,
+        "precip": 0,
+        "windMs": 13.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 14.9,
+        "td2m": 9.5,
+        "cloudBase": 727,
+        "cloudTop": 1014,
+        "margin": -424,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 16%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 16,
+        "cloudMid": 2,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 11,
+        "cloudBase": 709,
+        "cloudTop": 997,
+        "margin": -290,
+        "precip": 0,
+        "windMs": 10.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 17.2,
+        "td2m": 11.8,
+        "cloudBase": 667,
+        "cloudTop": 954,
+        "margin": -201,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 664,
+        "cloudTop": 958,
+        "margin": -528,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 15,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 21%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 21,
+        "cloud": 28,
+        "cloudMid": 1,
+        "cloudHigh": 7,
+        "t2m": 17,
+        "td2m": 11.5,
+        "cloudBase": 717,
+        "cloudTop": 1100,
+        "margin": -724,
+        "precip": 0,
+        "windMs": 11,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 704,
+        "cloudTop": 998,
+        "margin": -411,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 7%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 7,
+        "cloud": 28,
+        "cloudMid": 5,
+        "cloudHigh": 18,
+        "t2m": 18.3,
+        "td2m": 11.2,
+        "cloudBase": 898,
+        "cloudTop": 1214,
+        "margin": -878,
+        "precip": 0,
+        "windMs": 11.7,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 5%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 5,
+        "cloud": 19,
+        "cloudMid": 0,
+        "cloudHigh": 13,
+        "t2m": 15.5,
+        "td2m": 9.1,
+        "cloudBase": 919,
+        "cloudTop": 1229,
+        "margin": 67,
+        "precip": 0,
+        "windMs": 7.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 18,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 11%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 11,
+        "cloudMid": 0,
+        "cloudHigh": 8,
+        "t2m": 13.7,
+        "td2m": 5.1,
+        "cloudBase": 1428,
+        "cloudTop": 1724,
+        "margin": -496,
+        "precip": 0,
+        "windMs": 6,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-26",
+      "leadDays": 3,
+      "probability": 13,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 23%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 23,
+        "cloudMid": 3,
+        "cloudHigh": 19,
+        "t2m": 17.3,
+        "td2m": 11,
+        "cloudBase": 812,
+        "cloudTop": 1099,
+        "margin": -654,
+        "precip": 0,
+        "windMs": 9.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 0%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 0,
+        "cloud": 19,
+        "cloudMid": 1,
+        "cloudHigh": 17,
+        "t2m": 11.7,
+        "td2m": 6.6,
+        "cloudBase": 696,
+        "cloudTop": 982,
+        "margin": -39,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 10,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 15%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 15,
+        "cloudMid": 3,
+        "cloudHigh": 11,
+        "t2m": 18,
+        "td2m": 13,
+        "cloudBase": 661,
+        "cloudTop": 954,
+        "margin": -85,
+        "precip": 0,
+        "windMs": 13.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 14.9,
+        "td2m": 9.5,
+        "cloudBase": 727,
+        "cloudTop": 1014,
+        "margin": -424,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 10,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 16%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 16,
+        "cloudMid": 2,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 11,
+        "cloudBase": 709,
+        "cloudTop": 997,
+        "margin": -290,
+        "precip": 0,
+        "windMs": 10.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 17.2,
+        "td2m": 11.8,
+        "cloudBase": 667,
+        "cloudTop": 954,
+        "margin": -201,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 664,
+        "cloudTop": 958,
+        "margin": -528,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 21%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 21,
+        "cloud": 28,
+        "cloudMid": 1,
+        "cloudHigh": 7,
+        "t2m": 17,
+        "td2m": 11.5,
+        "cloudBase": 717,
+        "cloudTop": 1100,
+        "margin": -724,
+        "precip": 0,
+        "windMs": 11,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 704,
+        "cloudTop": 998,
+        "margin": -411,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 7%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 7,
+        "cloud": 28,
+        "cloudMid": 5,
+        "cloudHigh": 18,
+        "t2m": 18.3,
+        "td2m": 11.2,
+        "cloudBase": 898,
+        "cloudTop": 1214,
+        "margin": -878,
+        "precip": 0,
+        "windMs": 11.7,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 17,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 5%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 5,
+        "cloud": 19,
+        "cloudMid": 0,
+        "cloudHigh": 13,
+        "t2m": 15.5,
+        "td2m": 9.1,
+        "cloudBase": 919,
+        "cloudTop": 1229,
+        "margin": 67,
+        "precip": 0,
+        "windMs": 7.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 16,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 11%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 11,
+        "cloudMid": 0,
+        "cloudHigh": 8,
+        "t2m": 13.7,
+        "td2m": 5.1,
+        "cloudBase": 1428,
+        "cloudTop": 1724,
+        "margin": -496,
+        "precip": 0,
+        "windMs": 6,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-27",
+      "leadDays": 2,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 23%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 23,
+        "cloudMid": 3,
+        "cloudHigh": 19,
+        "t2m": 17.3,
+        "td2m": 11,
+        "cloudBase": 812,
+        "cloudTop": 1099,
+        "margin": -654,
+        "precip": 0,
+        "windMs": 9.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 0%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 0,
+        "cloud": 19,
+        "cloudMid": 1,
+        "cloudHigh": 17,
+        "t2m": 11.7,
+        "td2m": 6.6,
+        "cloudBase": 696,
+        "cloudTop": 982,
+        "margin": -39,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 10,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 15%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 15,
+        "cloudMid": 3,
+        "cloudHigh": 11,
+        "t2m": 18,
+        "td2m": 13,
+        "cloudBase": 661,
+        "cloudTop": 954,
+        "margin": -85,
+        "precip": 0,
+        "windMs": 13.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 14.9,
+        "td2m": 9.5,
+        "cloudBase": 727,
+        "cloudTop": 1014,
+        "margin": -424,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 16%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 16,
+        "cloudMid": 2,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 11,
+        "cloudBase": 709,
+        "cloudTop": 997,
+        "margin": -290,
+        "precip": 0,
+        "windMs": 10.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 11,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 17.2,
+        "td2m": 11.8,
+        "cloudBase": 667,
+        "cloudTop": 954,
+        "margin": -201,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 664,
+        "cloudTop": 958,
+        "margin": -528,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 21%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 21,
+        "cloud": 28,
+        "cloudMid": 1,
+        "cloudHigh": 7,
+        "t2m": 17,
+        "td2m": 11.5,
+        "cloudBase": 717,
+        "cloudTop": 1100,
+        "margin": -724,
+        "precip": 0,
+        "windMs": 11,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 704,
+        "cloudTop": 998,
+        "margin": -411,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 7%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 7,
+        "cloud": 28,
+        "cloudMid": 5,
+        "cloudHigh": 18,
+        "t2m": 18.3,
+        "td2m": 11.2,
+        "cloudBase": 898,
+        "cloudTop": 1214,
+        "margin": -878,
+        "precip": 0,
+        "windMs": 11.7,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 5%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 5,
+        "cloud": 19,
+        "cloudMid": 0,
+        "cloudHigh": 13,
+        "t2m": 15.5,
+        "td2m": 9.1,
+        "cloudBase": 919,
+        "cloudTop": 1229,
+        "margin": 67,
+        "precip": 0,
+        "windMs": 7.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 14,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 11%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 11,
+        "cloudMid": 0,
+        "cloudHigh": 8,
+        "t2m": 13.7,
+        "td2m": 5.1,
+        "cloudBase": 1428,
+        "cloudTop": 1724,
+        "margin": -496,
+        "precip": 0,
+        "windMs": 6,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-28",
+      "leadDays": 1,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 23%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 23,
+        "cloudMid": 3,
+        "cloudHigh": 19,
+        "t2m": 17.3,
+        "td2m": 11,
+        "cloudBase": 812,
+        "cloudTop": 1099,
+        "margin": -654,
+        "precip": 0,
+        "windMs": 9.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 15,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 0%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 0,
+        "cloud": 19,
+        "cloudMid": 1,
+        "cloudHigh": 17,
+        "t2m": 11.7,
+        "td2m": 6.6,
+        "cloudBase": 696,
+        "cloudTop": 982,
+        "margin": -39,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 12,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 15%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 15,
+        "cloudMid": 3,
+        "cloudHigh": 11,
+        "t2m": 18,
+        "td2m": 13,
+        "cloudBase": 661,
+        "cloudTop": 954,
+        "margin": -85,
+        "precip": 0,
+        "windMs": 13.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 15,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 14.9,
+        "td2m": 9.5,
+        "cloudBase": 727,
+        "cloudTop": 1014,
+        "margin": -424,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 14,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 16%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 16,
+        "cloudMid": 2,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 11,
+        "cloudBase": 709,
+        "cloudTop": 997,
+        "margin": -290,
+        "precip": 0,
+        "windMs": 10.1,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 15,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 19,
+        "cloudMid": 2,
+        "cloudHigh": 16,
+        "t2m": 17.2,
+        "td2m": 11.8,
+        "cloudBase": 667,
+        "cloudTop": 954,
+        "margin": -201,
+        "precip": 0,
+        "windMs": 9.4,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 15,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 664,
+        "cloudTop": 958,
+        "margin": -528,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 16,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 21%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 21,
+        "cloud": 28,
+        "cloudMid": 1,
+        "cloudHigh": 7,
+        "t2m": 17,
+        "td2m": 11.5,
+        "cloudBase": 717,
+        "cloudTop": 1100,
+        "margin": -724,
+        "precip": 0,
+        "windMs": 11,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 15,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 25%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 25,
+        "cloudMid": 4,
+        "cloudHigh": 20,
+        "t2m": 16.7,
+        "td2m": 11.6,
+        "cloudBase": 704,
+        "cloudTop": 998,
+        "margin": -411,
+        "precip": 0,
+        "windMs": 7.5,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 15,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 28%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 7%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 7,
+        "cloud": 28,
+        "cloudMid": 5,
+        "cloudHigh": 18,
+        "t2m": 18.3,
+        "td2m": 11.2,
+        "cloudBase": 898,
+        "cloudTop": 1214,
+        "margin": -878,
+        "precip": 0,
+        "windMs": 11.7,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 16,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 19%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 5%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 5,
+        "cloud": 19,
+        "cloudMid": 0,
+        "cloudHigh": 13,
+        "t2m": 15.5,
+        "td2m": 9.1,
+        "cloudBase": 919,
+        "cloudTop": 1229,
+        "margin": 67,
+        "precip": 0,
+        "windMs": 7.8,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 18,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 11%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 2%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 2,
+        "cloud": 11,
+        "cloudMid": 0,
+        "cloudHigh": 8,
+        "t2m": 13.7,
+        "td2m": 5.1,
+        "cloudBase": 1428,
+        "cloudTop": 1724,
+        "margin": -496,
+        "precip": 0,
+        "windMs": 6,
+        "hours": 11
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-11-29",
+      "predictedOn": "2026-11-29",
+      "leadDays": 0,
+      "probability": 16,
+      "baseRate": 38,
+      "modelVersion": "2.6.2",
+      "observed": 1,
+      "verdict": "成立",
+      "basis": "reanalysis",
+      "ruleVersion": 2,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": true,
+          "text": "总云量 23%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 1%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "actual": {
+        "cloudLow": 1,
+        "cloud": 23,
+        "cloudMid": 3,
+        "cloudHigh": 19,
+        "t2m": 17.3,
+        "td2m": 11,
+        "cloudBase": 812,
+        "cloudTop": 1099,
+        "margin": -654,
+        "precip": 0,
+        "windMs": 9.1,
+        "hours": 11
+      }
+    }
+  ]
+}
