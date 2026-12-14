@@ -109,7 +109,7 @@ jobs:
           for a in $assets; do
             if echo "$a" | grep -q "XiaoShanQing-${{ inputs.replaceVersion }}"; then
               echo "删除旧资产：$a"
-              gh release delete-asset --repo "${{ github.repository }}" --tag "${{ inputs.tag }}" --asset "$a"
+              gh release delete-asset -y "${{ inputs.tag }}" "$a" --repo "${{ github.repository }}"
             fi
           done
 

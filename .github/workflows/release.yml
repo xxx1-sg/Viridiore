@@ -88,7 +88,7 @@ jobs:
           foreach ($a in $assets) {
             if ($a -match "XiaoShanQing-${{ github.event.inputs.replaceVersion }}") {
               Write-Host "删除旧资产：$a"
-              gh release delete-asset --repo "${{ github.repository }}" --tag "${{ github.event.inputs.tag }}" --asset "$a"
+              gh release delete-asset -y "${{ github.event.inputs.tag }}" "$a" --repo "${{ github.repository }}"
             }
           }
 
