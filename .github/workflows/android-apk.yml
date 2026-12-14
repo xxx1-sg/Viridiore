@@ -104,6 +104,9 @@ jobs:
           } > notes.md
 
       - name: Delete replaced-version assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           assets=$(gh release view "${{ inputs.tag }}" --repo "${{ github.repository }}" --json assets --jq '.assets[].name')
           for a in $assets; do

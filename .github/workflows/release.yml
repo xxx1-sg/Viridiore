@@ -83,6 +83,9 @@ jobs:
       # 不清理会同时留着 2.6.10 与 2.6.11 两套包。
       - name: Delete replaced-version assets
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $assets = gh release view "${{ github.event.inputs.tag }}" --repo "${{ github.repository }}" --json assets --jq '.assets[].name'
           foreach ($a in $assets) {
