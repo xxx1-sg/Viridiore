@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "kind": "ledger",
-  "updatedAt": "2026-12-15T19:46:54.636Z",
+  "updatedAt": "2026-12-16T11:52:47.448Z",
   "asOf": "2026-12-15",
   "basisNote": "再分析判「气象条件是否成立」，不代表有人亲眼看到；用户打卡另计。",
   "totals": {
     "days": 44,
-    "forecastEntries": 10437,
+    "forecastEntries": 10689,
     "verifiedEntries": 2292,
     "primaryEntries": 396,
     "pendingDays": 0
@@ -201,14 +201,14 @@
   ],
   "userFeedback": null,
   "health": {
-    "sourceFile": "2026-12-15.json",
+    "sourceFile": "2026-12-16.json",
     "entries": 84,
-    "withLayer": 56,
-    "marginPositive": 9,
-    "marginAbove50": 7,
-    "marginMedian": -455,
-    "marginMin": -967,
-    "marginMax": 281,
+    "withLayer": 46,
+    "marginPositive": 10,
+    "marginAbove50": 9,
+    "marginMedian": -479,
+    "marginMin": -1085,
+    "marginMax": 555,
     "structurallyImpossible": 0,
     "impossibleMountains": [],
     "headroom": [
