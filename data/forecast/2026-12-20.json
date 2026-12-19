@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "kind": "forecast",
+  "date": "2026-12-20",
+  "generatedAt": "2026-12-19T17:47:36.482Z",
+  "generatedAtLocal": "2026-12-20 01:47",
+  "modelVersion": "2.6.11",
+  "ruleVersion": 3,
+  "provider": "open-meteo",
+  "horizonDays": 0,
+  "range": {
+    "from": "2026-12-20",
+    "to": null
+  },
+  "prev": "486aa8bbc25876141a73fd513c44d0698daeaa91245a378aae1ffb6c48b47456",
+  "prevFile": "2026-12-19.json",
+  "counts": {
+    "mountains": 0,
+    "entries": 0
+  },
+  "skipped": [
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "error": "天气接口返回 429"
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "error": "天气接口返回 429"
+    }
+  ],
+  "entries": []
+}
