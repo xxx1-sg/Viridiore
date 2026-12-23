@@ -49,6 +49,8 @@ const GLOBALS = {
   crypto: 'readonly',
   btoa: 'readonly',
   atob: 'readonly',
+  // Cloudflare Workers（worker/src 里的代理）
+  caches: 'readonly',
   // Node / 构建期
   process: 'readonly',
   Buffer: 'readonly',

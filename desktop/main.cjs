@@ -48,13 +48,16 @@ const MIME = {
  * 内容安全策略（仅用于生产 app:// 响应；dev 走 Vite 的 http://localhost 不经此处）。
  * 说明：地图瓦片走 <img>，需 img-src 放行高德/OSM；天气接口走 fetch，需 connect-src 放行；
  * 组件用大量内联 style 属性，故 style-src 保留 'unsafe-inline'（脚本仍严格 'self'）。
+ *
+ * https://*.workers.dev 是和风代理（worker/）的默认域名，与 index.html 的 meta CSP 同口径。
+ * 绑了自定义域名的话两处都要补，否则桌面端只报"网络错误"，看不出是 CSP 拦的。
  */
 const CSP = [
   "default-src 'self' app:",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.is.autonavi.com https://tile.openstreetmap.org",
-  "connect-src 'self' https://*.open-meteo.com https://*.qweatherapi.com https://*.qweather.com https://api.github.com",
+  "connect-src 'self' https://*.open-meteo.com https://*.qweatherapi.com https://*.qweather.com https://*.workers.dev https://api.github.com https://*.is.autonavi.com https://tile.openstreetmap.org",
   "font-src 'self' data:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
@@ -249,7 +252,8 @@ if (!gotLock) {
     // 定位 / 通知 / 剪贴板权限：只授予可信来源（app:// 自身页面；dev 额外允许 Vite dev server）
     session.defaultSession.setPermissionRequestHandler(
       (webContents, permission, callback, details) => {
-        const origin = details?.requestingUrl || webContents?.getURL?.() || '';
+        const origin =
+          details?.requestingUrl || details?.requestingOrigin || webContents?.getURL?.() || '';
         const trusted =
           origin.startsWith('app://') ||
           (isDev &&

@@ -1,0 +1,60 @@
+name: worker-deploy
+
+# 手动部署 Cloudflare Worker。
+#
+# 前置：
+#   1. worker/wrangler.toml 里的 D1 database_id 与 QWEATHER_HOST 已替换为真实值
+#   2. GitHub Secrets 配好 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID
+#   3. 首次部署前手动执行 migrations，并设置 QWEATHER_KEY / ADMIN_TOKEN 两个 secret
+#
+# 为什么不自动跑：Worker 的 D1 schema 迁移和 secret 变更不是幂等的，部署应当由人决定。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check Worker config
+        run: |
+          if grep -q '00000000-0000-0000-0000-000000000000' worker/wrangler.toml; then
+            echo "::error::worker/wrangler.toml 里还是占位 database_id；先执行 wrangler d1 create 并填入真实值"
+            exit 1
+          fi
+          if grep -q 'abcdefg.re.qweatherapi.com' worker/wrangler.toml; then
+            echo "::error::worker/wrangler.toml 里还是示例 QWEATHER_HOST；先填入和风控制台的专属 API Host"
+            exit 1
+          fi
+
+      - name: Install Worker dependencies
+        working-directory: worker
+        run: npm ci --no-audit --no-fund
+
+      - name: Build admin page
+        working-directory: worker
+        run: npm run admin
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          packageManager: npm
+          command: deploy

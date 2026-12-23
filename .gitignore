@@ -10,8 +10,17 @@ android/app/build/
 android/local.properties
 ios/App/Pods/
 ios/App/build/
+# Android 正式签名材料：只在本机 / CI secret 里，绝不入仓
+android/keystore.properties
+android/app/*.keystore
+android/app/*.jks
+*.keystore
+*.jks
 .vite/
 coverage/
+test-results/
+playwright-report/
+blob-report/
 
 # 本地开发 / 截图产物
 shots/
@@ -27,6 +36,12 @@ NVIDIA Corporation/
 
 # 临时脚本产物
 .tmp/
+
+# 和风代理（Cloudflare Worker）本地开发产物
+worker/.wrangler/
+worker/.dev.vars
+worker/.dev.vars.*
+worker/node_modules/
 
 # 宣传片制作工作区与成片（体积大：.video/ 含 ffmpeg 约 100 MB，不入仓）
 .video/

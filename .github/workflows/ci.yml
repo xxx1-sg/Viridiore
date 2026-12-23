@@ -5,7 +5,8 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    # release/** 分支也可能直接用于发版，不能等合并到 main 才跑测试。
+    branches: [main, 'release/**']
   pull_request:
   workflow_dispatch:
 
@@ -25,11 +26,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       # 依赖可复现：package-lock.json 已与 package.json 同步，用 npm ci 严格按锁文件安装
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
 
       - name: Run unit tests
         run: npm test
@@ -38,5 +41,35 @@ jobs:
       - name: Lint (zero warnings)
         run: npm run lint:strict
 
+      - name: Check release consistency
+        run: npm run check:release
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Build web app
         run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright smoke tests
+        run: npm run test:e2e

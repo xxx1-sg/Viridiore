@@ -1,7 +1,7 @@
 {
   "name": "mossy-dawn",
   "productName": "晓山青",
-  "version": "2.6.11",
+  "version": "2.6.13",
   "description": "晓山青 Viridiore — 户外智能出行伴侣",
   "author": "Mossy Dawn",
   "license": "MIT",
@@ -17,7 +17,7 @@
     "url": "https://github.com/xxx1-sg/Viridiore/issues"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.19.0"
   },
   "keywords": [
     "cloud-sea",
@@ -41,9 +41,12 @@
     "mobile:android": "npm run build && npx cap sync android && npx cap open android",
     "mobile:ios": "npm run build && npx cap sync ios && npx cap open ios",
     "test": "node --test",
-    "test:local": "node --test --test-isolation=none",
-    "lint": "eslint src scripts desktop",
-    "lint:strict": "eslint src scripts desktop --max-warnings=0",
+    "test:local": "node --test",
+    "test:no-isolation": "node --test --test-isolation=none",
+    "test:e2e": "playwright test",
+    "check:release": "node scripts/check-release.mjs",
+    "lint": "eslint src scripts desktop worker/src worker/public/admin e2e playwright.config.js",
+    "lint:strict": "eslint src scripts desktop worker/src worker/public/admin e2e playwright.config.js --max-warnings=0",
     "format": "prettier --write \"src/**/*.js\" \"scripts/**/*.{js,mjs,cjs}\" \"desktop/**/*.{js,cjs}\" \"*.{js,json}\"",
     "format:check": "prettier --check \"src/**/*.js\" \"scripts/**/*.{js,mjs,cjs}\" \"desktop/**/*.{js,cjs}\" \"*.{js,json}\"",
     "ledger:collect": "node scripts/forecast/collect.mjs",
@@ -56,21 +59,26 @@
     "ledger": "node scripts/forecast/collect.mjs && node scripts/forecast/verify.mjs && node scripts/forecast/report.mjs && node scripts/forecast/scorecard.mjs --write"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
     "@capacitor/core": "^6.2.0",
     "@capacitor/ios": "^6.2.0",
     "@capgo/capacitor-updater": "^6.0.0",
     "@eslint/js": "^9.39.5",
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8",
+    "@playwright/test": "^1.66.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "eslint": "^9.39.5",
     "prettier": "^3.10.1",
     "vite": "^6.0.7"
   },
   "dependencies": {
     "@capacitor/local-notifications": "^6.1.3",
-    "electron-updater": "^6.3.9"
+    "electron-updater": "^6.8.11"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
   },
   "build": {
     "appId": "com.mossydawn.viridiore",
