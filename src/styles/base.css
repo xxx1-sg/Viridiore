@@ -8,6 +8,15 @@
   box-sizing: border-box;
 }
 
+/*
+ * hidden 属性必须真的隐藏。
+ * 组件类里写了 display:flex/grid，会盖掉浏览器默认的 [hidden]{display:none}，
+ * 于是「隐藏」的提示条仍占着位置。
+ */
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;

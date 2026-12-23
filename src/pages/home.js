@@ -4,7 +4,7 @@ import { appState, ensureWeather, currentMountain, setMountain, setMyPosition } 
 import { loadWeather } from '../services/weather.js';
 import { bus, trailRepo, prefsStore } from '../core/store.js';
 import { formatDate, formatTime, formatDistance, relTime } from '../core/format.js';
-import { rankDays, advice, compensation, MODES, summitTemp, relativeDay } from '../services/chase.js';
+import { rankDays, advice, compensation, MODES, summitTemp, relativeDay, verdictForMode, toneFromProbability } from '../services/chase.js';
 import { rankAcrossMountains } from '../services/mountainRank.js';
 import { calibrationFor, recordFeedback } from '../services/calibration.js';
 import { parseIntent, matchRoutes, describeIntent, QUICK_INTENTS } from '../services/intent.js';
@@ -157,8 +157,8 @@ export default {
         <form class="ask" id="askForm">
           <span class="ask__icon">${icon('search', 17)}</span>
           <input class="ask__input" id="askInput" type="text" autocomplete="off"
-            placeholder="例：周六带 6 岁孩子，2 小时能来回" />
-          <button class="ask__btn" type="submit">${icon('chevronRight', 17)}</button>
+            aria-label="描述出行条件" placeholder="例：周六带 6 岁孩子，2 小时能来回" />
+          <button class="ask__btn" type="submit" aria-label="按条件查路线">${icon('chevronRight', 17)}</button>
         </form>
         <div class="ask__chips" id="askChips">
           ${QUICK_INTENTS.map((q) => `<button class="chip chip--sm" type="button" data-chip="${escapeHtml(q)}">${escapeHtml(q)}</button>`).join('')}
@@ -355,8 +355,11 @@ export default {
       $('#verdictNum').dataset.target = String(p);
       countUp($('#verdictNum'), p, { duration: 700 });
       $('#verdictMode').textContent = '云海概率';
-      $('#verdictGrade').textContent = target.grade.label;
-      $('#verdictGrade').className = `verdict__grade is-${target.grade.tone}`;
+      // 大数字是绝对概率，旁边的词也必须是绝对的：
+      // 相对分级（gradeForMode）只在七天列表里做高亮，不再出现在这里。
+      const tone = toneFromProbability(p);
+      $('#verdictGrade').textContent = verdictForMode('cloudsea', p);
+      $('#verdictGrade').className = `verdict__grade is-${tone}`;
       $('#verdictSentence').textContent = advice(target, 'cloudsea', mountain);
 
       const facts = [];
@@ -469,6 +472,20 @@ export default {
       }
     };
 
+    /** 自定义山峰增删后，横排要跟着变：页面是缓存的，不能只靠 template 渲染一次 */
+    const renderMountainStrip = () => {
+      const host = $('#mountainStrip');
+      if (!host) return;
+      const cur = currentMountain();
+      host.innerHTML = allMountains()
+        .map(
+          (mm) => `<button class="chip chip--sm${mm.id === cur.id ? ' is-active' : ''}" type="button"
+            aria-pressed="${mm.id === cur.id}" data-mountain-pick="${mm.id}"
+            title="${escapeHtml(mm.area)} · 海拔 ${mm.elevation}m">${escapeHtml(mm.name)}</button>`
+        )
+        .join('');
+    };
+
     /* ---------------- 陪伴句：此刻想对你说的一句话 ---------------- */
     let latestTrails = [];
     const buildWindow = (wx) => {
@@ -518,8 +535,19 @@ export default {
       $('#heroTemp').textContent = wx.now.temp;
       $('#heroCond').textContent = `体感 ${wx.now.feels}°`;
       const badge = $('#heroSource');
-      badge.textContent = `${wx.providerName || '实时数据'} · ${formatTime(wx.updatedAt)}`;
-      badge.style.opacity = '1';
+      badge.textContent = wx.stale
+        ? `离线 · ${formatTime(wx.updatedAt)} 的预报`
+        : `${wx.providerName || '实时数据'} · ${formatTime(wx.updatedAt)}`;
+      badge.style.opacity = wx.stale ? '0.85' : '1';
+    };
+
+    /** 取数失败时顶部也要有状态，否则会永远停在「读取中」 */
+    const renderHeroError = () => {
+      $('#heroTemp').textContent = '--';
+      $('#heroCond').textContent = '取数失败';
+      const badge = $('#heroSource');
+      badge.textContent = '没有数据';
+      badge.style.opacity = '0.72';
     };
 
     /* ---------------- 问一句 ---------------- */
@@ -527,30 +555,85 @@ export default {
     const askInput = $('#askInput');
     const askResult = $('#askResult');
 
-    const runQuery = (text) => {
+    const MODE_BY_TAG = { 云海: 'cloudsea', 日出: 'sunrise', 星空: 'stars' };
+    let askSeq = 0;
+
+    const renderAsk = (echo, result, items, chanceNote) => {
+      const cards = items
+        .map((item) => {
+          const chance = Number.isFinite(item.chance)
+            ? ` <em class="route-card__chance">${escapeHtml(item.chanceLabel || '那天')} ${item.chance}%</em>`
+            : '';
+          return `<button class="route-card" type="button" data-pick="${item.mountain.id}">
+            <span class="route-card__main">
+              <span class="route-card__name">${item.mountain.name}
+                <small>${item.mountain.elevation} m · 难度 ${item.mountain.difficulty}/5</small>
+              </span>
+              <span class="route-card__why">${escapeHtml(item.why)}${chance}</span>
+            </span>
+            <span class="route-card__go">${icon('chevronRight', 15)}</span>
+          </button>`;
+        })
+        .join('');
+
+      const notes = [result?.note, chanceNote].filter(Boolean).map((n) => escapeHtml(n));
+      askResult.innerHTML = `
+        <p class="ask__echo">${escapeHtml(echo)}</p>
+        ${notes.length ? `<p class="ask__note">${notes.join(' ')}</p>` : ''}
+        <div class="route-list">${cards || '<div class="empty"><div class="empty__title">没有匹配的路线</div></div>'}</div>`;
+    };
+
+    const runQuery = async (text) => {
+      const seq = ++askSeq;
       const intent = parseIntent(text);
       askInput.value = text;
       const echo = describeIntent(intent);
       const result = matchRoutes(intent);
 
-      const cards = result.items
-        .map(
-          (item) => `<button class="route-card" type="button" data-pick="${item.mountain.id}">
-            <span class="route-card__main">
-              <span class="route-card__name">${item.mountain.name}
-                <small>${item.mountain.elevation} m · 难度 ${item.mountain.difficulty}/5</small>
-              </span>
-              <span class="route-card__why">${escapeHtml(item.why)}</span>
-            </span>
-            <span class="route-card__go">${icon('chevronRight', 15)}</span>
-          </button>`
-        )
-        .join('');
+      // 没听懂就别假装给了结果：只给提示，免得把「推荐」读成「筛选」。
+      if (!intent.understood.length) {
+        askResult.innerHTML = `
+          <p class="ask__echo">${escapeHtml(echo)}</p>
+          <p class="ask__note">换个说法试试：说明天 / 周六、两小时、带孩子、想看云海，都行。</p>`;
+        return;
+      }
 
+      const modeTag = [...intent.constraints.tags].find((t) => MODE_BY_TAG[t]);
+      const mode = modeTag ? MODE_BY_TAG[modeTag] : null;
+      const whenLabel = intent.constraints.whenLabel || '';
+
+      if (!mode) {
+        renderAsk(echo, result, result.items, '');
+        return;
+      }
+
+      // 有想看的东西（云海/日出/星空）时，决策层必须接上预测层：
+      // 否则「问一句」给的只是静态标签，用户读成「那天真的有云海」。
       askResult.innerHTML = `
         <p class="ask__echo">${escapeHtml(echo)}</p>
-        ${intent.understood.length ? `<p class="ask__note">${escapeHtml(result.note)}</p>` : ''}
-        <div class="route-list">${cards || '<div class="empty"><div class="empty__title">没有匹配的路线</div></div>'}</div>`;
+        <p class="ask__note">正在按${escapeHtml(whenLabel || '最佳窗口')}的概率排序…</p>`;
+      try {
+        const rows = await rankAcrossMountains({ mode, date: intent.constraints.when });
+        if (seq !== askSeq) return;
+        const byId = new Map(rows.map((r) => [r.mountain.id, r]));
+        const items = result.items
+          .map((it) => {
+            const row = byId.get(it.mountain.id);
+            if (!row) return it;
+            const label =
+              whenLabel || (row.index === 0 ? '今天' : row.index === 1 ? '明天' : `${row.index} 天后`);
+            return { ...it, chance: row.probability, chanceLabel: label };
+          })
+          .sort((a, b) => (Number.isFinite(b.chance) ? b.chance : -1) - (Number.isFinite(a.chance) ? a.chance : -1));
+        renderAsk(
+          echo,
+          result,
+          items,
+          rows.length ? '按当天概率从高到低；没标百分比的是没取到那天数据，不是 0%。' : ''
+        );
+      } catch {
+        if (seq === askSeq) renderAsk(echo, result, result.items, '天气取数失败，先按路线条件给结果。');
+      }
     };
 
     askForm.addEventListener('submit', (e) => {
@@ -586,9 +669,23 @@ export default {
           </button>`
           )
           .join('')}
-      </div>`;
+      </div>
+        <button class="list-row" type="button" data-detail="${appState.mountainId}">
+          <span class="list-row__icon">${icon('info', 18)}</span>
+          <span class="list-row__main">
+            <span class="list-row__title">查看当前山峰的详情</span>
+            <span class="list-row__sub">海拔 · 路线 · 登山口 · 你去过几次</span>
+          </span>
+          <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+        </button>`;
       const { el: sheet, close } = openSheet({ title: '换个山头', body });
       sheet.addEventListener('click', (e2) => {
+        const detail = e2.target.closest('[data-detail]');
+        if (detail) {
+          close();
+          navigate(`mountain?id=${encodeURIComponent(detail.dataset.detail)}`);
+          return;
+        }
         const btn = e2.target.closest('[data-mountain]');
         if (!btn) return;
         close();
@@ -729,6 +826,7 @@ export default {
     } catch (err) {
       // 取不到真实数据就直说，并给一个能点的重试入口。
       // 这里绝不塞一份编造的天气进来充数。
+      renderHeroError();
       if (bootSeq === mountainSeq) {
         $('#verdictNum').textContent = '--';
         $('#verdictGrade').textContent = '取数失败';
@@ -741,33 +839,53 @@ export default {
     }
 
     /* ---------------- 今晚/明早去哪座山：全城 Top3 ---------------- */
-    const renderRank = async (rankMode) => {
+    let rankRows = [];
+    let rankMode = 'cloudsea';
+    let rankExpanded = false;
+
+    const drawRank = () => {
+      const host = $('#rankList');
+      if (!host) return;
+      if (!rankRows.length) {
+        host.innerHTML = `<div class="empty"><div class="empty__title">暂时算不出来</div><div class="empty__desc">天气数据未就绪，稍后再看</div></div>`;
+        return;
+      }
+      const shown = rankExpanded ? rankRows : rankRows.slice(0, 3);
+      const rows = shown
+        .map((r, i) => {
+          const dl = r.date
+            ? `${relativeDay(r.index, { dateObj: new Date(r.date) })}（${String(r.date).slice(5)}）`
+            : '';
+          const tone = toneFromProbability(r.probability);
+          return `<button class="list-row rank-row" type="button" data-pick="${r.mountain.id}">
+            <span class="rank-row__no">${i + 1}</span>
+            <span class="list-row__main">
+              <span class="list-row__title">${escapeHtml(r.mountain.name)} <span class="muted" style="font-weight:400">${r.mountain.elevation}m</span></span>
+              <span class="list-row__sub">${escapeHtml(dl)} · ${escapeHtml(verdictForMode(rankMode, r.probability))}</span>
+            </span>
+            <span class="rank-row__prob is-${tone}">${r.probability}%</span>
+          </button>`;
+        })
+        .join('');
+      const more =
+        rankRows.length > 3
+          ? `<button class="list-row rank-more" type="button" data-rank-more="1">
+              <span class="list-row__main"><span class="list-row__title">${rankExpanded ? '收起' : `查看全部 ${rankRows.length} 座山头`}</span></span>
+              <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+            </button>`
+          : '';
+      host.innerHTML = rows + more;
+    };
+
+    const renderRank = async (mode) => {
+      rankMode = mode;
       const host = $('#rankList');
       if (!host) return;
       host.innerHTML = `<div class="loading-inline"><span class="spinner"></span>正在计算全城山头…</div>`;
       try {
-        const rows = await rankAcrossMountains({ mode: rankMode });
-        const top = rows.filter((r) => Number.isFinite(r.probability)).slice(0, 3);
-        if (!top.length) {
-          host.innerHTML = `<div class="empty"><div class="empty__title">暂时算不出来</div><div class="empty__desc">天气数据未就绪，稍后再看</div></div>`;
-          return;
-        }
-        host.innerHTML = top
-          .map((r, i) => {
-            const dl = r.date
-              ? `${relativeDay(r.index, { dateObj: new Date(r.date) })}（${String(r.date).slice(5)}）`
-              : '';
-            const tone = r.grade?.tone || 'bad';
-            return `<button class="list-row rank-row" type="button" data-pick="${r.mountain.id}">
-              <span class="rank-row__no">${i + 1}</span>
-              <span class="list-row__main">
-                <span class="list-row__title">${escapeHtml(r.mountain.name)} <span class="muted" style="font-weight:400">${r.mountain.elevation}m</span></span>
-                <span class="list-row__sub">${escapeHtml(dl)} · ${escapeHtml(r.grade?.label || '')}</span>
-              </span>
-              <span class="rank-row__prob is-${tone}">${r.probability}%</span>
-            </button>`;
-          })
-          .join('');
+        const rows = await rankAcrossMountains({ mode });
+        rankRows = rows.filter((r) => Number.isFinite(r.probability));
+        drawRank();
       } catch (err) {
         host.innerHTML = `<div class="empty"><div class="empty__title">排行暂不可用</div><div class="empty__desc">${escapeHtml(err.message || '取数失败')}</div></div>`;
       }
@@ -783,6 +901,11 @@ export default {
       renderRank(btn.dataset.rankMode);
     });
     $('#rankList')?.addEventListener('click', (e) => {
+      if (e.target.closest('[data-rank-more]')) {
+        rankExpanded = !rankExpanded;
+        drawRank();
+        return;
+      }
       const pick = e.target.closest('[data-pick]');
       if (!pick) return;
       setMountain(pick.dataset.pick);
@@ -795,13 +918,21 @@ export default {
     renderCheckin();
     $('#homeVersion').textContent = `v${__APP_VERSION__}`;
 
+    el._refreshHome = () => {
+      renderMountainStrip();
+      renderTrails();
+    };
+    const offData = bus.on('data:change', el._refreshHome);
+
     return () => {
       offWeather();
       offTrail();
+      offData();
     };
   },
 
-  onShow() {
+  onShow(section) {
+    section?._refreshHome?.();
     ensureWeather().catch(() => {});
   }
 };

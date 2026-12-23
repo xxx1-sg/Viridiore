@@ -16,10 +16,16 @@
     脚本只允许同源（打包产物与 Vite dev 的 /@vite/client 都是同源模块）；
     样式允许内联（组件大量使用内联 style，无法全部迁移）；
     天气/瓦片/分享域名按需放行，不放开通配。
+    瓦片域名同时出现在 img-src 与 connect-src：前者用于地图显示，
+    后者用于「离线包」用 fetch 把瓦片写进 Cache Storage。
+
+    https://*.workers.dev 是和风代理（worker/）的默认域名。若把 Worker 绑到自定义域名，
+    这里必须补上那个域名，否则 fetch 会被 CSP 直接拦掉、且只报一句"网络错误"。
+    https://*.qweatherapi.com 保留，用于「不走代理、在设置页直填 Key」的老用法。
   -->
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.is.autonavi.com https://tile.openstreetmap.org; connect-src 'self' https://*.open-meteo.com https://*.qweatherapi.com https://*.qweather.com https://api.github.com ws:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.is.autonavi.com https://tile.openstreetmap.org; connect-src 'self' https://*.open-meteo.com https://*.qweatherapi.com https://*.qweather.com https://*.workers.dev https://api.github.com https://*.is.autonavi.com https://tile.openstreetmap.org ws:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
   />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />

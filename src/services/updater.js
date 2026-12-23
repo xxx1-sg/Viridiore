@@ -10,6 +10,7 @@ import { openModal } from '../core/modal.js';
 import { toastOk, toastWarn, toastError } from '../core/toast.js';
 import { escapeHtml } from '../core/dom.js';
 import { compareVersion, currentVersion } from '../core/version.js';
+import { recordDiagnostic } from './diagnostics.js';
 
 const REPO = { owner: 'xxx1-sg', repo: 'Viridiore' };
 const DISMISS_KEY = 'mossy.update.dismissed';
@@ -50,7 +51,17 @@ export async function fetchLatestRelease() {
       headers: { Accept: 'application/vnd.github+json' }
     }
   );
-  if (!res.ok) throw new Error(`GitHub 返回 ${res.status}`);
+  if (!res.ok) {
+    // GitHub 未登录接口按 IP 限流（60 次/小时），办公室 / 校园网很容易撞上。
+    // 说人话，而且不要让人以为是自己网络坏了。
+    const msg =
+      res.status === 403 || res.status === 429
+        ? 'GitHub 接口限流，稍后再试（不影响使用）'
+        : `GitHub 返回 ${res.status}`;
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
+  }
   const d = await res.json();
   const apk = (d.assets || []).find((a) => /\.apk$/i.test(a.name));
   return {
@@ -135,18 +146,25 @@ export async function manualCheck() {
     const info = await checkForUpdate();
     if (info.channel === 'desktop') {
       if (!info.ok) {
+        recordDiagnostic('update', { ok: false, detail: info.reason || '桌面更新不可用' });
         toastWarn(`当前环境不支持自动更新${info.reason ? `：${info.reason}` : ''}`);
         return { channel: 'desktop', ok: false, reason: info.reason };
       }
       const available = !!info.version && compareVersion(info.version, currentVersion()) > 0;
+      recordDiagnostic('update', { ok: true, detail: available ? '发现新版本' : '已是最新' });
       if (available) toastOk(`发现新版本 v${info.version}，正在后台下载…`);
       else toastOk('已是最新版本');
       return { channel: 'desktop', ok: true, available, version: info.version };
     }
+    recordDiagnostic('update', {
+      ok: true,
+      detail: info.available ? `发现新版本 v${info.latest}` : '已是最新'
+    });
     if (info.available) promptGithubUpdate(info);
     else toastOk('已是最新版本');
     return { channel: 'github', available: info.available, version: info.latest };
   } catch (err) {
+    recordDiagnostic('update', { ok: false, detail: err?.message || '检查失败' });
     toastError(`检查更新失败：${err?.message || err}`);
     return { error: String(err?.message || err) };
   }
@@ -169,5 +187,7 @@ export function initUpdater() {
       if (info.channel === 'github' && info.available && !isDismissed(info.latest))
         promptGithubUpdate(info);
     })
-    .catch(() => {});
+    .catch((err) => {
+      recordDiagnostic('update', { ok: false, detail: err?.message || '静默检查失败' });
+    });
 }

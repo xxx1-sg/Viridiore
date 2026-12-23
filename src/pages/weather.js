@@ -42,6 +42,16 @@ export default {
 
       <div id="wxWarnings"></div>
 
+      <div class="wx-offline" id="wxOffline" hidden></div>
+
+      <div class="card" id="wxError" hidden>
+        <div class="empty" style="padding:18px 8px">
+          <div class="empty__title">取数失败</div>
+          <div class="empty__desc" id="wxErrorDesc">连不上天气服务，请检查网络或代理设置。</div>
+          <button class="btn btn--sm btn--primary" type="button" data-action="retry" style="margin-top:12px">重试</button>
+        </div>
+      </div>
+
       <div class="wx-hero" id="wxHero">
         <div class="wx-hero__top">
           <button class="wx-city" type="button" data-action="city">
@@ -150,7 +160,7 @@ export default {
       const section = $('#wxNowcast');
       const host = $('#wxNowcastCard');
       if (!section || !host) return;
-      let points = Array.isArray(wx.minutely) ? wx.minutely : null;
+      let points = Array.isArray(wx.minutely) ? wx.minutely.slice(0, 8) : null;
       let label = '分钟级（15 分钟一档）';
       if (!points || !points.length) {
         const hourPts = (wx.hourly || [])
@@ -258,8 +268,18 @@ export default {
         )
         .join('');
 
-      $('#wxUpdated').textContent =
-        `${formatTime(wx.updatedAt)} 更新 · ${wx.providerName || '实时预报'}`;
+      $('#wxUpdated').textContent = wx.stale
+        ? `离线数据 · ${formatTime(wx.updatedAt)} 取数`
+        : `${formatTime(wx.updatedAt)} 更新 · ${wx.providerName || '实时预报'}`;
+
+      /* 离线 / 过期数据必须写在脸上：山里没信号时，「几点取的数据」比数字本身重要 */
+      const offline = $('#wxOffline');
+      if (offline) {
+        offline.hidden = !wx.stale;
+        if (wx.stale) {
+          offline.innerHTML = `${icon('info', 14)} 离线 · 以下是 ${formatTime(wx.updatedAt)} 的预报，联网后自动更新`;
+        }
+      }
 
       /* 逐小时：时间 / 天气 / 温度曲线 / 降水概率 / 风力
          曲线是这一屏"像不像天气预报"的分水岭。只有数字没有走势，
@@ -321,7 +341,7 @@ export default {
                     <span class="hour__t">${isNow ? '现在' : formatTime(h.time)}</span>
                     <span class="hour__icon">${weatherIcon(h.code, 24)}</span>
                     <span class="hour__gap"></span>
-                    <span class="hour__pop">${h.pop > 10 ? `${h.pop}%` : '<i>—</i>'}</span>
+                    <span class="hour__pop${h.pop < 10 ? ' is-low' : ''}">${Number.isFinite(Number(h.pop)) ? `${h.pop}%` : '--'}</span>
                     <span class="hour__wind">${icon('wind', 10)}${h.windScale}级</span>
                   </div>`;
                 })
@@ -350,6 +370,7 @@ export default {
               <span class="day-row__name">${label}</span>
               <span class="day-row__icon">${weatherIcon(d.codeDay, 22)}</span>
               <span class="day-row__bar"><span style="left:${left}%;width:${width}%"></span></span>
+              <span class="day-row__pop" title="降水概率 · 最大风力">${Number.isFinite(Number(d.pop)) ? `${d.pop}%` : '--'} · ${d.windScale || '--'}级</span>
               <span class="day-row__temp"><b>${d.max}°</b> / ${d.min}°</span>
             </div>`;
           })
@@ -461,11 +482,39 @@ export default {
         : '--';
     };
 
+    /** 取数失败时把整页从「加载中」切到「失败 + 重试」，不能一直转圈 */
+    const showError = (err) => {
+      const box = $('#wxError');
+      if (box) box.hidden = false;
+      const desc = $('#wxErrorDesc');
+      if (desc) desc.textContent = err?.message || '连不上天气服务，请检查网络或代理设置。';
+      const updated = $('#wxUpdated');
+      if (updated) updated.textContent = '取数失败';
+      const line = '<div class="empty__desc" style="padding:12px 4px">取数失败，点上方「重试」</div>';
+      ['#wxHourly', '#wxDaily', '#wxAir', '#wxIndices'].forEach((sel) => {
+        const node = $(sel);
+        if (node) node.innerHTML = line;
+      });
+      const cond = $('#wxCond');
+      if (cond) cond.textContent = '取数失败';
+      const temp = $('#wxTemp');
+      if (temp) temp.textContent = '--';
+      const feel = $('#wxFeel');
+      if (feel) feel.textContent = '—';
+      const nowcast = $('#wxNowcast');
+      if (nowcast) nowcast.hidden = true;
+      const offline = $('#wxOffline');
+      if (offline) offline.hidden = true;
+    };
+
     const load = async (force = false) => {
       try {
         const wx = await ensureWeather(force);
+        const box = $('#wxError');
+        if (box) box.hidden = true;
         render(wx);
       } catch (err) {
+        showError(err);
         toastError(err.message || '天气加载失败');
       }
     };
@@ -572,6 +621,7 @@ export default {
         setTimeout(() => (btn.style.transform = ''), 620);
         await load(true);
       }
+      if (btn.dataset.action === 'retry') await load(true);
       if (btn.dataset.action === 'city') openCitySheet();
       if (btn.dataset.action === 'locate') locate();
     });

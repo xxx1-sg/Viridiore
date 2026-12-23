@@ -26,6 +26,31 @@ document.addEventListener('keydown', (e) => {
 });
 
 /**
+ * 焦点陷阱：`aria-modal="true"` 不能只是一句声明。
+ * Tab 走到最后一个可聚焦元素后应回到第一个，而不是漏到背后的页面里。
+ */
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function trapFocus(layer) {
+  layer.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...layer.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || !layer.contains(active))) {
+      e.preventDefault();
+      last.focus({ preventScroll: true });
+    } else if (!e.shiftKey && (active === last || !layer.contains(active))) {
+      e.preventDefault();
+      first.focus({ preventScroll: true });
+    }
+  });
+}
+
+/**
  * 通用模态框
  * @returns {{close: Function, el: HTMLElement}}
  */
@@ -86,6 +111,7 @@ export function openModal(options = {}) {
 
   document.body.appendChild(layer);
   register(layer, close);
+  trapFocus(layer);
   onMount?.(modalEl, close);
 
   requestAnimationFrame(() => {
@@ -168,6 +194,7 @@ export function openSheet(options = {}) {
 
   document.body.appendChild(layer);
   register(layer, close);
+  trapFocus(layer);
   onMount?.(sheetEl, close);
   return { close, el: sheetEl };
 }

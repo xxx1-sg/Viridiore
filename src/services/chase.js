@@ -583,6 +583,22 @@ export function verdictForMode(_mode, prob) {
 }
 
 /**
+ * 绝对概率对应的配色档（与 verdictOf 同一套阈值）。
+ *
+ * 分级（gradeForMode）是**相对排名**，只用于「七天里哪一天更好」的高亮；
+ * 主视觉上的大数字旁边一律用绝对语气 + 绝对配色，否则会出现
+ * 「6% · 值得去」和「6% · 不值得专程跑一趟」同屏打架。
+ */
+export function toneFromProbability(prob) {
+  const p = Number(prob) || 0;
+  if (p >= 72) return 'great';
+  if (p >= 55) return 'good';
+  if (p >= 38) return 'fair';
+  if (p >= 22) return 'poor';
+  return 'bad';
+}
+
+/**
  * 置信度：预报时效越远越不确定；缺高空层结时再降一档
  */
 export function confidenceOf(ctx = {}) {
@@ -754,7 +770,7 @@ export function compensation({ all = [], mode = 'cloudsea', todayProb }) {
   const gap = next.index;
   return {
     tone: 'hopeful',
-    text: `这次没等到不怪你。${gap} 天后（${dateLabel(next.day)}）有 ${next.probability}% 的窗口，比今天高 ${next.probability - today} 个百分点。到那天我会提前提醒你。`,
+    text: `今天不划算。${gap} 天后（${dateLabel(next.day)}）有 ${next.probability}% 的窗口，比今天高 ${next.probability - today} 个百分点。到那天我会提前提醒你。`,
     target: next
   };
 }

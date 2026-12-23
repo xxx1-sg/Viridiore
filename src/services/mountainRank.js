@@ -53,12 +53,21 @@ async function loadRaw(force) {
 }
 
 /**
- * @param {{mode?:string, force?:boolean}} opts
+ * @param {{mode?:string, force?:boolean, date?:string|Date}} opts
+ *   date 指定「哪一天」（YYYY-MM-DD 或 Date）；不传则取各自的下一个未过期窗口。
  * @returns {Promise<Array<{mountain:object, probability:number, grade:object, verdict:string, index:number, date:string, mode:string}>>}
  */
-export async function rankAcrossMountains({ mode = 'cloudsea', force = false } = {}) {
+export async function rankAcrossMountains({ mode = 'cloudsea', force = false, date = null } = {}) {
   const map = await loadRaw(force);
   const now = Date.now();
+  // Date 对象要按本地时区转成 YYYY-MM-DD；直接 String(date) 会得到 "Wed Dec 17…"
+  const wanted = date
+    ? date instanceof Date
+      ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+          date.getDate()
+        ).padStart(2, '0')}`
+      : String(date).slice(0, 10)
+    : null;
   const rows = [];
   for (const { mountain, daily, source } of map.values()) {
     let calib = { offset: 0, n: 0 };
@@ -68,8 +77,9 @@ export async function rankAcrossMountains({ mode = 'cloudsea', force = false } =
       /* 校准不可用就用默认 */
     }
     const ranked = rankDays(daily, mode, { mountain, source, calibration: calib });
-    const target =
-      ranked.all.find((d) => !isWindowPast(d.day, d.index, mode, mountain, now)) || ranked.all[0];
+    const target = wanted
+      ? ranked.all.find((d) => String(d.day.date).slice(0, 10) === wanted)
+      : ranked.all.find((d) => !isWindowPast(d.day, d.index, mode, mountain, now)) || ranked.all[0];
     if (!target) continue;
     rows.push({
       mountain,
