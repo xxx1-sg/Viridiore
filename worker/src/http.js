@@ -83,7 +83,9 @@ export function normalizeBase(raw) {
   const v = String(raw || '').trim();
   if (!v) return '';
   const withProto = /^https?:\/\//i.test(v) ? v : `https://${v}`;
-  return withProto.replace(/\/+$/, '');
+  let out = withProto;
+  while (out.endsWith('/')) out = out.slice(0, -1);
+  return out;
 }
 
 /**

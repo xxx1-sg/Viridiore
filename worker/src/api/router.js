@@ -232,7 +232,9 @@ async function dispatch({ request, env, db, path, url }) {
 export async function handleApi(request, env = {}) {
   const url = new URL(request.url);
   const origin = request.headers.get('Origin') || '';
-  const path = url.pathname.replace(/\/+$/, '') || '/';
+  let path = url.pathname;
+  while (path.endsWith('/')) path = path.slice(0, -1);
+  if (!path) path = '/';
 
   if (request.method === 'OPTIONS') {
     if (!isOriginAllowed(origin, env)) {
@@ -263,7 +265,7 @@ export async function handleApi(request, env = {}) {
     }
     console.error('[api] 未处理异常', err);
     return jsonResponse(
-      { error: 'internal_error', message: String(err?.message || err) },
+      { error: 'internal_error', message: '服务器开小差了，请稍后再试' },
       500,
       origin,
       env
