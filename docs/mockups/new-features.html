@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>晓山青 · 新增功能效果图</title>
+    <style>
+      :root {
+        --moss-50: #f1f6f1;
+        --moss-100: #ddeade;
+        --moss-200: #bdd6c2;
+        --moss-300: #92b89c;
+        --moss-400: #649776;
+        --moss-500: #447a59;
+        --moss-600: #326046;
+        --moss-700: #274d39;
+        --moss-800: #1c3a2b;
+        --dawn-100: #fbeedd;
+        --dawn-200: #f6dcb8;
+        --dawn-300: #eec187;
+        --dawn-400: #e5a457;
+        --dawn-500: #d98a38;
+        --danger: #c04b40;
+        --warn: #c07a1e;
+        --bg: #f5f2ea;
+        --surface: #fffdf8;
+        --ink: #16261d;
+        --ink-2: #4c6156;
+        --ink-3: #6d8074;
+        --line: rgba(22, 38, 29, 0.1);
+        --line-2: rgba(22, 38, 29, 0.16);
+        --shadow-md: 0 10px 30px -12px rgba(18, 36, 26, 0.24), 0 2px 8px rgba(18, 36, 26, 0.05);
+        --shadow-lg: 0 34px 70px -30px rgba(18, 36, 26, 0.4), 0 6px 18px rgba(18, 36, 26, 0.07);
+        --font: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei",
+          system-ui, sans-serif;
+        --mono: "SF Mono", "Cascadia Code", Consolas, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        width: 1920px;
+        font-family: var(--font);
+        color: var(--ink);
+        background: #ece6d8;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* ---------------- 画板 ---------------- */
+      .board {
+        position: relative;
+        width: 1920px;
+        padding: 56px 80px 64px;
+        background:
+          radial-gradient(1100px 520px at 8% -6%, rgba(229, 164, 87, 0.2), transparent 62%),
+          radial-gradient(900px 480px at 96% 0%, rgba(68, 122, 89, 0.16), transparent 60%),
+          linear-gradient(180deg, #f7f3ea 0%, #f2ecdf 46%, #ece5d6 100%);
+        overflow: hidden;
+      }
+      .board::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(22, 38, 29, 0.05) 1px, transparent 1px);
+        background-size: 26px 26px;
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .board > * { position: relative; z-index: 1; }
+
+      /* ---------------- 页头 ---------------- */
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand { display: flex; align-items: center; gap: 14px; }
+      .brand-name { font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }
+      .brand-sub {
+        font-size: 10px;
+        letter-spacing: 0.34em;
+        color: var(--ink-3);
+        margin-top: 3px;
+      }
+      .top-right { display: flex; gap: 10px; align-items: center; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        color: var(--ink-2);
+        background: rgba(255, 253, 248, 0.72);
+        border: 1px solid var(--line);
+      }
+      .pill i {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: var(--moss-400); display: inline-block;
+      }
+      .pill--amber i { background: var(--dawn-400); }
+
+      .title {
+        margin: 44px 0 0;
+        font-size: 56px;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        font-weight: 750;
+        color: var(--moss-800);
+      }
+      .title em {
+        font-style: normal;
+        background: linear-gradient(100deg, #326046 8%, #d98a38 78%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .subtitle {
+        margin: 18px 0 0;
+        max-width: 1160px;
+        font-size: 16.5px;
+        line-height: 1.8;
+        color: var(--ink-2);
+      }
+      .subtitle b { color: var(--moss-700); font-weight: 650; }
+
+      /* ---------------- 分节 ---------------- */
+      .sec-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 52px 0 26px;
+      }
+      .sec-num {
+        display: grid;
+        place-items: center;
+        width: 34px; height: 34px;
+        border-radius: 50%;
+        background: var(--moss-700);
+        color: #f6f2e7;
+        font-size: 13px;
+        font-family: var(--mono);
+        letter-spacing: 0.02em;
+      }
+      .sec-kicker {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        color: var(--moss-700);
+      }
+      .sec-line { flex: 1; height: 1px; background: var(--line-2); }
+      .sec-note { font-size: 12.5px; color: var(--ink-3); letter-spacing: 0.04em; }
+
+      /* ---------------- 手机区 ---------------- */
+      .stage { display: flex; align-items: flex-start; gap: 70px; }
+      .phones { display: flex; gap: 48px; }
+      .phone-wrap { width: 390px; }
+
+      .phone {
+        position: relative;
+        width: 390px;
+        height: 844px;
+        border-radius: 38px;
+        background: var(--bg);
+        box-shadow: var(--shadow-lg), 0 0 0 1px rgba(22, 38, 29, 0.12);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .statusbar {
+        height: 34px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px;
+        font-size: 11.5px;
+        font-weight: 650;
+        color: var(--ink-2);
+      }
+      .statusbar .sb-right { display: flex; align-items: center; gap: 6px; }
+      .sb-bar { width: 18px; height: 9px; border: 1.2px solid currentColor; border-radius: 3px; position: relative; }
+      .sb-bar::after {
+        content: ''; position: absolute; inset: 1.6px 4px 1.6px 1.6px;
+        background: currentColor; border-radius: 1px;
+      }
+      .pnav {
+        flex: none;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+      }
+      .pnav-title { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+      .pnav-tag {
+        font-size: 11px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(68, 122, 89, 0.12);
+        color: var(--moss-600);
+        font-weight: 650;
+      }
+      .pnav-sub { font-size: 12px; color: var(--ink-3); }
+
+      .pscreen { flex: 1; padding: 4px 18px 0; display: flex; flex-direction: column; gap: 12px; }
+
+      /* 手机 1：上山模式 */
+      .trail-hero {
+        position: relative;
+        border-radius: 22px;
+        padding: 18px 18px 16px;
+        color: #f2f7f1;
+        background: linear-gradient(165deg, #12241a 0%, #1f4130 44%, #3f6b4c 76%, #b98449 100%);
+        overflow: hidden;
+        flex: none;
+        height: 240px;
+        box-shadow: 0 14px 30px -16px rgba(12, 24, 18, 0.7);
+      }
+      .trail-hero::after {
+        content: '';
+        position: absolute;
+        right: -60px; bottom: -80px;
+        width: 280px; height: 280px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(247, 208, 161, 0.34), transparent 66%);
+      }
+      .th-row { display: flex; align-items: center; justify-content: space-between; }
+      .th-place { font-size: 12.5px; letter-spacing: 0.04em; color: rgba(242, 247, 241, 0.82); }
+      .th-offline {
+        font-size: 10.5px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(229, 164, 87, 0.2);
+        border: 1px solid rgba(229, 164, 87, 0.42);
+        color: #f7d0a1;
+        font-weight: 600;
+      }
+      .th-count { margin-top: 14px; display: flex; align-items: baseline; gap: 10px; }
+      .th-num { font-size: 66px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+      .th-num i { font-style: normal; font-size: 24px; font-weight: 600; opacity: 0.7; margin: 0 3px 0 2px; }
+      .th-label { font-size: 13px; color: rgba(242, 247, 241, 0.72); }
+      .th-sub { margin-top: 10px; font-size: 12.5px; color: #f6dcb8; font-weight: 600; }
+      .th-arc { margin-top: 12px; opacity: 0.9; }
+
+      .stats4 {
+        flex: none;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: var(--surface);
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        padding: 13px 6px;
+      }
+      .stat { text-align: center; border-right: 1px solid var(--line); }
+      .stat:last-child { border-right: 0; }
+      .stat b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+      .stat span { display: block; margin-top: 3px; font-size: 10.5px; color: var(--ink-3); }
+
+      .mapcard {
+        flex: none;
+        position: relative;
+        height: 208px;
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: linear-gradient(160deg, #e7efe4 0%, #dbe7d8 60%, #d3e2d0 100%);
+      }
+      .mapcard svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .mapbadge {
+        position: absolute; left: 10px; top: 10px;
+        font-size: 10px; padding: 3px 8px; border-radius: 999px;
+        background: rgba(255, 253, 248, 0.88); color: var(--moss-700);
+        border: 1px solid var(--line);
+      }
+      .gpsrow {
+        flex: none;
+        display: flex; align-items: center; gap: 8px;
+        font-size: 11.5px; color: var(--ink-2);
+        padding: 0 2px;
+      }
+      .dot-ok { width: 7px; height: 7px; border-radius: 50%; background: #3d7a56; box-shadow: 0 0 0 3px rgba(61, 122, 86, 0.16); }
+      .gpsrow .sep { color: var(--ink-3); }
+      .gpsrow .right { margin-left: auto; color: var(--warn); font-weight: 600; }
+
+      .btn-main {
+        flex: none;
+        height: 50px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #e5a457, #d1713a);
+        color: #fff8ee;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px; font-weight: 700; letter-spacing: 0.02em;
+        box-shadow: 0 12px 22px -12px rgba(209, 113, 58, 0.8);
+      }
+      .btn-ghost {
+        flex: none;
+        height: 44px;
+        border-radius: 14px;
+        border: 1px solid var(--line-2);
+        background: var(--surface);
+        color: var(--ink-2);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 13.5px; font-weight: 650;
+      }
+
+      /* 底部标签栏 */
+      .ptab {
+        flex: none;
+        height: 58px;
+        margin-top: auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-top: 1px solid var(--line);
+        background: rgba(255, 253, 248, 0.9);
+      }
+      .ptab div {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px; font-size: 9.5px; color: var(--ink-3);
+      }
+      .ptab div.on { color: var(--moss-600); font-weight: 700; }
+
+      /* 手机 2：离线包 */
+      .intro-title { font-size: 21px; font-weight: 750; letter-spacing: -0.01em; margin-top: 6px; }
+      .intro-sub { font-size: 11.5px; color: var(--ink-2); line-height: 1.6; margin-top: 5px; }
+      .pack {
+        flex: none;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 15px;
+        box-shadow: var(--shadow-md);
+      }
+      .pack-head { display: flex; align-items: baseline; justify-content: space-between; }
+      .pack-name { font-size: 16px; font-weight: 750; }
+      .pack-meta { font-size: 10.5px; color: var(--ink-3); }
+      .pack-rows { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+      .prow { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-2); }
+      .prow .tick {
+        width: 15px; height: 15px; border-radius: 50%;
+        background: rgba(61, 122, 86, 0.14); color: #326046;
+        display: grid; place-items: center; font-size: 9px; font-weight: 800;
+      }
+      .prow .size { margin-left: auto; color: var(--ink-3); font-family: var(--mono); font-size: 10.5px; }
+      .bar { height: 6px; border-radius: 999px; background: rgba(22, 38, 29, 0.08); overflow: hidden; }
+      .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #649776, #b96f26); }
+      .pack-foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; }
+      .pack-pct { font-size: 11px; color: var(--ink-3); }
+      .pack-btn {
+        font-size: 11.5px; font-weight: 700; color: #fdf8ef;
+        background: var(--moss-600); border-radius: 10px; padding: 7px 13px;
+      }
+      .pack--done { padding: 13px 15px; display: flex; align-items: center; gap: 10px; }
+      .pack--done .pack-name { font-size: 14px; }
+      .pack--done .pack-meta { margin-top: 2px; display: block; }
+      .pack--done .ok {
+        margin-left: auto; font-size: 10.5px; font-weight: 700; color: #3d7a56;
+        background: rgba(61, 122, 86, 0.12); border-radius: 999px; padding: 4px 9px;
+      }
+      .summary {
+        flex: none;
+        display: flex; align-items: center; justify-content: space-between;
+        background: rgba(255, 253, 248, 0.66);
+        border: 1px dashed var(--line-2);
+        border-radius: 14px;
+        padding: 11px 13px;
+        font-size: 11px; color: var(--ink-2);
+      }
+      .summary b { color: var(--ink); }
+      .hint {
+        font-size: 10.5px; color: var(--ink-3); line-height: 1.6;
+        padding: 0 2px;
+      }
+      .privacy {
+        flex: none;
+        display: flex; gap: 8px; align-items: flex-start;
+        background: rgba(68, 122, 89, 0.07);
+        border: 1px solid rgba(68, 122, 89, 0.16);
+        border-radius: 14px;
+        padding: 10px 12px;
+        font-size: 10.5px; line-height: 1.55; color: var(--ink-2);
+      }
+      .privacy b { color: var(--moss-700); }
+
+      /* 手机 2 追加：待下载 / 存储 / 离线能力 */
+      .pack--todo {
+        flex: none;
+        display: flex; align-items: center; gap: 10px;
+        background: rgba(255, 253, 248, 0.6);
+        border: 1px dashed var(--line-2);
+        border-radius: 16px;
+        padding: 12px 14px;
+      }
+      .pack--todo .pack-name { font-size: 13.5px; }
+      .pack--todo .pack-meta { margin-top: 2px; display: block; }
+      .pack--todo .dl {
+        margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--moss-700);
+        border: 1px solid rgba(68, 122, 89, 0.28); border-radius: 999px; padding: 4px 10px;
+      }
+      .storage {
+        flex: none;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 12px 14px;
+      }
+      .storage-head { display: flex; align-items: baseline; justify-content: space-between; font-size: 11.5px; color: var(--ink-2); }
+      .storage-head b { color: var(--ink); font-size: 12.5px; }
+      .storage .bar { margin-top: 8px; }
+      .storage-foot { margin-top: 7px; font-size: 10.5px; color: var(--ink-3); }
+      .offline-list { flex: none; display: flex; flex-direction: column; gap: 7px; padding: 0 2px; }
+      .offline-list div { display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: var(--ink-2); }
+      .offline-list i {
+        width: 13px; height: 13px; border-radius: 50%; flex: none;
+        background: rgba(61, 122, 86, 0.14); color: #326046;
+        display: grid; place-items: center; font-size: 8px; font-style: normal; font-weight: 800;
+      }
+
+      /* 总览追加 */
+      .ov-sub { margin-top: 6px; font-size: 11px; color: var(--ink-3); }
+      .ov-compare { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+      .ovc {
+        border: 1px dashed var(--line-2);
+        border-radius: 14px;
+        padding: 11px 13px;
+        font-size: 11px; line-height: 1.6; color: var(--ink-2);
+      }
+      .ovc b { display: block; font-size: 10px; letter-spacing: 0.16em; color: var(--ink-3); margin-bottom: 4px; font-weight: 700; }
+      .ovc--now {
+        border-style: solid;
+        border-color: rgba(68, 122, 89, 0.26);
+        background: rgba(68, 122, 89, 0.06);
+        color: var(--ink);
+      }
+      .ovc--now b { color: var(--moss-600); }
+      .ov-why { margin-top: 18px; padding-top: 15px; border-top: 1px dashed var(--line-2); }
+      .ov-why-t { font-size: 10px; letter-spacing: 0.16em; color: var(--ink-3); font-weight: 700; }
+      .ov-why ul { margin: 9px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+      .ov-why li { position: relative; padding-left: 12px; font-size: 11px; line-height: 1.6; color: var(--ink-2); }
+      .ov-why li::before { content: ''; position: absolute; left: 0; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--dawn-400); }
+
+      /* 手机 3：打卡 */
+      .photo {
+        position: relative;
+        flex: none;
+        height: 320px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        background: linear-gradient(180deg, #22384b 0%, #5a6f72 34%, #c9a07a 66%, #f0c795 100%);
+      }
+      .photo .sun {
+        position: absolute; left: 50%; top: 41%; width: 58px; height: 58px;
+        margin-left: -29px; border-radius: 50%;
+        background: radial-gradient(circle, #ffe9c4 0%, #f7c07a 48%, rgba(247, 192, 122, 0) 72%);
+        filter: blur(0.4px);
+      }
+      .photo .ridge-a, .photo .ridge-b, .photo .cloud {
+        position: absolute; left: -10%; width: 120%;
+      }
+      .photo .ridge-a {
+        bottom: 24%; height: 44%;
+        background: #2f4a44; opacity: 0.92;
+        clip-path: polygon(0 62%, 14% 46%, 26% 55%, 38% 34%, 52% 52%, 64% 40%, 78% 56%, 92% 38%, 100% 52%, 100% 100%, 0 100%);
+      }
+      .photo .ridge-b {
+        bottom: 10%; height: 40%;
+        background: #1c332c;
+        clip-path: polygon(0 70%, 12% 54%, 28% 66%, 44% 44%, 58% 62%, 74% 48%, 88% 66%, 100% 54%, 100% 100%, 0 100%);
+      }
+      .photo .cloud {
+        bottom: 27%; height: 30%;
+        background: radial-gradient(60% 100% at 30% 100%, rgba(255, 249, 238, 0.94), rgba(255, 249, 238, 0) 70%),
+          radial-gradient(52% 100% at 72% 100%, rgba(255, 249, 238, 0.9), rgba(255, 249, 238, 0) 72%);
+        filter: blur(1.4px);
+      }
+      .photo .meta {
+        position: absolute; left: 12px; right: 12px; bottom: 11px;
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 10.5px; color: #fdf7ec; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+      }
+      .photo .stamp {
+        position: absolute; left: 12px; top: 11px;
+        font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+        color: #1c332c; background: rgba(255, 249, 238, 0.88);
+        padding: 4px 9px; border-radius: 999px;
+      }
+      .ask-title { font-size: 20px; font-weight: 750; margin-top: 2px; }
+      .ask-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; }
+      .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: none; }
+      .choice div {
+        height: 52px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
+        font-size: 14px; font-weight: 700;
+      }
+      .choice .yes {
+        background: linear-gradient(135deg, #447a59, #326046); color: #f4faf3;
+        box-shadow: 0 12px 22px -14px rgba(50, 96, 70, 0.9);
+      }
+      .choice .no { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line-2); }
+      .result {
+        flex: none;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 13px 14px;
+      }
+      .result-head { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--ink-2); }
+      .result-head b { font-size: 15px; color: var(--ink); }
+      .result-head .up { color: #3d7a56; font-weight: 700; }
+      .spark { margin-top: 8px; }
+      .result-foot { margin-top: 6px; display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); }
+
+      /* 说明 */
+      .cap { margin-top: 22px; }
+      .cap-head { display: flex; align-items: center; gap: 9px; }
+      .badge-num {
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--moss-700); color: #f7f3e8;
+        display: grid; place-items: center;
+        font-size: 11px; font-weight: 700; font-family: var(--mono);
+        flex: none;
+      }
+      .cap-head b { font-size: 19px; font-weight: 750; letter-spacing: -0.01em; }
+      .tag {
+        margin-left: auto;
+        font-size: 10.5px; font-weight: 650; letter-spacing: 0.02em;
+        color: var(--moss-700);
+        background: rgba(68, 122, 89, 0.12);
+        border-radius: 999px; padding: 4px 9px;
+      }
+      .tag--amber { color: #8a5518; background: rgba(229, 164, 87, 0.2); }
+      .cap p { margin: 9px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+
+      /* 总览 */
+      .overview {
+        width: 420px;
+        flex: none;
+        background: rgba(255, 253, 248, 0.72);
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        padding: 24px 22px;
+        box-shadow: var(--shadow-md);
+      }
+      .ov-head { font-size: 13px; font-weight: 750; letter-spacing: 0.14em; color: var(--moss-700); }
+      .ov-list { margin: 18px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 17px; }
+      .ov-list li { display: flex; gap: 12px; align-items: flex-start; }
+      .ov-list .n {
+        width: 21px; height: 21px; border-radius: 50%; flex: none;
+        background: rgba(68, 122, 89, 0.14); color: var(--moss-700);
+        font-size: 10.5px; font-weight: 700; font-family: var(--mono);
+        display: grid; place-items: center; margin-top: 1px;
+      }
+      .ov-list b { display: block; font-size: 13.5px; font-weight: 700; }
+      .ov-list p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }
+      .ov-foot {
+        margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--line-2);
+        font-size: 11.5px; line-height: 1.7; color: var(--ink-2);
+      }
+      .ov-foot b { color: var(--moss-700); }
+
+      /* ---------------- 卡片区 ---------------- */
+      .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 26px 26px 22px;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        min-height: 392px;
+      }
+      .card-kicker {
+        font-size: 10.5px; letter-spacing: 0.2em; color: var(--ink-3);
+        font-weight: 700;
+      }
+      .card h3 {
+        margin: 10px 0 0;
+        font-size: 27px; font-weight: 750; letter-spacing: -0.02em;
+        color: var(--moss-800);
+      }
+      .card h3 .num { font-family: var(--mono); font-size: 13px; color: var(--ink-3); margin-right: 8px; vertical-align: 3px; }
+
+      /* 反事实 */
+      .cf-main { margin-top: 18px; display: flex; align-items: baseline; gap: 12px; }
+      .cf-now { font-size: 30px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+      .cf-arrow { color: var(--ink-3); font-size: 18px; }
+      .cf-new { font-size: 54px; font-weight: 750; letter-spacing: -0.03em; color: var(--moss-700); font-variant-numeric: tabular-nums; line-height: 1; }
+      .cf-new i { font-style: normal; font-size: 22px; margin-left: 2px; }
+      .cf-cap { margin-left: auto; font-size: 11.5px; color: var(--ink-3); }
+      .sliders { margin-top: 22px; display: flex; flex-direction: column; gap: 16px; }
+      .slider-top { display: flex; align-items: baseline; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); }
+      .slider-top b { color: var(--ink); font-weight: 650; }
+      .slider-top .delta { font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+      .delta.p { color: #3d7a56; }
+      .delta.m { color: #b0563f; }
+      .track { position: relative; margin-top: 8px; height: 6px; border-radius: 999px; background: rgba(22, 38, 29, 0.09); }
+      .track i { position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #bdd6c2, #447a59); }
+      .track em {
+        position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px;
+        border-radius: 50%; background: #fffdf8; border: 2.5px solid var(--moss-600);
+        box-shadow: 0 2px 6px rgba(22, 38, 29, 0.25);
+      }
+      .card-foot {
+        margin-top: auto; padding-top: 18px;
+        font-size: 11.5px; line-height: 1.7; color: var(--ink-3);
+      }
+
+      /* 多模式 */
+      .models { margin-top: 24px; display: flex; flex-direction: column; gap: 18px; }
+      .model { display: grid; grid-template-columns: 76px 1fr 52px; align-items: center; gap: 12px; }
+      .model span { font-size: 12px; color: var(--ink-2); font-family: var(--mono); }
+      .model .mbar { height: 10px; border-radius: 999px; background: rgba(22, 38, 29, 0.07); overflow: hidden; }
+      .model .mbar i { display: block; height: 100%; border-radius: 999px; }
+      .model b { text-align: right; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .model:nth-child(1) .mbar i { background: #447a59; }
+      .model:nth-child(2) .mbar i { background: #c07a1e; }
+      .model:nth-child(3) .mbar i { background: #649776; }
+      .agree {
+        display: inline-flex; align-items: center; gap: 7px; align-self: flex-start;
+        margin-top: 20px; padding: 7px 12px; border-radius: 999px;
+        background: rgba(61, 122, 86, 0.1); color: #326046;
+        font-size: 11.5px; font-weight: 650;
+      }
+      .agree i { width: 6px; height: 6px; border-radius: 50%; background: #3d7a56; }
+
+      /* 日历 */
+      .cal {
+        margin-top: 20px;
+        display: flex; gap: 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: linear-gradient(160deg, #fffdf8, #f8f5ee);
+        padding: 14px;
+      }
+      .cal-date {
+        flex: none; width: 92px; border-radius: 14px; overflow: hidden;
+        background: var(--moss-700); color: #f3f7f0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 10px 0;
+      }
+      .cal-date .m { font-size: 10.5px; letter-spacing: 0.14em; opacity: 0.8; }
+      .cal-date .d { font-size: 34px; font-weight: 750; line-height: 1.1; }
+      .cal-date .w { font-size: 10.5px; opacity: 0.8; }
+      .cal-list { display: flex; flex-direction: column; justify-content: center; gap: 9px; }
+      .cal-list div { display: flex; align-items: baseline; gap: 9px; font-size: 12px; color: var(--ink-2); }
+      .cal-list b { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+      .cal-list .hl { color: #b96f26; font-weight: 700; }
+      .cal-actions { margin-top: 18px; display: flex; gap: 10px; }
+      .cal-actions div {
+        flex: 1; height: 40px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12.5px; font-weight: 700;
+      }
+      .cal-actions .primary { background: var(--moss-700); color: #f4f8f2; }
+      .cal-actions .ghost { border: 1px solid var(--line-2); color: var(--ink-2); background: var(--surface); }
+
+      /* 页脚 */
+      .footer {
+        margin-top: 46px;
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 11.5px; color: var(--ink-3);
+        border-top: 1px solid var(--line-2);
+        padding-top: 20px;
+      }
+      .footer b { color: var(--moss-700); font-weight: 650; }
+      .footer .flow { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-2); }
+      .footer .flow i {
+        font-style: normal; color: var(--dawn-500); font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <header class="top">
+        <div class="brand">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#274d39" />
+            <circle cx="27" cy="13" r="4.2" fill="#e5a457" />
+            <path d="M4 31 L14.5 17.5 L21 25 L26.5 19.5 L36 31 Z" fill="#92b89c" />
+            <path d="M4 31 L14.5 17.5 L21 25 L17.5 31 Z" fill="#bdd6c2" opacity="0.7" />
+          </svg>
+          <div>
+            <div class="brand-name">晓山青</div>
+            <div class="brand-sub">VIRIDIORE</div>
+          </div>
+        </div>
+        <div class="top-right">
+          <span class="pill"><i></i>交互示意图 · 非最终视觉</span>
+          <span class="pill pill--amber"><i></i>v2.7 功能提案</span>
+        </div>
+      </header>
+
+      <h1 class="title">上山那 6 小时，<em>App 不再缺席</em></h1>
+      <p class="subtitle">
+        6 个新增能力，都长在「追光 / 轨迹 / 天气」的延长线上，<b>没有新增模块</b>；
+        只补上了从「决定去」到「走回来」之间断掉的那一段。
+      </p>
+
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <span class="sec-kicker">上山那天</span>
+        <span class="sec-line"></span>
+        <span class="sec-note">大字 · 常亮 · 离线 · 报平安</span>
+      </div>
+
+      <div class="stage">
+        <div class="phones">
+          <!-- ── 手机 1：上山模式 ── -->
+          <div class="phone-wrap">
+            <div class="phone">
+              <div class="statusbar">
+                <span>14:31</span>
+                <span class="sb-right"><span>5G</span><span class="sb-bar"></span></span>
+              </div>
+              <div class="pnav">
+                <span class="pnav-title">轨迹</span>
+                <span class="pnav-tag">上山模式</span>
+              </div>
+              <div class="pscreen">
+                <div class="trail-hero">
+                  <div class="th-row">
+                    <span class="th-place">梧桐山 · 东南坡 · 612 m</span>
+                    <span class="th-offline">离线 · 14:02 预报</span>
+                  </div>
+                  <div class="th-count">
+                    <span class="th-num">3<i>h</i>12<i>m</i></span>
+                    <span class="th-label">距日落</span>
+                  </div>
+                  <div class="th-sub">预计 16:50 下撤 · 日落前 53 分钟</div>
+                  <svg class="th-arc" width="318" height="52" viewBox="0 0 318 52" fill="none" aria-hidden="true">
+                    <path d="M2 48 C 80 4, 238 4, 316 48" stroke="rgba(246,220,184,0.35)" stroke-width="1.4" stroke-dasharray="4 5" />
+                    <path d="M2 48 C 80 4, 238 4, 316 48" stroke="#f7d0a1" stroke-width="2.4" stroke-dasharray="128 400" />
+                    <circle cx="150" cy="14" r="5" fill="#ffd9a3" />
+                    <circle cx="150" cy="14" r="11" fill="#ffd9a3" opacity="0.22" />
+                    <text x="2" y="51" fill="rgba(242,247,241,0.7)" font-size="9">06:57 日出</text>
+                    <text x="252" y="51" fill="rgba(242,247,241,0.7)" font-size="9">17:43 日落</text>
+                  </svg>
+                </div>
+
+                <div class="stats4">
+                  <div class="stat"><b>3.8</b><span>公里</span></div>
+                  <div class="stat"><b>412</b><span>累计爬升 m</span></div>
+                  <div class="stat"><b>1:46</b><span>用时</span></div>
+                  <div class="stat"><b>612</b><span>海拔 m</span></div>
+                </div>
+
+                <div class="mapcard">
+                  <svg viewBox="0 0 354 168" preserveAspectRatio="none" aria-hidden="true">
+                    <g stroke="rgba(68,122,89,0.18)" stroke-width="1" fill="none">
+                      <path d="M-20 128 C 60 96, 120 150, 210 116 S 330 96, 380 120" />
+                      <path d="M-20 104 C 70 70, 130 124, 220 92 S 330 74, 380 96" />
+                      <path d="M-20 80 C 80 48, 140 96, 230 68 S 330 50, 380 70" />
+                    </g>
+                    <path d="M56 132 C 98 118, 118 92, 156 84 S 214 74, 246 52" stroke="#d1713a" stroke-width="3.2" fill="none" stroke-linecap="round" />
+                    <path d="M56 132 C 98 118, 118 92, 156 84" stroke="#47705a" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.9" />
+                    <circle cx="56" cy="132" r="5" fill="#326046" stroke="#fffdf8" stroke-width="2" />
+                    <circle cx="246" cy="52" r="6" fill="#d1713a" stroke="#fffdf8" stroke-width="2" />
+                    <circle cx="246" cy="52" r="13" fill="#d1713a" opacity="0.16" />
+                  </svg>
+                  <span class="mapbadge">离线地图 · 38MB 已缓存</span>
+                </div>
+
+                <div class="gpsrow">
+                  <span class="dot-ok"></span>
+                  <span>GPS ±8m</span><span class="sep">·</span>
+                  <span>12 颗卫星</span><span class="sep">·</span>
+                  <span>电量 68%</span>
+                  <span class="right">信号弱</span>
+                </div>
+
+                <div class="btn-main">报平安 · 复制位置与时间</div>
+                <div class="btn-ghost">结束并保存</div>
+              </div>
+              <div class="ptab">
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 7.6 8 3.2l5.2 4.4V13H9.9V9.9H6.1V13H2.8z"/></svg><span>首页</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg><span>追光</span></div>
+                <div class="on"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.3c2.7 0 2.5-5 5.1-5s2.4 3.5 4.9 3.5"/><circle cx="3.2" cy="12.3" r="1.2"/><circle cx="13.2" cy="10.8" r="1.2"/></svg><span>轨迹</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.7 12.3a2.8 2.8 0 0 1-.4-5.6 3.9 3.9 0 0 1 7.4 1.1 2.5 2.5 0 0 1-.4 4.5z"/></svg><span>天气</span></div>
+              </div>
+            </div>
+            <div class="cap">
+              <div class="cap-head"><span class="badge-num">1</span><b>上山模式</b><span class="tag">新能力</span></div>
+              <p>一屏只留三件事：还有多久天黑、几点必须下撤、GPS 还准不准。<br />断网自动切离线数据，并把「14:02 的预报」写在脸上。</p>
+            </div>
+          </div>
+
+          <!-- ── 手机 2：离线包 ── -->
+          <div class="phone-wrap">
+            <div class="phone">
+              <div class="statusbar">
+                <span>08:12</span>
+                <span class="sb-right"><span>4G</span><span class="sb-bar"></span></span>
+              </div>
+              <div class="pnav">
+                <span class="pnav-title">离线包</span>
+                <span class="pnav-sub">管理</span>
+              </div>
+              <div class="pscreen">
+                <div>
+                  <div class="intro-title">整座山，提前装好</div>
+                  <div class="intro-sub">没信号也能打开地图、预报和路线；<br />数据新鲜度会标在每一处。</div>
+                </div>
+
+                <div class="pack">
+                  <div class="pack-head">
+                    <span class="pack-name">梧桐山 <span style="font-weight: 500; color: var(--ink-3); font-size: 11px">943 m</span></span>
+                    <span class="pack-meta">大鹏新区</span>
+                  </div>
+                  <div class="pack-rows">
+                    <div class="prow"><span class="tick">✓</span>地图瓦片 · 12–17 级<span class="size">38 MB</span></div>
+                    <div class="prow"><span class="tick">✓</span>最近预报 · 14:02<span class="size">0.2 MB</span></div>
+                    <div class="prow"><span class="tick">✓</span>路线与登山口<span class="size">0.1 MB</span></div>
+                    <div class="prow"><span class="tick" style="background: rgba(192,122,30,0.14); color: #8a5518">3</span>离线卡片模板<span class="size">下载中 92%</span></div>
+                  </div>
+                  <div class="pack-foot">
+                    <div style="flex: 1; margin-right: 12px">
+                      <div class="bar"><i style="width: 92%"></i></div>
+                      <div class="pack-pct" style="margin-top: 6px">3/4 完成 · 约 1 分钟</div>
+                    </div>
+                    <span class="pack-btn">暂停</span>
+                  </div>
+                </div>
+
+                <div class="pack pack--done">
+                  <span class="tick" style="width: 18px; height: 18px; border-radius: 50%; background: rgba(61,122,86,0.14); color: #326046; display: grid; place-items: center; font-size: 10px; font-weight: 800">✓</span>
+                  <div>
+                    <span class="pack-name">七娘山</span>
+                    <span class="pack-meta">已就绪 · 62 MB · 预报 08:05</span>
+                  </div>
+                  <span class="ok">可离线</span>
+                </div>
+
+                <div class="pack--todo">
+                  <div>
+                    <span class="pack-name">马峦山</span>
+                    <span class="pack-meta">未下载 · 约 42 MB</span>
+                  </div>
+                  <span class="dl">下载</span>
+                </div>
+
+                <div class="storage">
+                  <div class="storage-head"><span>离线数据占用</span><span><b>100 MB</b> / 21 GB 可用</span></div>
+                  <div class="bar"><i style="width: 14%"></i></div>
+                  <div class="storage-foot">清理离线包不会影响轨迹、打卡与成就</div>
+                </div>
+
+                <div class="summary">
+                  <span>已下载 <b>2</b> 座山 · 共 <b>100 MB</b></span>
+                  <span>约占手机 0.3%</span>
+                </div>
+
+                <div class="offline-list">
+                  <div><i>✓</i>飞行模式下可打开地图与路线</div>
+                  <div><i>✓</i>预报标注取数时刻，过期会变黄</div>
+                  <div><i>✓</i>只有你点「下载」时才联网</div>
+                </div>
+
+                <div class="hint">卸载 App 会一起删除，不占长期空间；换机可用备份文件恢复。</div>
+              </div>
+              <div class="ptab">
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 7.6 8 3.2l5.2 4.4V13H9.9V9.9H6.1V13H2.8z"/></svg><span>首页</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg><span>追光</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.3c2.7 0 2.5-5 5.1-5s2.4 3.5 4.9 3.5"/><circle cx="3.2" cy="12.3" r="1.2"/><circle cx="13.2" cy="10.8" r="1.2"/></svg><span>轨迹</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.7 12.3a2.8 2.8 0 0 1-.4-5.6 3.9 3.9 0 0 1 7.4 1.1 2.5 2.5 0 0 1-.4 4.5z"/></svg><span>天气</span></div>
+              </div>
+            </div>
+            <div class="cap">
+              <div class="cap-head"><span class="badge-num">2</span><b>离线包</b><span class="tag">新能力</span></div>
+              <p>从「缓存当前视野」升级为「按山下载」：瓦片 + 最近预报 + 路线 + 卡片模板。<br />山里没信号，打开仍然是完整的。</p>
+            </div>
+          </div>
+
+          <!-- ── 手机 3：打卡实况 ── -->
+          <div class="phone-wrap">
+            <div class="phone">
+              <div class="statusbar">
+                <span>07:04</span>
+                <span class="sb-right"><span>4G</span><span class="sb-bar"></span></span>
+              </div>
+              <div class="pnav">
+                <span class="pnav-title">打卡</span>
+                <span class="pnav-sub">梧桐山</span>
+              </div>
+              <div class="pscreen">
+                <div class="photo">
+                  <div class="sun"></div>
+                  <div class="cloud"></div>
+                  <div class="ridge-a"></div>
+                  <div class="ridge-b"></div>
+                  <span class="stamp">12-18 06:57 · 云海</span>
+                  <div class="meta"><span>梧桐山 · 东南坡</span><span>海拔 862 m</span></div>
+                </div>
+
+                <div>
+                  <div class="ask-title">这趟看到了吗？</div>
+                  <div class="ask-sub">一次点击 + 一张照片，让下一次的百分比更准。</div>
+                </div>
+
+                <div class="choice">
+                  <div class="yes">看到了</div>
+                  <div class="no">白跑一趟</div>
+                </div>
+
+                <div class="result">
+                  <div class="result-head"><span>已记录</span><b>6%</b><span class="up">→ 6.2%</span><span style="margin-left:auto">云海</span></div>
+                  <svg class="spark" width="318" height="34" viewBox="0 0 318 34" fill="none" aria-hidden="true">
+                    <path d="M2 26 L46 22 L90 25 L134 16 L178 19 L222 12 L266 14 L314 8" stroke="#447a59" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="314" cy="8" r="3.4" fill="#447a59" />
+                    <line x1="2" y1="32" x2="314" y2="32" stroke="rgba(22,38,29,0.1)" />
+                  </svg>
+                  <div class="result-foot"><span>第 7 次打卡 · 校准偏移 +0.02</span><span>样本只在本机</span></div>
+                </div>
+
+                <div class="privacy">
+                  <span><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-top:1px"><rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6"/><path d="M5.4 7V5.3a2.6 2.6 0 0 1 5.2 0V7"/></svg></span>
+                  <span><b>只在本机。</b>照片与坐标不上传；只有你在设置里主动导出时，才会去掉时间与位置，只留「哪天 / 哪座山 / 看到没有」。</span>
+                </div>
+              </div>
+              <div class="ptab">
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 7.6 8 3.2l5.2 4.4V13H9.9V9.9H6.1V13H2.8z"/></svg><span>首页</span></div>
+                <div class="on"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg><span>追光</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.3c2.7 0 2.5-5 5.1-5s2.4 3.5 4.9 3.5"/><circle cx="3.2" cy="12.3" r="1.2"/><circle cx="13.2" cy="10.8" r="1.2"/></svg><span>轨迹</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.7 12.3a2.8 2.8 0 0 1-.4-5.6 3.9 3.9 0 0 1 7.4 1.1 2.5 2.5 0 0 1-.4 4.5z"/></svg><span>天气</span></div>
+              </div>
+            </div>
+            <div class="cap">
+              <div class="cap-head"><span class="badge-num">3</span><b>打卡实况</b><span class="tag tag--amber">数据飞轮</span></div>
+              <p>「看到了」不再只是一个布尔值：一张照片 + 一次校准反馈。<br />默认只存本机，导出时才匿名汇总——不拿隐私换准确率。</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="overview">
+          <div class="ov-head">这一版新增了什么</div>
+          <div class="ov-sub">6 个能力 · 0 个新模块 · 0 个后端接口</div>
+          <ul class="ov-list">
+            <li><span class="n">1</span><div><b>上山模式</b><p>大字、常亮、天黑倒计时、一键报平安；断网自动降级。</p></div></li>
+            <li><span class="n">2</span><div><b>离线包</b><p>按山下载瓦片 / 预报 / 路线，容量与新鲜度都写在界面上。</p></div></li>
+            <li><span class="n">3</span><div><b>打卡实况</b><p>照片 + 时间戳喂给本地校准，让 6% 这个数字慢慢变准。</p></div></li>
+            <li><span class="n">4</span><div><b>反事实滑块</b><p>拖一下风速或低云，当场看见概率怎么变、是哪一项在起作用。</p></div></li>
+            <li><span class="n">5</span><div><b>多模式集合</b><p>ECMWF / GFS / GRAPES 并排，给出分歧度而不是假精度。</p></div></li>
+            <li><span class="n">6</span><div><b>窗口进日历</b><p>出发与日出写进系统日历，App 关着也能被叫醒。</p></div></li>
+          </ul>
+
+          <div class="ov-compare">
+            <div class="ovc"><b>现在</b>决定去 → 到山下就没信号 → 回来补记录</div>
+            <div class="ovc ovc--now"><b>加上之后</b>离线包 + 日历 → 上山模式 → 打卡 → 回来</div>
+          </div>
+
+          <div class="ov-why">
+            <div class="ov-why-t">WHY NOT A NEW MODULE</div>
+            <ul>
+              <li>都发生在「追光之后、轨迹之中」，独立入口只会多一次跳转。</li>
+              <li>数据全部来自现有层，没有新增服务端，也没有账号。</li>
+              <li>每条都能一句话验收，不做「很酷但没人用」的开关。</li>
+            </ul>
+          </div>
+
+          <div class="ov-foot">
+            共同点：<b>都不需要后端</b>，全部复用现有数据与本地能力。<br />
+            优先级：1 → 4 → 6（约 1.5 人日）先上，2 / 3 / 5 随后。
+          </div>
+        </aside>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <span class="sec-kicker">看懂，再出门</span>
+        <span class="sec-line"></span>
+        <span class="sec-note">解释 · 分歧 · 触达</span>
+      </div>
+
+      <div class="cards">
+        <!-- 4 反事实 -->
+        <div class="card">
+          <div class="card-kicker">WHY THIS NUMBER</div>
+          <h3><span class="num">04</span>如果风小一点？</h3>
+          <div class="cf-main">
+            <span class="cf-now">6%</span>
+            <span class="cf-arrow">→</span>
+            <span class="cf-new">18<i>%</i></span>
+            <span class="cf-cap">把风从 4 级拖到 2 级</span>
+          </div>
+          <div class="sliders">
+            <div>
+              <div class="slider-top"><span>风速 <b>4 级 → 2 级</b></span><span class="delta p">+0.8</span></div>
+              <div class="track"><i style="width: 38%"></i><em style="left: 38%"></em></div>
+            </div>
+            <div>
+              <div class="slider-top"><span>低云覆盖 <b>55%</b></span><span class="delta p">+0.4</span></div>
+              <div class="track"><i style="width: 64%"></i><em style="left: 64%"></em></div>
+            </div>
+            <div>
+              <div class="slider-top"><span>降水 <b>3.7 mm</b></span><span class="delta m">−0.9</span></div>
+              <div class="track"><i style="width: 46%"></i><em style="left: 46%"></em></div>
+            </div>
+          </div>
+          <div class="card-foot">拖动滑块，概率与因子同步变。不改模型，只把模型摊开给你看。</div>
+        </div>
+
+        <!-- 5 多模式 -->
+        <div class="card">
+          <div class="card-kicker">UNCERTAINTY</div>
+          <h3><span class="num">05</span>三家模式，分歧多大</h3>
+          <div class="models">
+            <div class="model"><span>ECMWF</span><div class="mbar"><i style="width: 42%"></i></div><b>5%</b></div>
+            <div class="model"><span>GFS</span><div class="mbar"><i style="width: 75%"></i></div><b>8%</b></div>
+            <div class="model"><span>GRAPES</span><div class="mbar"><i style="width: 33%"></i></div><b>4%</b></div>
+          </div>
+          <div class="agree"><i></i>分歧 4 个百分点 · 结论稳</div>
+          <div class="card-foot">单点预测是假设，模式之间的分歧才是事实。吵架比撒谎好。</div>
+        </div>
+
+        <!-- 6 日历 -->
+        <div class="card">
+          <div class="card-kicker">DON'T MISS IT</div>
+          <h3><span class="num">06</span>把窗口写进日历</h3>
+          <div class="cal">
+            <div class="cal-date"><span class="m">12 月</span><span class="d">18</span><span class="w">周五</span></div>
+            <div class="cal-list">
+              <div><b>01:55</b><span>从家出发</span></div>
+              <div><b>03:00</b><span>登山口起登</span></div>
+              <div><b>06:30</b><span>到顶 · 等日出</span></div>
+              <div><b class="hl">06:57</b><span>日出 · 云海窗口</span></div>
+            </div>
+          </div>
+          <div class="cal-actions">
+            <div class="primary">加入日历 .ics</div>
+            <div class="ghost">提前一晚提醒</div>
+          </div>
+          <div class="card-foot">走系统日历，App 关着也能响；不依赖后端推送，四端同一份体验。</div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <div class="flow">
+          追光 <i>→</i> 出发 <i>→</i> 上山 <i>→</i> 回来
+          <span style="color: var(--ink-3); margin-left: 10px">补上的正是中间这两段</span>
+        </div>
+        <div>示意图 · 数据取自 2026-12-17 真实预报（梧桐山云海 6% · 日出 06:57 · 日落 17:43）</div>
+        <div>晓山青 Viridiore · 功能提案 v2.7</div>
+      </footer>
+    </div>
+  </body>
+</html>

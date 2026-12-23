@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>晓山青 · 整体效果</title>
+<style>
+  :root {
+    --paper: #f1eee4;
+    --surface: #fffdf8;
+    --ink: #16261d;
+    --ink2: #4c6156;
+    --ink3: #6d7c72;
+    --moss: #274d39;
+    --moss-2: #447a59;
+    --amber: #cf7a3c;
+    --line: #d9d3c4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 12% -8%, rgba(68,122,89,0.10), transparent 60%),
+      radial-gradient(900px 500px at 92% 4%, rgba(207,122,60,0.10), transparent 62%);
+  }
+  .wrap { width: 1920px; padding: 64px 72px 56px; margin: 0 auto; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .kicker {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--moss-2); font-weight: 700;
+  }
+  .kicker i { width: 26px; height: 1px; background: var(--moss-2); display: inline-block; }
+  h1 { margin: 14px 0 0; font-size: 66px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--moss-2); }
+  .sub { margin: 16px 0 0; font-size: 17px; line-height: 1.6; color: var(--ink2); max-width: 880px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 13px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+    font-size: 12.5px; color: var(--ink2);
+  }
+  .chip b { color: var(--moss); font-weight: 750; }
+  .chip b.big { font-size: 15px; }
+  .note {
+    max-width: 330px; text-align: right; font-size: 11.5px; line-height: 1.65;
+    color: var(--ink3);
+  }
+  .note b { display: block; color: var(--ink2); font-size: 12px; margin-bottom: 3px; letter-spacing: 0.04em; }
+
+  .rowhead { display: flex; align-items: baseline; gap: 14px; margin: 56px 0 22px; }
+  .rowhead h2 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  .rowhead span { font-size: 12px; color: var(--ink3); }
+  .rowhead i { flex: 1; height: 1px; background: var(--line); }
+
+  .row { display: flex; gap: 32px; align-items: flex-start; }
+  .row1 { justify-content: center; }
+  .row2 { justify-content: center; }
+
+  .phone { width: 408px; flex: none; }
+  .phone__frame {
+    width: 408px; height: 862px; border-radius: 46px; padding: 9px;
+    background: #10201a;
+    box-shadow: 0 34px 60px -34px rgba(16,32,26,0.55), 0 10px 22px -16px rgba(16,32,26,0.4);
+    position: relative;
+  }
+  .phone__frame::after {
+    content: ''; position: absolute; left: 50%; top: 17px; transform: translateX(-50%);
+    width: 108px; height: 24px; border-radius: 14px; background: #0b1712;
+  }
+  .phone__frame img {
+    width: 390px; height: 844px; display: block;
+    border-radius: 38px; background: var(--surface);
+  }
+  .caps { margin-top: 18px; padding-left: 4px; }
+  .caps .no { font-size: 11px; font-weight: 700; color: var(--amber); letter-spacing: 0.1em; }
+  .caps h3 { margin: 3px 0 4px; font-size: 17px; letter-spacing: -0.01em; }
+  .caps p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--ink3); }
+
+  .panel {
+    width: 430px; height: 862px; flex: none;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 32px;
+    padding: 26px 26px 22px; box-shadow: 0 24px 50px -38px rgba(16,32,26,0.5);
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .panel h4 { margin: 0; font-size: 13px; letter-spacing: 0.12em; color: var(--moss-2); text-transform: uppercase; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs span {
+    padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 650;
+    background: var(--moss); color: #f2f7f1;
+  }
+  .tabs span.ctx { background: #eceae0; color: var(--ink2); font-weight: 500; }
+  .flow { display: flex; flex-direction: column; gap: 8px; }
+  .flow div {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--ink2);
+  }
+  .flow b { font-weight: 650; color: var(--ink); }
+  .flow i { color: var(--amber); font-style: normal; font-weight: 700; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+  .stat {
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    background: #faf8f1;
+  }
+  .stat b { display: block; font-size: 26px; letter-spacing: -0.02em; color: var(--moss); }
+  .stat span { font-size: 10.5px; color: var(--ink3); }
+  .panel .fine { font-size: 10.5px; line-height: 1.6; color: var(--ink3); margin: 0; }
+
+  footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 54px; padding-top: 20px; border-top: 1px solid var(--line);
+    font-size: 11.5px; color: var(--ink3);
+  }
+  footer b { color: var(--moss); letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker"><i></i>Viridiore · 2026-12-17</div>
+      <h1>现在长这样<em>。</em></h1>
+      <p class="sub">
+        五个 tab，五个页面：从「去哪座山」到「这座山怎么样」，再到「上山中」和「离线包」。
+        每一页只回答一个问题，新页面都长在已有的内容上。
+      </p>
+      <div class="chips">
+        <span class="chip"><b class="big">5</b> 个 tab</span>
+        <span class="chip"><b class="big">12</b> 座山峰</span>
+        <span class="chip"><b class="big">27</b> 张瓦片 / 山</span>
+        <span class="chip"><b class="big">4</b> 个新页面</span>
+        <span class="chip">0 个空壳模块</span>
+      </div>
+    </div>
+    <div class="note">
+      <b>界面实拍</b>
+      截图取的是 390 × 844 的真机尺寸，点按与滚动都是真实运行；
+      截图时外部网络不可达，天气为同一天的本地演示快照。
+    </div>
+  </header>
+
+  <div class="rowhead"><h2>主入口</h2><span>底栏 5 个 tab，第 2 个是新加的山峰</span><i></i></div>
+  <div class="row row1">
+    <div class="phone">
+      <div class="phone__frame"><img src="shots/home.png" alt="首页" /></div>
+      <div class="caps"><div class="no">01</div><h3>首页</h3><p>今天值不值得去 · 一句话结论 + 三座备选 + 问一句</p></div>
+    </div>
+    <div class="phone">
+      <div class="phone__frame"><img src="shots/mountains-list.png" alt="山峰" /></div>
+      <div class="caps"><div class="no">02</div><h3>山峰 · 榜单</h3><p>12 座按概率排序 · 搜山名 / 标签 · 点一行进详情</p></div>
+    </div>
+    <div class="phone">
+      <div class="phone__frame"><img src="shots/mountain-detail.png" alt="单山详情" /></div>
+      <div class="caps"><div class="no">03</div><h3>单山详情</h3><p>概率 + 依据 + 路线 / 登山口 + 你去过几次</p></div>
+    </div>
+    <div class="phone">
+      <div class="phone__frame"><img src="shots/chase.png" alt="追光" /></div>
+      <div class="caps"><div class="no">04</div><h3>追光</h3><p>七天窗口 · 每一天给一个可被证伪的概率</p></div>
+    </div>
+  </div>
+
+  <div class="rowhead"><h2>新页面与上下文</h2><span>不占 tab 的页面，只在需要的时候出现</span><i></i></div>
+  <div class="row row2">
+    <div class="phone">
+      <div class="phone__frame"><img src="shots/hike.png" alt="上山中" /></div>
+      <div class="caps"><div class="no">05</div><h3>上山中</h3><p>沉浸式全屏 · 距日落倒计时 · 报平安 · 结束并保存</p></div>
+    </div>
+    <div class="phone">
+      <div class="phone__frame"><img src="shots/offline.png" alt="离线包" /></div>
+      <div class="caps"><div class="no">06</div><h3>离线包</h3><p>按山下载瓦片与预报 · 更新 / 删除 · 容量估算</p></div>
+    </div>
+    <div class="panel">
+      <div>
+        <h4>Navigation</h4>
+        <div class="tabs" style="margin-top:10px">
+          <span>首页</span><span>山峰</span><span>追光</span><span>轨迹</span><span>天气</span>
+          <span class="ctx">详情</span><span class="ctx">上山中</span><span class="ctx">离线包</span><span class="ctx">设置</span>
+        </div>
+      </div>
+      <div>
+        <h4>怎么走</h4>
+        <div class="flow" style="margin-top:10px">
+          <div><b>山峰</b><i>→</i>点一行<i>→</i><b>单山详情</b></div>
+          <div><b>详情</b><i>→</i>看七天窗口<i>→</i><b>追光</b>（已选这座山）</div>
+          <div><b>详情</b><i>→</i>开始上山<i>→</i><b>上山中</b></div>
+          <div><b>上山中</b><i>→</i>结束并保存<i>→</i><b>轨迹</b>（同一个保存流程）</div>
+          <div><b>设置</b><i>→</i>数据<i>→</i><b>离线包</b></div>
+        </div>
+      </div>
+      <div>
+        <h4>为什么不是三个窗口</h4>
+        <p class="fine" style="margin-top:8px">
+          入口按「一次出行的时间线」排：先决定去哪，再看这座山，
+          然后上山、记录、下撤；离线包是出发前的准备。
+          详情与上山中都是上下文页，不需要占 tab。
+        </p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>5</b><span>底栏 tab</span></div>
+        <div class="stat"><b>4</b><span>上下文页面</span></div>
+        <div class="stat"><b>12</b><span>座可排名的山</span></div>
+        <div class="stat"><b>27</b><span>张瓦片 / 座</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span><b>晓山青 Viridiore</b> · 户外智能出行伴侣</span>
+    <span>所有页面共用同一套 token 与组件 · 不引入新框架</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>晓山青 · 新窗口提案</title>
+    <style>
+      :root {
+        --moss-50: #f1f6f1;
+        --moss-100: #ddeade;
+        --moss-200: #bdd6c2;
+        --moss-300: #92b89c;
+        --moss-400: #649776;
+        --moss-500: #447a59;
+        --moss-600: #326046;
+        --moss-700: #274d39;
+        --moss-800: #1c3a2b;
+        --dawn-100: #fbeedd;
+        --dawn-200: #f6dcb8;
+        --dawn-300: #eec187;
+        --dawn-400: #e5a457;
+        --dawn-500: #d98a38;
+        --danger: #c04b40;
+        --warn: #c07a1e;
+        --bg: #f5f2ea;
+        --surface: #fffdf8;
+        --ink: #16261d;
+        --ink-2: #4c6156;
+        --ink-3: #5f7267;
+        --line: rgba(22, 38, 29, 0.1);
+        --line-2: rgba(22, 38, 29, 0.16);
+        --shadow-md: 0 10px 30px -12px rgba(18, 36, 26, 0.24), 0 2px 8px rgba(18, 36, 26, 0.05);
+        --shadow-lg: 0 34px 70px -30px rgba(18, 36, 26, 0.4), 0 6px 18px rgba(18, 36, 26, 0.07);
+        --font: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+        --mono: "SF Mono", "Cascadia Code", Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        width: 1920px;
+        font-family: var(--font);
+        color: var(--ink);
+        background: #ece6d8;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .board {
+        position: relative;
+        width: 1920px;
+        padding: 56px 80px 64px;
+        background:
+          radial-gradient(1100px 520px at 6% -6%, rgba(229, 164, 87, 0.18), transparent 62%),
+          radial-gradient(900px 480px at 98% 0%, rgba(68, 122, 89, 0.16), transparent 60%),
+          linear-gradient(180deg, #f7f3ea 0%, #f2ecdf 46%, #ece5d6 100%);
+        overflow: hidden;
+      }
+      .board::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(22, 38, 29, 0.05) 1px, transparent 1px);
+        background-size: 26px 26px;
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .board > * { position: relative; z-index: 1; }
+
+      .top { display: flex; align-items: center; justify-content: space-between; }
+      .brand { display: flex; align-items: center; gap: 14px; }
+      .brand-name { font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }
+      .brand-sub { font-size: 10px; letter-spacing: 0.34em; color: var(--ink-3); margin-top: 3px; }
+      .top-right { display: flex; gap: 10px; align-items: center; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px;
+        border-radius: 999px; font-size: 12.5px; color: var(--ink-2);
+        background: rgba(255, 253, 248, 0.72); border: 1px solid var(--line);
+      }
+      .pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--moss-400); display: inline-block; }
+      .pill--amber i { background: var(--dawn-400); }
+
+      .title {
+        margin: 44px 0 0; font-size: 56px; line-height: 1.12;
+        letter-spacing: -0.02em; font-weight: 750; color: var(--moss-800);
+      }
+      .title em {
+        font-style: normal;
+        background: linear-gradient(100deg, #326046 8%, #d98a38 78%);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      .subtitle { margin: 18px 0 0; max-width: 1180px; font-size: 16.5px; line-height: 1.8; color: var(--ink-2); }
+      .subtitle b { color: var(--moss-700); font-weight: 650; }
+
+      .sec-head { display: flex; align-items: center; gap: 16px; margin: 50px 0 26px; }
+      .sec-num {
+        display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+        background: var(--moss-700); color: #f6f2e7; font-size: 13px; font-family: var(--mono);
+      }
+      .sec-kicker { font-size: 15px; font-weight: 700; letter-spacing: 0.18em; color: var(--moss-700); }
+      .sec-line { flex: 1; height: 1px; background: var(--line-2); }
+      .sec-note { font-size: 12.5px; color: var(--ink-3); letter-spacing: 0.04em; }
+
+      .stage { display: flex; align-items: flex-start; gap: 70px; }
+      .phones { display: flex; gap: 48px; }
+      .phone-wrap { width: 390px; }
+      .phone {
+        position: relative; width: 390px; height: 844px; border-radius: 38px;
+        background: var(--bg); box-shadow: var(--shadow-lg), 0 0 0 1px rgba(22, 38, 29, 0.12);
+        overflow: hidden; display: flex; flex-direction: column;
+      }
+      .phone--dark { background: #0c1411; color: #eaf1ea; }
+
+      .statusbar {
+        height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between;
+        padding: 0 22px; font-size: 11.5px; font-weight: 650; color: var(--ink-2);
+      }
+      .phone--dark .statusbar { color: rgba(234, 241, 234, 0.72); }
+      .sb-bar { width: 18px; height: 9px; border: 1.2px solid currentColor; border-radius: 3px; position: relative; }
+      .sb-bar::after { content: ''; position: absolute; inset: 1.6px 4px 1.6px 1.6px; background: currentColor; border-radius: 1px; }
+      .sb-right { display: flex; align-items: center; gap: 6px; }
+
+      .pnav { flex: none; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
+      .pnav-title { font-size: 17px; font-weight: 750; letter-spacing: -0.01em; }
+      .pnav-sub { font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 4px; }
+      .pscreen { flex: 1; padding: 2px 18px 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+
+      /* ---------- 山峰页 ---------- */
+      .search {
+        flex: none; height: 40px; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--surface); display: flex; align-items: center; gap: 8px;
+        padding: 0 12px; font-size: 12px; color: var(--ink-3);
+      }
+      .filter-row { flex: none; display: flex; gap: 7px; }
+      .fchip {
+        height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line);
+        background: var(--surface); font-size: 11px; color: var(--ink-2);
+        display: inline-flex; align-items: center;
+      }
+      .fchip.is-on { background: var(--moss-700); border-color: transparent; color: #f2f8f3; font-weight: 650; }
+      .seg {
+        flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+        background: rgba(22, 38, 29, 0.06); border-radius: 12px; padding: 4px;
+      }
+      .seg span {
+        height: 30px; display: grid; place-items: center; border-radius: 9px;
+        font-size: 12px; color: var(--ink-2);
+      }
+      .seg span.is-on { background: var(--surface); color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px rgba(18, 36, 26, 0.1); }
+      .listcap { flex: none; display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px; }
+      .listcap b { font-size: 12.5px; font-weight: 700; }
+      .listcap span { font-size: 10.5px; color: var(--ink-3); }
+      .mlist { flex: none; display: flex; flex-direction: column; gap: 8px; }
+      .mrow {
+        display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: center;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 10px 12px;
+      }
+      .mrow__no { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-align: center; }
+      .mrow__name { font-size: 13.5px; font-weight: 700; }
+      .mrow__name i { font-style: normal; font-size: 10.5px; font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+      .mrow__meta { margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+      .mrow__score { text-align: right; }
+      .mrow__score b { display: block; font-size: 16px; font-weight: 750; color: var(--moss-700); font-variant-numeric: tabular-nums; }
+      .mrow__score b.is-low { color: var(--ink-3); }
+      .mrow__score span { display: block; font-size: 9.5px; color: var(--ink-3); }
+      .mhint { font-size: 10.5px; color: var(--ink-3); line-height: 1.55; padding: 2px 2px 0; }
+
+      .ptab {
+        flex: none; height: 58px; margin-top: auto; display: grid; grid-template-columns: repeat(5, 1fr);
+        border-top: 1px solid var(--line); background: rgba(255, 253, 248, 0.92);
+      }
+      .ptab div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9px; color: var(--ink-3); }
+      .ptab div.on { color: var(--moss-600); font-weight: 700; }
+
+      /* ---------- 详情页 ---------- */
+      .dhero {
+        position: relative; flex: none; height: 224px; border-radius: 22px; overflow: hidden;
+        background: linear-gradient(180deg, #1c332c 0%, #2f4a44 42%, #7b7f6a 72%, #e0b489 100%);
+        color: #f6f3e9;
+      }
+      .dhero .sun {
+        position: absolute; right: 34px; top: 52px; width: 46px; height: 46px; border-radius: 50%;
+        background: radial-gradient(circle, #ffe9c4, #f7c07a 60%, rgba(247, 192, 122, 0) 72%);
+      }
+      .dhero .ridge {
+        position: absolute; left: -8%; bottom: 0; width: 116%; height: 54%;
+        background: #14251e; opacity: 0.92;
+        clip-path: polygon(0 58%, 16% 40%, 30% 52%, 46% 28%, 60% 46%, 74% 34%, 88% 52%, 100% 40%, 100% 100%, 0 100%);
+      }
+      .dhero .txt { position: absolute; left: 18px; bottom: 16px; }
+      .dhero .nm { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; }
+      .dhero .meta { margin-top: 2px; font-size: 11.5px; color: rgba(246, 243, 233, 0.78); }
+      .dhero .win {
+        position: absolute; right: 14px; bottom: 16px; text-align: right;
+        background: rgba(12, 20, 17, 0.42); border: 1px solid rgba(246, 220, 184, 0.3);
+        border-radius: 12px; padding: 7px 10px;
+      }
+      .dhero .win b { display: block; font-size: 19px; font-weight: 750; color: #f6dcb8; }
+      .dhero .win span { font-size: 9.5px; color: rgba(246, 243, 233, 0.75); }
+      .dstats {
+        flex: none; display: grid; grid-template-columns: repeat(4, 1fr);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 11px 4px;
+      }
+      .dstat { text-align: center; border-right: 1px solid var(--line); }
+      .dstat:last-child { border-right: 0; }
+      .dstat b { display: block; font-size: 14.5px; font-weight: 750; }
+      .dstat span { display: block; margin-top: 2px; font-size: 9.5px; color: var(--ink-3); }
+      .dsec { flex: none; }
+      .dsec__t { font-size: 12px; font-weight: 750; color: var(--ink); margin-bottom: 7px; display: flex; justify-content: space-between; }
+      .dsec__t span { font-weight: 400; color: var(--ink-3); font-size: 10px; }
+      .frow { display: flex; align-items: center; gap: 8px; font-size: 11px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+      .frow:last-child { border-bottom: 0; }
+      .frow i { font-style: normal; width: 14px; text-align: center; font-weight: 700; }
+      .frow .p { color: #3d7a56; }
+      .frow .m { color: #b0563f; }
+      .frow b { font-weight: 650; }
+      .frow em { margin-left: auto; font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+      .dgo { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink-2); padding: 4px 0; }
+      .dgo b { color: var(--ink); font-weight: 650; }
+      .dact {
+        flex: none; display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; margin-top: auto; padding-bottom: 4px;
+      }
+      .dact div { height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+      .dact .g { border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+      .dact .p { background: var(--moss-700); color: #f4f8f2; }
+
+      /* ---------- 上山中 ---------- */
+      .h-top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+      .h-exit { font-size: 11px; color: rgba(234, 241, 234, 0.66); display: flex; align-items: center; gap: 5px; }
+      .h-badge {
+        font-size: 10px; padding: 3px 8px; border-radius: 999px;
+        background: rgba(229, 164, 87, 0.18); border: 1px solid rgba(229, 164, 87, 0.4); color: #f6dcb8;
+      }
+      .h-hero {
+        position: relative; flex: none; border-radius: 22px; padding: 16px;
+        background: linear-gradient(165deg, #12241a 0%, #1f4130 46%, #3f6b4c 78%, #b98449 100%);
+        color: #f2f7f1; overflow: hidden; height: 208px;
+      }
+      .h-hero::after {
+        content: ''; position: absolute; right: -60px; bottom: -90px; width: 280px; height: 280px;
+        border-radius: 50%; background: radial-gradient(circle, rgba(247, 208, 161, 0.3), transparent 66%);
+      }
+      .h-place { font-size: 12px; color: rgba(242, 247, 241, 0.8); }
+      .h-num { margin-top: 10px; display: flex; align-items: baseline; gap: 8px; }
+      .h-num b { font-size: 62px; font-weight: 750; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+      .h-num b i { font-style: normal; font-size: 22px; opacity: 0.7; margin: 0 2px; }
+      .h-num span { font-size: 12px; color: rgba(242, 247, 241, 0.72); }
+      .h-sub { margin-top: 9px; font-size: 12px; color: #f6dcb8; font-weight: 650; }
+      .h-arc { margin-top: 10px; opacity: 0.92; }
+      .h-stats {
+        flex: none; display: grid; grid-template-columns: repeat(4, 1fr);
+        background: rgba(255, 253, 248, 0.06); border: 1px solid rgba(234, 241, 234, 0.12);
+        border-radius: 16px; padding: 10px 4px;
+      }
+      .h-stats .dstat { border-color: rgba(234, 241, 234, 0.12); }
+      .h-stats .dstat b { color: #eaf1ea; }
+      .h-stats .dstat span { color: rgba(234, 241, 234, 0.55); }
+      .h-map {
+        flex: none; position: relative; height: 132px; border-radius: 16px; overflow: hidden;
+        background: linear-gradient(160deg, #16281f, #1e3529);
+        border: 1px solid rgba(234, 241, 234, 0.12);
+      }
+      .h-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .h-safety {
+        flex: none; display: flex; align-items: flex-start; gap: 8px;
+        background: rgba(229, 164, 87, 0.12); border: 1px solid rgba(229, 164, 87, 0.26);
+        border-radius: 14px; padding: 9px 11px; font-size: 10.5px; line-height: 1.5; color: #f2dcb6;
+      }
+      .h-safety b { color: #ffd9a3; }
+      .h-gps { flex: none; display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: rgba(234, 241, 234, 0.6); padding: 0 2px; }
+      .h-gps .dot { width: 6px; height: 6px; border-radius: 50%; background: #78b892; box-shadow: 0 0 0 3px rgba(120, 184, 146, 0.16); }
+      .h-gps .right { margin-left: auto; color: #e0a964; font-weight: 650; }
+      .h-btns { flex: none; display: flex; flex-direction: column; gap: 9px; margin-top: auto; padding-bottom: 4px; }
+      .h-main {
+        height: 50px; border-radius: 15px; background: linear-gradient(135deg, #e5a457, #d1713a);
+        color: #fff8ee; display: flex; align-items: center; justify-content: center;
+        font-size: 14.5px; font-weight: 750; box-shadow: 0 12px 24px -14px rgba(209, 113, 58, 0.9);
+      }
+      .h-ghost {
+        height: 42px; border-radius: 13px; border: 1px solid rgba(234, 241, 234, 0.2);
+        display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: rgba(234, 241, 234, 0.82);
+      }
+
+      /* ---------- 说明 ---------- */
+      .cap { margin-top: 22px; }
+      .cap-head { display: flex; align-items: center; gap: 9px; }
+      .badge-num {
+        width: 24px; height: 24px; border-radius: 50%; background: var(--moss-700); color: #f7f3e8;
+        display: grid; place-items: center; font-size: 11px; font-weight: 700; font-family: var(--mono); flex: none;
+      }
+      .cap-head b { font-size: 19px; font-weight: 750; letter-spacing: -0.01em; }
+      .tag {
+        margin-left: auto; font-size: 10.5px; font-weight: 650; color: var(--moss-700);
+        background: rgba(68, 122, 89, 0.12); border-radius: 999px; padding: 4px 9px;
+      }
+      .tag--amber { color: #8a5518; background: rgba(229, 164, 87, 0.2); }
+      .cap p { margin: 9px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+
+      /* ---------- 右侧导航结构 ---------- */
+      .overview {
+        width: 420px; flex: none; background: rgba(255, 253, 248, 0.72);
+        border: 1px solid var(--line); border-radius: 26px; padding: 24px 22px; box-shadow: var(--shadow-md);
+      }
+      .ov-head { font-size: 13px; font-weight: 750; letter-spacing: 0.14em; color: var(--moss-700); }
+      .ov-sub { margin-top: 6px; font-size: 11px; color: var(--ink-3); }
+      .navmap { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+      .navmap__label { font-size: 10px; letter-spacing: 0.16em; color: var(--ink-3); font-weight: 700; margin-top: 6px; }
+      .tabs { display: grid; gap: 4px; }
+      .tabs--4 { grid-template-columns: repeat(4, 1fr); }
+      .tabs--5 { grid-template-columns: repeat(5, 1fr); }
+      .tabs span {
+        height: 34px; display: grid; place-items: center; border-radius: 9px;
+        background: var(--surface); border: 1px solid var(--line);
+        font-size: 10.5px; color: var(--ink-2); white-space: nowrap;
+      }
+      .tabs span.on { background: var(--moss-700); color: #f2f8f3; border-color: transparent; font-weight: 700; }
+      .tabs span.new { border-style: dashed; border-color: var(--dawn-400); color: #8a5518; background: var(--dawn-100); font-weight: 700; }
+      .routes { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+      .route {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+        border: 1px dashed var(--line-2); border-radius: 12px; padding: 8px 10px;
+      }
+      .route b { font-family: var(--mono); font-size: 11px; color: var(--moss-700); }
+      .route span { font-size: 10px; color: var(--ink-3); text-align: right; }
+      .ov-flow { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+      .ov-flow div { display: flex; align-items: baseline; gap: 8px; font-size: 11px; color: var(--ink-2); }
+      .ov-flow b { width: 54px; flex: none; font-size: 11px; color: var(--moss-700); }
+      .ov-flow em { font-style: normal; color: var(--ink-3); font-size: 9.5px; margin-left: auto; }
+      .ov-cost { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .ov-cost span {
+        font-family: var(--mono); font-size: 10px; color: var(--moss-700);
+        background: var(--moss-50); border-radius: 999px; padding: 5px 9px;
+      }
+      .ov-note {
+        margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line-2);
+        font-size: 11px; line-height: 1.7; color: var(--ink-2);
+      }
+      .ov-note b { color: var(--moss-700); }
+      .ov-stat { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .ov-stat div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 6px; text-align: center; }
+      .ov-stat b { display: block; font-size: 17px; font-weight: 750; color: var(--moss-700); font-variant-numeric: tabular-nums; }
+      .ov-stat span { display: block; font-size: 9.5px; color: var(--ink-3); margin-top: 2px; }
+      .ov-keep { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+      .ov-keep-t { font-size: 10px; letter-spacing: 0.16em; color: var(--ink-3); font-weight: 700; }
+      .ov-keep ul { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+      .ov-keep li { position: relative; padding-left: 11px; font-size: 10.5px; color: var(--ink-2); }
+      .ov-keep li::before {
+        content: ''; position: absolute; left: 0; top: 6px; width: 4px; height: 4px;
+        border-radius: 50%; background: var(--moss-300);
+      }
+
+      /* ---------- 底部三卡 ---------- */
+      .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 24px;
+        padding: 26px 26px 22px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; min-height: 330px;
+      }
+      .card-kicker { font-size: 10.5px; letter-spacing: 0.2em; color: var(--ink-3); font-weight: 700; }
+      .card h3 { margin: 9px 0 0; font-size: 26px; font-weight: 750; letter-spacing: -0.02em; color: var(--moss-800); }
+      .card h3 .num { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-right: 8px; vertical-align: 3px; }
+      .card ul { margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+      .card li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+      .card li::before { content: ''; position: absolute; left: 0; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--dawn-400); }
+      .card-foot {
+        margin-top: auto; padding-top: 16px; display: flex; align-items: center; justify-content: space-between;
+        font-size: 11.5px; color: var(--ink-3);
+      }
+      .cost { font-family: var(--mono); font-size: 11px; color: var(--moss-700); background: var(--moss-50); border-radius: 999px; padding: 4px 9px; }
+
+      .footer {
+        margin-top: 44px; display: flex; align-items: center; justify-content: space-between;
+        font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--line-2); padding-top: 20px;
+      }
+      .footer b { color: var(--moss-700); font-weight: 650; }
+      .footer .flow { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-2); }
+      .footer .flow i { font-style: normal; color: var(--dawn-500); font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <div class="board">
+      <header class="top">
+        <div class="brand">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#274d39" />
+            <circle cx="27" cy="13" r="4.2" fill="#e5a457" />
+            <path d="M4 31 L14.5 17.5 L21 25 L26.5 19.5 L36 31 Z" fill="#92b89c" />
+            <path d="M4 31 L14.5 17.5 L21 25 L17.5 31 Z" fill="#bdd6c2" opacity="0.7" />
+          </svg>
+          <div>
+            <div class="brand-name">晓山青</div>
+            <div class="brand-sub">VIRIDIORE</div>
+          </div>
+        </div>
+        <div class="top-right">
+          <span class="pill"><i></i>交互示意图 · 非最终视觉</span>
+          <span class="pill pill--amber"><i></i>导航扩容提案</span>
+        </div>
+      </header>
+
+      <h1 class="title">不是加功能，<em>是把挤在一起的东西拆开</em></h1>
+      <p class="subtitle">
+        现在 4 个 tab 里，首页同时装着判断、排行、问答和回顾，轨迹页同时装着记录、历史、成就和照片墙。
+        这一版把其中三件事拆成独立的页面：<b>山峰</b>（第 5 个 tab）、<b>单山详情</b>、<b>上山中</b>；功能模块仍然是追光 / 轨迹 / 天气。
+      </p>
+
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <span class="sec-kicker">三个新窗口</span>
+        <span class="sec-line"></span>
+        <span class="sec-note">各自回答一个独立的问题</span>
+      </div>
+
+      <div class="stage">
+        <div class="phones">
+          <!-- ① 山峰 -->
+          <div class="phone-wrap">
+            <div class="phone">
+              <div class="statusbar">
+                <span>14:31</span>
+                <span class="sb-right"><span>5G</span><span class="sb-bar"></span></span>
+              </div>
+              <div class="pnav">
+                <span class="pnav-title">山峰</span>
+                <span class="pnav-sub">地图视图 ›</span>
+              </div>
+              <div class="pscreen">
+                <div class="search">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+                  搜山名、标签，或「2 小时」
+                </div>
+                <div class="filter-row">
+                  <span class="fchip is-on">全部</span>
+                  <span class="fchip">云海</span>
+                  <span class="fchip">日出</span>
+                  <span class="fchip">星空</span>
+                  <span class="fchip">亲子</span>
+                </div>
+                <div class="seg"><span class="is-on">榜单</span><span>地图</span></div>
+                <div class="listcap"><b>明天 · 12-18</b><span>13 座 · 按概率</span></div>
+                <div class="mlist">
+                  <div class="mrow">
+                    <span class="mrow__no">1</span>
+                    <span><span class="mrow__name">罗浮山 <i>1296m</i></span><span class="mrow__meta">云海 · 车程 2h10m · 难度 4/5</span></span>
+                    <span class="mrow__score"><b>15%</b><span>机会不大</span></span>
+                  </div>
+                  <div class="mrow">
+                    <span class="mrow__no">2</span>
+                    <span><span class="mrow__name">梧桐山 <i>943m</i></span><span class="mrow__meta">云海 · 车程 1h05m · 难度 3/5</span></span>
+                    <span class="mrow__score"><b>12%</b><span>机会不大</span></span>
+                  </div>
+                  <div class="mrow">
+                    <span class="mrow__no">3</span>
+                    <span><span class="mrow__name">南昆山 <i>1228m</i></span><span class="mrow__meta">星空 · 车程 2h40m · 难度 3/5</span></span>
+                    <span class="mrow__score"><b class="is-low">6%</b><span>不值得专程</span></span>
+                  </div>
+                  <div class="mrow">
+                    <span class="mrow__no">4</span>
+                    <span><span class="mrow__name">七娘山 <i>869m</i></span><span class="mrow__meta">云海 · 车程 1h20m · 难度 4/5</span></span>
+                    <span class="mrow__score"><b class="is-low">6%</b><span>不值得专程</span></span>
+                  </div>
+                  <div class="mrow">
+                    <span class="mrow__no">5</span>
+                    <span><span class="mrow__name">马峦山 <i>590m</i></span><span class="mrow__meta">亲子 · 车程 45m · 难度 2/5</span></span>
+                    <span class="mrow__score"><b class="is-low">4%</b><span>不值得专程</span></span>
+                  </div>
+                  <div class="mrow">
+                    <span class="mrow__no">6</span>
+                    <span><span class="mrow__name">银湖山 <i>380m</i></span><span class="mrow__meta">城市 · 车程 20m · 难度 1/5</span></span>
+                    <span class="mrow__score"><b class="is-low">2%</b><span>别抱期待</span></span>
+                  </div>
+                  <div class="mrow">
+                    <span class="mrow__no">7</span>
+                    <span><span class="mrow__name">塘朗山 <i>432m</i></span><span class="mrow__meta">城市 · 车程 25m · 难度 1/5</span></span>
+                    <span class="mrow__score"><b class="is-low">1%</b><span>别抱期待</span></span>
+                  </div>
+                  <div class="mrow">
+                    <span class="mrow__no">8</span>
+                    <span><span class="mrow__name">阳台山 <i>587m</i></span><span class="mrow__meta">云海 · 车程 40m · 难度 2/5</span></span>
+                    <span class="mrow__score"><b class="is-low">1%</b><span>别抱期待</span></span>
+                  </div>
+                </div>
+                <div class="mhint">概率是「明早看到云海」的机会，不是评分。点一行看这座山本身。</div>
+              </div>
+              <div class="ptab">
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 7.6 8 3.2l5.2 4.4V13H9.9V9.9H6.1V13H2.8z"/></svg><span>首页</span></div>
+                <div class="on"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 13.2 6.4 5.4l2.6 4.2 1.9-2.7 3.3 6.3z"/></svg><span>山峰</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg><span>追光</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.3c2.7 0 2.5-5 5.1-5s2.4 3.5 4.9 3.5"/><circle cx="3.2" cy="12.3" r="1.2"/><circle cx="13.2" cy="10.8" r="1.2"/></svg><span>轨迹</span></div>
+                <div><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.7 12.3a2.8 2.8 0 0 1-.4-5.6 3.9 3.9 0 0 1 7.4 1.1 2.5 2.5 0 0 1-.4 4.5z"/></svg><span>天气</span></div>
+              </div>
+            </div>
+            <div class="cap">
+              <div class="cap-head"><span class="badge-num">1</span><b>山峰</b><span class="tag">第 5 个 tab</span></div>
+              <p>回答「这周末去哪座山」。全量 13 座按概率排序，可按标签与车程筛，榜单 / 地图双视图。<br />首页因此只留「今天的答案」，不再兼任浏览。</p>
+            </div>
+          </div>
+
+          <!-- ② 单山详情 -->
+          <div class="phone-wrap">
+            <div class="phone">
+              <div class="statusbar">
+                <span>09:12</span>
+                <span class="sb-right"><span>4G</span><span class="sb-bar"></span></span>
+              </div>
+              <div class="pnav">
+                <span class="pnav-sub">‹ 山峰</span>
+                <span class="pnav-sub">分享</span>
+              </div>
+              <div class="pscreen">
+                <div class="dhero">
+                  <div class="sun"></div>
+                  <div class="ridge"></div>
+                  <div class="txt">
+                    <div class="nm">梧桐山</div>
+                    <div class="meta">大鹏新区 · 海拔 943 m · 难度 3/5</div>
+                  </div>
+                  <div class="win"><b>12%</b><span>明天 06:57 · 云海</span></div>
+                </div>
+
+                <div class="dstats">
+                  <div class="dstat"><b>760</b><span>爬升 m</span></div>
+                  <div class="dstat"><b>9.6</b><span>路线 km</span></div>
+                  <div class="dstat"><b>6.0</b><span>往返 h</span></div>
+                  <div class="dstat"><b>3</b><span>难度</span></div>
+                </div>
+
+                <div class="dsec">
+                  <div class="dsec__t">明天的依据 <span>6 项</span></div>
+                  <div class="frow"><i class="p">+</i><span><b>逆温</b> 925—850 hPa 盖已形成</span><em>+0.9</em></div>
+                  <div class="frow"><i class="p">+</i><span><b>低云</b> 55%，已成片</span><em>+0.4</em></div>
+                  <div class="frow"><i class="m">−</i><span><b>云顶</b> 高出山顶 191 m</span><em>−1.2</em></div>
+                </div>
+
+                <div class="dsec">
+                  <div class="dsec__t">怎么去</div>
+                  <div class="dgo"><b>自驾</b> · 65 分钟到地质公园登山口</div>
+                  <div class="dgo"><b>公共交通</b> · E11 至大鹏，再换乘打车</div>
+                </div>
+
+                <div class="dsec">
+                  <div class="dsec__t">你去过 <span>最近 12-02</span></div>
+                  <div class="dgo"><b>3 次</b> · 平均 2h48m · 最快 2h31m</div>
+                </div>
+
+                <div class="dact">
+                  <div class="g">上山</div>
+                  <div class="p">看七天窗口</div>
+                </div>
+              </div>
+            </div>
+            <div class="cap">
+              <div class="cap-head"><span class="badge-num">2</span><b>单山详情</b><span class="tag">上下文页</span></div>
+              <p>回答「这座山到底是什么样」。海拔、路线、登山口、你去过几次、明天的依据，都在一页里。<br />点山名就进来，不再只是悄悄切换当前页的数据。</p>
+            </div>
+          </div>
+
+          <!-- ③ 上山中 -->
+          <div class="phone-wrap">
+            <div class="phone phone--dark">
+              <div class="statusbar">
+                <span>14:31</span>
+                <span class="sb-right"><span>离线</span><span class="sb-bar"></span></span>
+              </div>
+              <div class="pscreen" style="padding-top: 6px">
+                <div class="h-top">
+                  <span class="h-exit">‹ 退出（不停止记录）</span>
+                  <span class="h-badge">记录中 · 14:02 预报</span>
+                </div>
+                <div class="h-hero">
+                  <div class="h-place">梧桐山 · 东南坡 · 612 m</div>
+                  <div class="h-num"><b>3<i>h</i>12<i>m</i></b><span>距日落</span></div>
+                  <div class="h-sub">预计 16:50 下撤 · 日落前 53 分钟</div>
+                  <svg class="h-arc" width="318" height="46" viewBox="0 0 318 46" fill="none" aria-hidden="true">
+                    <path d="M2 42 C 80 4, 238 4, 316 42" stroke="rgba(246,220,184,0.32)" stroke-width="1.4" stroke-dasharray="4 5" />
+                    <path d="M2 42 C 80 4, 238 4, 316 42" stroke="#f7d0a1" stroke-width="2.4" stroke-dasharray="120 400" />
+                    <circle cx="150" cy="12" r="5" fill="#ffd9a3" />
+                    <circle cx="150" cy="12" r="10" fill="#ffd9a3" opacity="0.22" />
+                  </svg>
+                </div>
+
+                <div class="h-stats">
+                  <div class="dstat"><b>3.8</b><span>公里</span></div>
+                  <div class="dstat"><b>412</b><span>爬升 m</span></div>
+                  <div class="dstat"><b>1:46</b><span>用时</span></div>
+                  <div class="dstat"><b>612</b><span>海拔 m</span></div>
+                </div>
+
+                <div class="h-map">
+                  <svg viewBox="0 0 354 132" preserveAspectRatio="none" aria-hidden="true">
+                    <g stroke="rgba(146,184,156,0.18)" stroke-width="1" fill="none">
+                      <path d="M-20 100 C 60 76, 120 118, 210 92 S 330 76, 380 96" />
+                      <path d="M-20 82 C 70 56, 130 98, 220 72 S 330 56, 380 74" />
+                    </g>
+                    <path d="M56 106 C 98 94, 118 72, 156 66 S 214 58, 246 40" stroke="#d1713a" stroke-width="3" fill="none" stroke-linecap="round" />
+                    <path d="M56 106 C 98 94, 118 72, 156 66" stroke="#78b892" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.85" />
+                    <circle cx="56" cy="106" r="4.5" fill="#78b892" stroke="#0c1411" stroke-width="2" />
+                    <circle cx="246" cy="40" r="5" fill="#d1713a" stroke="#0c1411" stroke-width="2" />
+                  </svg>
+                </div>
+
+                <div class="h-safety">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" style="flex:none;margin-top:1px"><path d="M8 2.2 14 13H2z"/><path d="M8 6.2v3.1" stroke-linecap="round"/><circle cx="8" cy="11.2" r="0.6" fill="currentColor" stroke="none"/></svg>
+                  <span><b>16:50 必须开始下撤。</b>山脊风大，下撤比上山多留 30 分钟；已把位置分享给 1 位联系人。</span>
+                </div>
+
+                <div class="h-gps">
+                  <span class="dot"></span>
+                  <span>GPS ±8m</span><span>·</span><span>12 颗卫星</span><span>·</span><span>电量 68%</span>
+                  <span class="right">屏幕常亮</span>
+                </div>
+
+                <div class="h-btns">
+                  <div class="h-main">报平安 · 复制位置与时间</div>
+                  <div class="h-ghost">结束并保存</div>
+                </div>
+              </div>
+            </div>
+            <div class="cap">
+              <div class="cap-head"><span class="badge-num">3</span><b>上山中</b><span class="tag tag--amber">上下文页</span></div>
+              <p>回答「我现在安全吗」。全屏大字、常亮、离线、报平安，只在记录时出现，不占 tab。<br />退出页面不停止记录，回来还是这一屏。</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="overview">
+          <div class="ov-head">导航结构</div>
+          <div class="ov-sub">5 个 tab + 3 个上下文页 + 1 个设置</div>
+
+          <div class="navmap">
+            <div class="navmap__label">现在</div>
+            <div class="tabs tabs--4">
+              <span>首页</span><span>追光</span><span>轨迹</span><span>天气</span>
+            </div>
+            <div class="navmap__label">提案</div>
+            <div class="tabs tabs--5">
+              <span>首页</span><span class="new on">山峰</span><span>追光</span><span>轨迹</span><span>天气</span>
+            </div>
+          </div>
+
+          <div class="routes">
+            <div class="route"><b>#/mountains</b><span>第 5 个 tab</span></div>
+            <div class="route"><b>#/mountain/:id</b><span>点任意山名进入</span></div>
+            <div class="route"><b>#/hike</b><span>开始记录 / 明早出发</span></div>
+            <div class="route"><b>#/offline</b><span>设置 → 离线包</span></div>
+          </div>
+
+          <div class="ov-flow">
+            <div><b>首页</b>今天的答案<em>已存在</em></div>
+            <div><b>山峰</b>这周末去哪<em>新 tab</em></div>
+            <div><b>详情</b>这座山是什么<em>新页面</em></div>
+            <div><b>追光</b>明早行不行<em>已存在</em></div>
+            <div><b>上山中</b>现在安全吗<em>新页面</em></div>
+            <div><b>轨迹</b>我走过了什么<em>已存在</em></div>
+          </div>
+
+          <div class="ov-stat">
+            <div><b>5</b><span>底栏入口</span></div>
+            <div><b>3</b><span>上下文页</span></div>
+            <div><b>0</b><span>新增模块</span></div>
+          </div>
+
+          <div class="ov-cost">
+            <span>山峰 1.5d</span><span>详情 2d</span><span>上山中 2.5d</span><span>离线包 2d</span>
+          </div>
+
+          <div class="ov-note">
+            <b>上下文页不占 tab：</b>内容在哪，入口就在哪——点山名进详情，点「开始记录」进上山中。<br />
+            <b>空态也有真内容：</b>山峰页 13 座、详情页每座 8 个字段、上山中只在记录时出现，没有一页是空壳。
+          </div>
+
+          <div class="ov-keep">
+            <div class="ov-keep-t">这一版不动</div>
+            <ul>
+              <li>追光模型与概率口径</li>
+              <li>数据仍然全部留在本机</li>
+              <li>首页仍然只回答「今天值不值得去」</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <span class="sec-kicker">为什么是这三个</span>
+        <span class="sec-line"></span>
+        <span class="sec-note">各自独立回答一个问题</span>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-kicker">SCREEN 01 · TAB</div>
+          <h3><span class="num">01</span>山峰</h3>
+          <ul>
+            <li>13 座山按「明早概率」排序，可按标签 / 难度 / 车程筛</li>
+            <li>榜单与地图双视图，地图上直接看哪片山在起云</li>
+            <li>首页只留今天的答案，浏览与比较搬到这一页</li>
+          </ul>
+          <div class="card-foot"><span>把首页的 Top3 展开成可以逛的页面</span><span class="cost">1.5 天</span></div>
+        </div>
+        <div class="card">
+          <div class="card-kicker">SCREEN 02 · CONTEXT</div>
+          <h3><span class="num">02</span>单山详情</h3>
+          <ul>
+            <li>海拔、路线、登山口、交通，一座山的完整档案</li>
+            <li>「你去过几次、最快多少」——来自本机真实轨迹</li>
+            <li>明天的依据与入口：看七天窗口 / 开始上山</li>
+          </ul>
+          <div class="card-foot"><span>点山名不再只是切换数据</span><span class="cost">2 天</span></div>
+        </div>
+        <div class="card">
+          <div class="card-kicker">SCREEN 03 · CONTEXT</div>
+          <h3><span class="num">03</span>上山中</h3>
+          <ul>
+            <li>全屏大字、屏幕常亮、离线预报，专为山上设计</li>
+            <li>天黑倒计时 + 必须下撤的时间，写在最显眼处</li>
+            <li>只在记录时出现；退出页面不停止记录</li>
+          </ul>
+          <div class="card-foot"><span>把「上山那 6 小时」真正补上</span><span class="cost">2.5 天</span></div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <div class="flow">
+          首页 <i>→</i> 山峰 <i>→</i> 单山详情 <i>→</i> 追光 <i>→</i> 上山中 <i>→</i> 轨迹
+          <span style="color: var(--ink-3); margin-left: 10px">一条完整的周末路线，每一步都有页面接住</span>
+        </div>
+        <div>预计新增 3 个页面 + 1 个子页 · 约 6 人日（含空态、错误态与测试）</div>
+        <div>晓山青 Viridiore · 导航扩容提案</div>
+      </footer>
+    </div>
+  </body>
+</html>

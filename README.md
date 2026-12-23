@@ -4,7 +4,7 @@
 
 四端同源（浏览器 PWA / Windows / Android / iOS）。
 
-![version](https://img.shields.io/badge/version-2.6.11-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
+![version](https://img.shields.io/badge/version-2.6.13-5c946e) ![license](https://img.shields.io/badge/license-MIT-e9a95e) ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20PWA%20%7C%20Android%20%7C%20iOS-0a1710)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/xxx1-sg/Viridiore/main/docs/screenshots/cover.png" alt="晓山青 Viridiore" width="720" />
@@ -132,9 +132,12 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # 产出 dist/
 npm run preview    # 预览构建产物
+npm test                 # 218 个 Node 单测（CI 同款，Node 22+）
+npm run test:no-isolation # 关闭子进程隔离，适合受限环境；仅 Node 24+
+npm run test:e2e         # 8 条 Playwright 冒烟 / 可访问性测试（需先 build；首次 npx playwright install chromium）
 ```
 
-要求 Node 18+。
+要求 Node 22.19+（Wrangler 4 的最低要求；Electron 45 最低 22.12；`.nvmrc` 固定在 22）。
 
 ---
 
@@ -148,10 +151,25 @@ npm run preview    # 预览构建产物
 
 2024 年之后注册的和风账号都会分配一个**专属 API Host**（形如 `https://abcdefg.re.qweatherapi.com`），旧公共域名 `devapi.qweather.com` 对新账号一律返回 `403 Invalid Host`。Host 在控制台「项目管理 → 打开项目」页顶部，复制过来时不用管有没有 `https://`，程序会自己补。
 
-**方式 A：App 内填写（推荐）**
+**方式 A：自建代理（推荐，Key 不落到客户端）**
+
+把 Key 放在 Cloudflare Worker 里，客户端只拿到代理地址。完整步骤见 [`worker/README.md`](worker/README.md)，概括起来三步：
+
+```bash
+cd worker && npm install && npx wrangler login
+npx wrangler secret put QWEATHER_KEY    # Key 只进 secret，不进仓库
+npx wrangler deploy                     # 记下输出的 https://*.workers.dev 地址
+```
+
+把地址写进 `.env` 的 `VITE_QWEATHER_PROXY`，再 `npm run build`。之后安装包被解包也扒不到 Key，换 Key 只改 Worker、不用重新发版，设置页会自动隐藏 Key / Host 输入框。
+
+代理只放行 App 真正用到的 8 个接口（预报、指数、日出日落、空气质量、预警、城市搜索），带白名单、来源校验和响应缓存；Key 由 Worker 注入，缓存键里不含 Key。
+
+**方式 B：App 内填写（最省事，适合自用）**
+
 进入「设置 → 和风天气」，粘贴 Key 与 Host，点「测试连接」。两个值只保存在本机 `localStorage`，优先级最高，换机器才需要重填。
 
-**方式 B：构建时注入**
+**方式 C：构建时注入（只在自己机器上用）**
 
 ```bash
 cp .env.example .env
@@ -159,9 +177,31 @@ cp .env.example .env
 npm run build
 ```
 
-> **安全提醒**：前端打包产物里的 Key 一定会被扒出来，**装到别人机器上的安装包尤其如此**——拿到 exe 的人解包就能看到。`.env` 已在 `.gitignore` 中，但真要分发，请到和风控制台设置**域名白名单**并开启**用量告警**，或者把请求转发到你自己的服务端。公开发布的安装包建议不内置 Key，让使用者自己填。
+> **安全提醒**：方式 B / C 的 Key 一定会被打进产物，**装到别人机器上的安装包尤其如此**——拿到 exe 的人解包就能看到。要对外分发，请走**方式 A（代理）**；退而求其次也得在和风控制台设置**域名白名单**并开启**用量告警**。
 
 不填 Key 不影响追光和天气——追光的逆温判据本来就依赖 Open-Meteo 的气压层数据，和风给不了。
+
+### 自建后台（可选）
+
+`worker/` 里那个 Worker 除了做代理，还能当后台用：
+
+- **山峰数据**从源码搬进 D1，在 `/admin` 页面增删改，App 启动时拉取（拉不到就用内置数据，山区没信号照常可用）
+- **匿名反馈样本**可在设置页手动上传，后台看板显示命中率与 Brier 分数
+- **轨迹云同步**：设置页启用后拿到一个恢复码，换设备粘过去即可取回；可轮换恢复码、注销账号并删除云端轨迹。本地始终是主库，按修改时间做后写覆盖，删掉的轨迹也会在别的设备上一起消失。轨迹坐标在服务端明文可见
+- 部署步骤见 [`worker/README.md`](worker/README.md)
+
+接上它需要两个环境变量，通常填同一个 Worker 地址：
+
+```bash
+VITE_QWEATHER_PROXY=https://<worker 地址>   # 和风走代理，Key 不进客户端
+VITE_API_BASE=https://<worker 地址>         # 启用后台：远端山峰 + 样本上传
+```
+
+**两个都留空时，行为和没有后台时完全一致**：照样离线可用，照样只读内置山峰表。
+
+> 后台不要求账号，也不采集设备号。只有你在设置页主动启用「云同步」后，
+> 才会创建匿名恢复码并上传轨迹（轨迹坐标以明文保存在你的 Worker 的 D1，服务端可见）；
+> 反馈样本仍按 `src/services/feedback.js` 的匿名白名单手动上传，服务端会再丢弃一次多余字段。
 
 > 如果所在网络连不上 Open-Meteo，应用不会退化成假数据，而是显示"取数失败"和重试按钮。
 
@@ -181,12 +221,14 @@ npm run desktop:build
 - `XiaoShanQing-<version>-x64.exe` —— 单文件绿色版，双击即用
 
 > 构建脚本设了 `signAndEditExecutable: false`，改由 `scripts/after-pack.cjs` 在打包后直接调用 `rcedit-x64.exe` 写图标与版本信息。原因：electron-builder 内置流程要下载含 macOS 符号链接的 `winCodeSign` 资源包，在无符号链接权限的 Windows 上必然失败。这样改完无需网络镜像，纯离线可重复构建。
+>
+> 代码签名、Android 正式签名和 iOS 发布步骤统一见 [`docs/发布与签名.md`](docs/发布与签名.md)。未配置证书时仍可正常产出未签名安装包。
 
 ### 应用内更新
 
 - **桌面（Windows）**：内置 `electron-updater`，从 **GitHub Releases** 的 `latest.yml` 检查更新——发现新版本后台下载，完成后弹「重启安装」。仅 **NSIS 安装版** 支持自动更新；**Portable 绿色版不支持**（需手动下载覆盖）。发版时 `.github/workflows/release.yml` 会把 `latest.yml` 与 `*.blockmap` 一并上传。
 - **手机**：iOS 不允许 App 绕过 App Store 自更新原生，**只能热更新网页层或上架商店**；Android / 通用在这里用「**应用内检查更新 + 一键去下载**」（源为仓库最新 Release）。设置页「更新 → 检查更新」可手动触发，启动时也会静默检查一次（点「稍后」会记住该版本不再打扰）。
-- **未签名提醒**：安装包无代码签名，首次安装 / 更新时 Windows SmartScreen 会提示「未知发布者」，选「仍要运行」即可。
+- **未签名提醒**：没有配置 `WINDOWS_CSC_LINK` 时，安装包无代码签名，首次安装 / 更新时 Windows SmartScreen 会提示「未知发布者」，选「仍要运行」即可；配置后发布工作流会自动签名。
 - **（可选）手机静默热更新（Capgo，已接好骨架）**：Android + iOS 都能在应用内**静默更新网页层**（JS/CSS/HTML）；原生/插件/权限变更仍需重新发版。
 
   ```bash
@@ -199,8 +241,8 @@ npm run desktop:build
 
   ```bash
   npm run build
-  cd dist && zip -r "../site/ota/bundle-2.6.11.zip" . && cd ..
-  node scripts/live-update/manifest.mjs --version 2.6.11 --zip site/ota/bundle-2.6.11.zip
+  cd dist && zip -r "../site/ota/bundle-2.6.13.zip" . && cd ..
+  node scripts/live-update/manifest.mjs --version 2.6.13 --zip site/ota/bundle-2.6.13.zip
   # 提交 site/ota/；Pages 会发布 https://xxx1-sg.github.io/Viridiore/ota/updates.json
   ```
 
@@ -210,7 +252,7 @@ npm run desktop:build
 
 ### Android
 
-不想自己编译，可直接下载预编译 APK（debug 签名，安装前允许「未知来源」即可）：见 [Release v2.5.0-android](https://github.com/xxx1-sg/Viridiore/releases/tag/v2.5.0-android)。自己出包则需要装有 Android Studio 的机器：
+不想自己编译，可直接下载预编译 APK（debug 签名，安装前允许「未知来源」即可）：见 [Release v2.5.0-android](https://github.com/xxx1-sg/Viridiore/releases/tag/v2.5.0-android)。正式签名包用 `android-release` 工作流，步骤见 [`docs/发布与签名.md`](docs/发布与签名.md)。自己出包则需要装有 Android Studio 的机器：
 
 > 仓库里提交的 `android/app/src/main/assets/public` 与 `ios/App/App/public` 只是旧构建快照。打包前务必先 `npm run mobile:sync`（已包含 `npm run build`），否则会把旧网页打进原生包。
 
@@ -232,7 +274,7 @@ npx cap sync ios
 npx cap open ios
 ```
 
-在 Xcode 里设置 Team 与 Bundle Identifier，然后真机运行或 `Product → Archive`。`Info.plist` 里的定位用途描述已经写好，缺了会被审核拒绝。
+在 Xcode 里设置 Team 与 Bundle Identifier，然后真机运行或 `Product → Archive`。`Info.plist` 里的定位用途描述已经写好，缺了会被审核拒绝。签名与发布步骤见 [`docs/发布与签名.md`](docs/发布与签名.md)。
 
 ### PWA
 
@@ -296,7 +338,7 @@ site/                       官网（纯静态，独立于应用构建）
 └─ download/                Windows 安装包副本（已 gitignore）
 ```
 
-规模：`src/` 下 55 个 JS 文件约 1.19 万行，CSS 约 3,200 行。运行时依赖只有 3 个 Capacitor 包；构建依赖 4 个（Vite / Electron / electron-builder / Capacitor CLI）。
+规模：`src/` 下 64 个 JS 文件约 1.43 万行，CSS 约 3,500 行。运行时依赖只有 3 个（Capacitor 本地通知 / Capgo Updater / electron-updater）；构建与测试工具链 5 个（Vite / Electron / electron-builder / Capacitor CLI / Playwright）。
 
 ### 官网的发布方式
 
@@ -319,7 +361,7 @@ python -m http.server -d site              # 或 npx serve site
 
 ## 七、数据与存储
 
-全部数据在本机，没有账号，没有同步。
+**默认**全部数据在本机，没有账号，没有同步。只有主动启用可选的云同步后，才会创建匿名恢复码，把轨迹上传到你自己部署的 Worker；本地始终是主库，服务端可见轨迹内容，启用前请确认这一点。
 
 IndexedDB `mossy-dawn`（v2）：
 
@@ -330,7 +372,7 @@ IndexedDB `mossy-dawn`（v2）：
 | `cache` | 天气缓存，带 TTL |
 | ~~`roadbooks` / `gear` / `contacts` / `pressure`~~ | 下架模块遗留，v2.4.2 起数据库升级到 v3 时已删除 |
 
-偏好存在 `localStorage['mossy.prefs']`，API 配置存在 `localStorage['mossy.config']`。
+偏好存在 `localStorage['mossy.prefs']`，API 配置存在 `localStorage['mossy.config']`；可选云同步的账号凭证存在 `localStorage['mossy.account']`（只在本机，不上传）。`localStorage['mossy.diagnostics']` 保存最近 300 条本机诊断事件（类型、成功 / 失败、耗时、错误摘要），不上传，可在设置页查看或清空。
 
 「设置 → 导出全部数据」可以把轨迹、反馈样本和偏好导成 JSON。
 
@@ -378,13 +420,31 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 - **决策层只认 10 类标签**（日出/日落/云海/星空/海景/溪谷/城市/夜爬/越野跑/重装）。山峰数据集里没有停车场、门票、水源字段，所以不会假装能按这些条件筛选——问到了会直说"暂未收录"。
 - **出行方案不含实时交通**：距离与耗时是从坐标估算的参考值，公交 / 地铁只给站点与换乘方式，不提供班次、票价与实时路况；出行前请以导航与官方信息为准。
 - **叙事层是模板**，不是生成式。想更好看需要接大模型，但那样会引入"编造细节"的风险，暂不做。
-- **Windows 安装包没有代码签名**，首次运行会被 SmartScreen 提示"未知发布者"。要消除需要购买代码签名证书。
+- **Windows 安装包默认没有代码签名**，首次运行会被 SmartScreen 提示"未知发布者"。配好 `WINDOWS_CSC_LINK` / `WINDOWS_CSC_KEY_PASSWORD` 后发布工作流会自动签名；证书与发布检查见 [`docs/发布与签名.md`](docs/发布与签名.md)。
 - **模型已有再分析回测，但仍有未关闭的硬伤**：3197 条 ERA5 对账（27 天、仅 2026-11 一个月）显示总账 Brier 0.125、云海排序能力 AUC 0.766（v2.4.1+ 口径）。校准参数已按版本分桶重估，但**校准仍只覆盖单月**（`calibrate.mjs` 在月份 < 3 时拒绝写盘，台账带 `monthsGuard`），**逆温维度从未被验证**（ERA5 归档不提供 850/925 hPa 温度，实测全 null，记 `unvalidated: ["inv"]`）。`v2.6.11` 起星空夜间窗口改为连续窗口（`RULE_VERSION 3`），旧星空样本被排除，**星空校准参数当前标记 `stale`、沿用上一版**，待重新对账后重估。详见 [docs/AI模型与回测.md](docs/AI模型与回测.md)。
 - **用户打卡靠手动收件箱汇总**，没有自动上报。愿意贡献的用户导出 JSON、再手动 `npm run ledger:feedback` 合并；样本量取决于有多少人愿意发来，这一点没有捷径。
+- **云同步不是端到端加密**：启用后轨迹坐标与名称以应用层明文存入你的 Worker 的 D1，服务端可见；恢复码是唯一凭证，丢了找不回。设置页提供恢复码轮换和注销云端数据，详见 [`docs/发布与签名.md`](docs/发布与签名.md)。
 
 ---
 
 ## 九、更新日志
+
+### v2.6.13（云同步、运行诊断与工程化）
+
+- **自建 Worker 增加匿名账号与轨迹云同步**：恢复码可轮换、账号可注销并删除云端轨迹；本地仍是主库，同步需在设置页主动启用
+- **设置页新增本机运行诊断**：最近 24h 天气取数成功率、缓存命中、启动耗时、更新失败与错误摘要，只存本机、不上传，可复制摘要或清空
+- **发布链路统一**：版本只取自 `package.json`，发布工作流自动解析 tag / 发布说明；新增版本一致性检查、Worker lockfile 与手动部署工作流
+- **质量护栏**：8 条 Playwright 冒烟 / 可访问性测试、Dependabot / CodeQL、CI 升级 Node 22；Electron 升级到 45
+- **签名与分发**：Windows / Android 条件化签名配置、Android 正式包工作流与发布检查清单，见 [`docs/发布与签名.md`](docs/发布与签名.md)
+- **隐私说明**：新增 [`PRIVACY.md`](PRIVACY.md)，写清默认本机、云同步明文边界、诊断与删除路径
+
+### v2.6.12（把窗口补成一次完整出行）
+
+- **新增山峰 tab**：12 座山按当天概率排序；云海 / 日出 / 星空切换；支持搜山名、标签；榜单 / 地图双视图，地图标记按概率着色
+- **新增单山详情**：概率与「明天的依据」、海拔 / 爬升 / 路线 / 参考用时 / 难度、登山口 / 自驾 / 停车 / 门票 / 水源 / 厕所、你去过几次
+- **新增上山中**：沉浸式全屏，距日落倒计时、必须下撤时间、GPS 精度与点数、报平安、结束并保存回到轨迹页
+- **新增离线包**：按山下载瓦片与预报快照，写进 Service Worker 的 `mossy-tiles` 缓存；支持更新 / 删除与容量估算
+- **修复 CSP 与轨迹会话**：放行瓦片域名，轨迹改为全局会话，详情页底栏高亮归属「山峰」tab
 
 ### v2.6.11（修复与可信度）
 
@@ -401,14 +461,14 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 
 - **追光提醒**：设置页可开启，明早有好窗口时提前一晚提醒。Android / iOS 原生端已接入 `@capacitor/local-notifications`，**App 关闭也能按时提醒**（需在原生工程执行 `npx cap sync` 打包）；浏览器 / 桌面端退化为 Web 通知，仅在应用打开或后台存活时生效
 - **分钟级降水**：天气页新增「未来 2 小时降水」，取 Open-Meteo 的 15 分钟一档；地区不支持时按逐小时近似
-- **数据导入 / 恢复**：与「导出全部数据」配套的「导入 / 恢复备份」，换机、误删可找回（账号云同步需后端，列为后续项）
+- **数据导入 / 恢复**：与「导出全部数据」配套的「导入 / 恢复备份」，换机、误删可找回（账号云同步需后端，v2.6.13 起已落地）
 - **自定义山峰 + 就近推荐**：可添加自己的山头，并按当前位置推荐最近的山
 - **昨日打卡 + 成就 + 照片墙**：次日主动询问「去看了吗」并写入反馈；成就由真实轨迹 / 反馈推导；照片只存本机
 - **离线地图**：浏览过的瓦片由 Service Worker 缓存，无信号时可显示已缓存区域；轨迹页可「缓存当前视野」
 - **上山计划分享卡**：追光页可生成一张「哪座山 / 几点出发 / 多大几率」的分享图
 - **登山口信息**：出行页展示停车 / 门票 / 水源 / 厕所（人工整理，未收录的明确写「暂无」）
 
-> 说明：原生端的追光提醒已落地（Capacitor 本地通知）；账号云同步、服务端 Web Push、雷达瓦片、系统桌面小组件仍依赖服务端 / 原生能力，未落地，已在对应位置标注为后续项。
+> 说明：原生端的追光提醒已落地（Capacitor 本地通知）；账号云同步已在 v2.6.13 落地（可选，需自建 Worker）；服务端 Web Push、雷达瓦片、系统桌面小组件仍依赖服务端 / 原生能力，未落地，已在对应位置标注为后续项。
 
 ### v2.6.9
 
@@ -509,5 +569,7 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 ## 许可
 
 MIT（见 [LICENSE](LICENSE)）。山峰坐标与路线数据仅供参考，出行前请以官方信息为准。
+
+数据处理的实现说明见 [PRIVACY.md](PRIVACY.md)。
 
 无痕山林：只带走照片，只留下脚印。
