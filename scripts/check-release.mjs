@@ -25,8 +25,12 @@ if (!readme.includes(`version-${version}-`)) {
   errors.push(`README 顶部版本徽章不是 ${version}`);
 }
 
-const changelogRe = new RegExp(`^###\\s+v?${version.replace(/\./g, '\\.')}\\b`, 'm');
-if (!changelogRe.test(readme)) {
+const lines = readme.split(/\r?\n/);
+const start = lines.findIndex((line) => {
+  const m = line.match(/^###\s+(?:v)?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/);
+  return m && m[1] === version;
+});
+if (start < 0) {
   errors.push(`README 更新日志缺少 ### v${version} 小节`);
 }
 
@@ -54,8 +58,6 @@ if (!iosCodes.length || iosCodes.some((n) => n !== expectedCode))
   errors.push(`iOS CURRENT_PROJECT_VERSION 应为 ${expectedCode}`);
 
 // 发布说明是发布工作流真正上传的正文，顺手验证它确实能取出内容。
-const lines = readme.split(/\r?\n/);
-const start = lines.findIndex((line) => changelogRe.test(line));
 if (start >= 0) {
   let bodyLines = 0;
   for (let i = start + 1; i < lines.length; i += 1) {
