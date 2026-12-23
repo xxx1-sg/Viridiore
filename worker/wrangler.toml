@@ -1,0 +1,58 @@
+# 晓山青 · 服务端
+#
+# 一个 Worker 同时承担三件事：
+#   /v7/* 等   → 和风天气代理（把 API Key 留在服务端）
+#   /api/*     → 业务 API（山峰、匿名反馈）
+#   /admin     → 后台页面
+#
+# 部署：
+#   cd worker && npm install
+#   npx wrangler login
+#   npx wrangler d1 create viridiore          # 把返回的 database_id 填到下面对应位置
+#   npx wrangler d1 execute viridiore --remote --file=./migrations/0001_init.sql
+#   node scripts/import-mountains.mjs
+#   npx wrangler d1 execute viridiore --remote --file=./migrations/0002_seed_mountains.sql
+#   npx wrangler secret put QWEATHER_KEY      # 和风 Key
+#   npx wrangler secret put ADMIN_TOKEN        # 后台口令，自己定一个长随机串
+#   npm run deploy
+
+name = "viridiore-qweather"
+main = "src/app.js"
+compatibility_date = "2025-01-01"
+
+workers_dev = true
+
+[vars]
+# ---- 和风天气代理 ----
+# 和风控制台「项目管理 → 打开项目」里复制的 API Host，形如：
+#   https://abcdefg.re.qweatherapi.com
+# 注意「凭据 ID」不是 Host，填错会返回 403 Invalid Host。
+QWEATHER_HOST = "https://k86r72em88.re.qweatherapi.com"
+
+# 老账号需要独立的 GeoAPI 域名时才填；新账号留空，
+# Worker 会自动用 ${QWEATHER_HOST}/geo/v2/city/lookup。
+QWEATHER_GEO_HOST = ""
+
+# 额外放行的来源，逗号分隔。默认已包含 GitHub Pages、app://bundle、
+# Capacitor 的 https://localhost 和本地 Vite dev server。
+# ALLOWED_ORIGINS = "https://你的自定义域名"
+
+# ---- 数据库 ----
+# database_id 必须换成 `wrangler d1 create viridiore` 输出的那个 UUID。
+# 保留占位符的话部署会直接报错——这是故意的，免得连到一个不存在的库还以为配对了。
+[[d1_databases]]
+binding = "DB"
+database_name = "viridiore"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# 绑定自定义域名（国内访问 workers.dev 不稳，建议绑）：
+# routes = [
+#   { pattern = "qy.你的域名.com", custom_domain = true }
+# ]
+#
+# 注意：绑了自定义域名后，前端 index.html 和 desktop/main.cjs 的 CSP
+# 里要加上这个域名，否则桌面端 / 网页端会被 CSP 拦掉。
+#
+# 后台口令走 secret（ADMIN_TOKEN），不写在 [vars] 里：
+# 漏配时后台接口整体返回 503，而不是"没配等于不设防"。

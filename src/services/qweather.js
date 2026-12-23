@@ -2,6 +2,12 @@
  * 和风天气 API 客户端
  * 文档：https://dev.qweather.com/docs/api/
  * 免费版需使用控制台分配的个人 API Host（形如 https://xxxx.re.qweatherapi.com）
+ *
+ * 两种接入方式，二选一：
+ *   A. **走代理（推荐）**：配置 `qweather.proxy` 指向 worker/ 部署出来的 Worker。
+ *      Key 存在服务端，客户端不持有任何凭据，安装包被解包也扒不到。
+ *   B. **直连**：在设置页填 Key + Host。方便、零运维，但 Key 会进打包产物。
+ *   两种方式的调用代码完全一样，分叉只在 resolveTarget() 一处。
  */
 import { config } from '../config.js';
 import { aqiCategory } from './aqi.js';
@@ -24,15 +30,47 @@ function buildUrl(host, path, params) {
   return url.toString();
 }
 
-async function request(host, path, params) {
+/** 代理地址（设置/环境里填的），空串表示直连 */
+function proxyBase() {
+  return normalizeHost(config.get('qweather.proxy'));
+}
+
+/**
+ * 决定这次请求打到哪：
+ *   配了代理 → `${proxy}${path}`，**不带 Key**（Key 在 Worker 的 secret 里）
+ *   没配代理 → 直连和风，沿用 host + ?key=
+ * 代理模式下 hostOverride 一律忽略——上游 Host 由 Worker 决定，
+ * 这样换 Key、换 Host、修 403 都不用重新发版。
+ */
+function resolveTarget(path, params, hostOverride) {
+  const proxy = proxyBase();
+  if (proxy) return buildUrl(proxy, path, params);
+
   const key = config.get('qweather.key');
   if (!key) throw new WeatherError('未配置和风天气 Key', 'NO_KEY');
+  return buildUrl(hostOverride || apiHost(), path, { ...params, key });
+}
 
+/*
+ * 这几个错误历来是"你填错了 Key/Host"，但现在配置在服务端，
+ * 原提示会把人引到设置页白忙一场，代理模式下补一句指向 Worker。
+ */
+const SERVER_SIDE_CODES = ['INVALID_HOST', 'BAD_KEY', 'NO_KEY', 'DEPRECATED'];
+
+function withProxyHint(err) {
+  if (!proxyBase() || !SERVER_SIDE_CODES.includes(err.code)) return err;
+  return new WeatherError(
+    `${err.message}（当前走代理服务，请检查 Worker 的 QWEATHER_HOST / QWEATHER_KEY，而不是在本页填写）`,
+    err.code
+  );
+}
+
+async function request(path, params, hostOverride) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT);
 
   try {
-    const res = await fetch(buildUrl(host, path, { ...params, key }), {
+    const res = await fetch(resolveTarget(path, params, hostOverride), {
       signal: controller.signal,
       headers: { Accept: 'application/json' }
     });
@@ -87,7 +125,7 @@ async function request(host, path, params) {
     return data;
   } catch (err) {
     if (err.name === 'AbortError') throw new WeatherError('请求超时', 'TIMEOUT');
-    if (err instanceof WeatherError) throw err;
+    if (err instanceof WeatherError) throw withProxyHint(err);
     throw new WeatherError(err.message || '网络错误', 'NETWORK');
   } finally {
     clearTimeout(timer);
@@ -210,44 +248,39 @@ export function normalizeWarnings(data) {
 }
 
 export const qweather = {
-  now: (lon, lat) =>
-    request(apiHost(), '/v7/weather/now', { location: `${lon},${lat}`, lang: 'zh' }),
-  hourly24: (lon, lat) =>
-    request(apiHost(), '/v7/weather/24h', { location: `${lon},${lat}`, lang: 'zh' }),
-  daily7: (lon, lat) =>
-    request(apiHost(), '/v7/weather/7d', { location: `${lon},${lat}`, lang: 'zh' }),
+  now: (lon, lat) => request('/v7/weather/now', { location: `${lon},${lat}`, lang: 'zh' }),
+  hourly24: (lon, lat) => request('/v7/weather/24h', { location: `${lon},${lat}`, lang: 'zh' }),
+  daily7: (lon, lat) => request('/v7/weather/7d', { location: `${lon},${lat}`, lang: 'zh' }),
 
   /** 空气质量：国控站实测，返回已归一化的对象（失败时为 null） */
   async air(lat, lon) {
-    const data = await request(
-      apiHost(),
-      `/airquality/v1/current/${lat.toFixed(4)}/${lon.toFixed(4)}`,
-      {
-        lang: 'zh'
-      }
-    );
+    const data = await request(`/airquality/v1/current/${lat.toFixed(4)}/${lon.toFixed(4)}`, {
+      lang: 'zh'
+    });
     return normalizeAir(data);
   },
 
   /** 气象预警：新版 weatheralert/v1，无预警时 alerts 为空数组 */
   async warnings(lat, lon) {
-    const data = await request(
-      apiHost(),
-      `/weatheralert/v1/current/${lat.toFixed(4)}/${lon.toFixed(4)}`,
-      {
-        lang: 'zh'
-      }
-    );
+    const data = await request(`/weatheralert/v1/current/${lat.toFixed(4)}/${lon.toFixed(4)}`, {
+      lang: 'zh'
+    });
     return { warning: normalizeWarnings(data) };
   },
 
   indices: (lon, lat) =>
-    request(apiHost(), '/v7/indices/1d', { location: `${lon},${lat}`, type: '0', lang: 'zh' }),
+    request('/v7/indices/1d', { location: `${lon},${lat}`, type: '0', lang: 'zh' }),
   sun: (lon, lat, date) =>
-    request(apiHost(), '/v7/astronomy/sun', { location: `${lon},${lat}`, date, lang: 'zh' }),
+    request('/v7/astronomy/sun', { location: `${lon},${lat}`, date, lang: 'zh' }),
+  /**
+   * 城市搜索。代理模式下路径固定为 /v2/city/lookup，
+   * 由 Worker 判断该打专属 Host 的 /geo/v2 还是老账号的 geoapi 域名。
+   */
   cityLookup: (keyword) => {
+    const params = { location: keyword, number: 8, lang: 'zh' };
+    if (proxyBase()) return request('/v2/city/lookup', params);
     const { host, path } = geoEndpoint();
-    return request(host, path, { location: keyword, number: 8, lang: 'zh' });
+    return request(path, params, host);
   }
 };
 

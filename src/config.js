@@ -9,7 +9,9 @@ const DEFAULTS = {
   qweather: {
     key: env.VITE_QWEATHER_KEY || '',
     host: env.VITE_QWEATHER_HOST || '',
-    geoHost: env.VITE_QWEATHER_GEOHOST || ''
+    geoHost: env.VITE_QWEATHER_GEOHOST || '',
+    // 和风代理（见 worker/）：填了它就不需要 key / host，Key 由服务端持有
+    proxy: env.VITE_QWEATHER_PROXY || ''
   },
   app: {
     version: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '2.1.0',
@@ -17,6 +19,14 @@ const DEFAULTS = {
     location: { lat: 22.5431, lon: 114.0579, name: '深圳' },
     // 分享链接指向的线上网页版地址（可在设置/环境里覆盖）
     shareBase: 'https://xxx1-sg.github.io/Viridiore/app/'
+  },
+  /**
+   * 自建后台（worker/ 里的 Cloudflare Worker）。
+   * 留空时所有远端能力整体关闭，行为和没有后台时完全一致——
+   * 没部署的人不会因为多了个配置项而受影响。
+   */
+  api: {
+    base: env.VITE_API_BASE || ''
   },
   /**
    * 轨迹地图底图。默认高德（国内加载快、中文标注）。
@@ -77,13 +87,23 @@ export const config = {
     current = deepMerge(DEFAULTS, {});
   },
   /**
-   * 和风是否可用：Key 和 API Host 缺一不可。
-   * 2024 年后注册的账号必须用专属 Host，只填 Key 连不上——
-   * 与其让它去撞 403 再把错误吞掉，不如在这里就判成「未配置」。
+   * 和风是否可用。三种来源，优先级从高到低：
+   *   1. 配了代理 —— 直接用，Key 在 Worker 里，客户端什么都不用填
+   *   2. 填了 Key + Host —— 直连和风（老用法，Key 会随安装包发出去）
+   *   3. 都没有 —— 退回 Open-Meteo，功能照常
    */
   hasQWeather() {
+    if (this.usesProxy()) return true;
     const { key, host } = current.qweather;
     return !!key && !/^YOUR_/.test(key) && !!host;
+  },
+  /** 是否走自建代理（worker/） */
+  usesProxy() {
+    return !!String(current.qweather.proxy || '').trim();
+  },
+  /** 是否配置了自建后台（worker/ 里的 Cloudflare Worker） */
+  hasBackend() {
+    return !!String(current.api?.base || '').trim();
   },
   /**
    * 主数据源说明。
@@ -91,7 +111,10 @@ export const config = {
    * 和风 Key 变成可选增强项，不再是"能不能用"的开关。
    */
   weatherSource() {
-    return this.hasQWeather() ? '和风天气（实况/预报） + Open-Meteo（层结）' : 'Open-Meteo';
+    if (!this.hasQWeather()) return 'Open-Meteo';
+    return this.usesProxy()
+      ? '和风天气（经代理，实况/预报/预警/AQI） + Open-Meteo（层结）'
+      : '和风天气（实况/预报） + Open-Meteo（层结）';
   }
 };
 
