@@ -60,18 +60,18 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@capacitor/android": "^6.2.0",
-    "@capacitor/cli": "^6.2.0",
-    "@capacitor/core": "^6.2.0",
-    "@capacitor/ios": "^6.2.0",
-    "@capgo/capacitor-updater": "^6.0.0",
-    "@eslint/js": "^9.39.5",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capgo/capacitor-updater": "^9.1.6",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "eslint": "^9.39.5",
-    "prettier": "^3.10.1",
-    "vite": "^6.0.7"
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4"
   },
   "dependencies": {
     "@capacitor/local-notifications": "^6.1.3",
