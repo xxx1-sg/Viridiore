@@ -14,6 +14,7 @@ import { appState } from '../state.js';
  */
 export const NAV_ITEMS = [
   { id: 'home', name: '首页', icon: 'home', desc: '今天值不值得上山' },
+  { id: 'mountains', name: '山峰', icon: 'mountain', desc: '全部山峰与概率' },
   { id: 'chase', name: '追光', icon: 'sunrise', desc: '日出 · 云海 · 星空概率' },
   { id: 'trail', name: '轨迹', icon: 'footprint', desc: 'GPS 记录与光之卡片' },
   { id: 'weather', name: '天气', icon: 'cloudSun', desc: '实时与七日预报' },
@@ -114,9 +115,13 @@ export function mountShell(root) {
   window.addEventListener('scroll', onScroll, { passive: true });
 
   bus.on('route:change', (id) => {
+    // 详情页归属「山峰」tab：进详情时不要把底栏的高亮弄丢
+    const navId = id === 'mountain' ? 'mountains' : id;
     root.querySelectorAll('[data-nav]').forEach((el) => {
-      el.classList.toggle('is-active', el.dataset.nav === id);
+      el.classList.toggle('is-active', el.dataset.nav === navId);
     });
+    // 上山中是沉浸式页面：隐藏顶栏与底栏，把整屏留给倒计时和报平安
+    document.body.classList.toggle('is-immersive', id === 'hike');
   });
 
   document.documentElement.addEventListener('theme:change', syncThemeIcon);

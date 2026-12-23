@@ -9,6 +9,7 @@
  *   offset = n/(n+8) × [ logit(实测命中率) − logit(模型平均预测) ]
  */
 import { safeAll, safePut } from '../core/db.js';
+import { bus } from '../core/store.js';
 import { logit, clamp } from './atmos.js';
 
 const STORE = 'feedback';
@@ -49,6 +50,7 @@ export async function recordFeedback({
     if (i >= 0) cache[i] = record;
     else cache.push(record);
   }
+  bus.emit('data:change', { kind: 'feedback' });
   return record;
 }
 

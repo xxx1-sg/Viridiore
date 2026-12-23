@@ -8,8 +8,20 @@ import { qweather } from '../services/qweather.js';
 import { feedbackStats, invalidateCalibrationCache } from '../services/calibration.js';
 import { buildExportBundle } from '../services/feedback.js';
 import { toastOk, toastError, toastWarn } from '../core/toast.js';
-import { confirmDialog, formDialog } from '../core/modal.js';
-import { download } from '../services/exporter.js';
+import { confirmDialog, formDialog, openModal } from '../core/modal.js';
+import { copyText, download } from '../services/exporter.js';
+import { sendFeedback } from '../services/backend.js';
+import {
+  clearAccount,
+  createAccount,
+  deleteCloudAccount,
+  getAccount,
+  isSignedIn,
+  lastSyncAt,
+  restoreAccount,
+  rotateRecoveryCode,
+  syncNow
+} from '../services/sync.js';
 import { escapeHtml } from '../core/dom.js';
 import { manualCheck, hasDesktopUpdater } from '../services/updater.js';
 import { computeAchievements } from '../services/achievements.js';
@@ -20,6 +32,7 @@ import {
   nearestMountains
 } from '../data/customMountains.js';
 import { buildFullBackup, restoreBackup } from '../services/dataTransfer.js';
+import { navigate } from '../router.js';
 import {
   notifySupported,
   requestPermission,
@@ -28,6 +41,11 @@ import {
   addReminder
 } from '../services/reminder.js';
 import { getPosition } from '../services/geo.js';
+import {
+  clearDiagnostics,
+  diagnosticsReport,
+  summarizeDiagnostics
+} from '../services/diagnostics.js';
 
 function detectPlatform() {
   const ua = navigator.userAgent;
@@ -38,6 +56,51 @@ function detectPlatform() {
   return '浏览器 / PWA';
 }
 
+function diagnosticBody(summary) {
+  const rows = Object.values(summary.types);
+  const typeHtml = rows.length
+    ? rows
+        .map((row) => {
+          const pct = row.total ? Math.round((row.ok / row.total) * 100) : 0;
+          const ms = row.avgMs == null ? '' : ` · 平均 ${row.avgMs}ms`;
+          const details = Object.entries(row.details)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 4)
+            .map(([k, n]) => `${escapeHtml(k)} × ${n}`)
+            .join(' · ');
+          return `<div class="card" style="padding:12px 14px">
+            <div class="row row--between" style="gap:10px;align-items:center">
+              <strong>${escapeHtml(row.label)}</strong>
+              <span class="badge">${pct}% 成功</span>
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:4px">成功 ${row.ok} / ${row.total}${row.fail ? ` · 失败 ${row.fail}` : ''}${ms}</div>
+            ${details ? `<div class="muted" style="font-size:11px;margin-top:4px">${details}</div>` : ''}
+          </div>`;
+        })
+        .join('')
+    : '<div class="empty"><div class="empty__desc">最近 24 小时没有诊断事件。</div></div>';
+
+  const errors = summary.errors.length
+    ? summary.errors
+        .map(
+          (e) =>
+            `<li>${escapeHtml(new Date(e.at).toLocaleString('zh-CN'))} · ${escapeHtml(
+              e.type
+            )}${e.detail ? `：${escapeHtml(e.detail)}` : ''}</li>`
+        )
+        .join('')
+    : '<li>最近没有错误。</li>';
+
+  return `<div id="diagReport">
+    <p class="field__hint" style="margin:0 0 10px">
+      最近 ${summary.windowHours} 小时共 ${summary.total} 条事件。只记录计数、耗时和错误摘要，存在本机、不上传。
+    </p>
+    <div style="display:grid;gap:8px">${typeHtml}</div>
+    <h4 style="margin:14px 0 6px;font-size:13px">错误摘要</h4>
+    <ul class="travel-list" style="font-size:12px">${errors}</ul>
+  </div>`;
+}
+
 export default {
   id: 'settings',
   title: '设置',
@@ -45,13 +108,26 @@ export default {
 
   template() {
     const cfg = config.all;
+    const proxyOn = config.usesProxy();
     const hasKey = !!config.get('qweather.key');
     const hasHost = !!config.get('qweather.host');
     const src = config.hasQWeather()
-      ? '和风天气（实况 + 预报） + Open-Meteo（高空层结）'
+      ? proxyOn
+        ? '和风天气（经代理） + Open-Meteo（高空层结）'
+        : '和风天气（实况 + 预报） + Open-Meteo（高空层结）'
       : hasKey && !hasHost
         ? 'Open-Meteo（和风已填 Key，还差 API Host）'
         : 'Open-Meteo（免费，无需 Key）';
+
+    // 云同步：只有配了后台才出现
+    const signedIn = config.hasBackend() && isSignedIn();
+    const account = signedIn ? getAccount() : null;
+    const syncedAt = signedIn ? lastSyncAt() : 0;
+    const syncSub = signedIn
+      ? `${account?.accountId || ''}${syncedAt ? ` · 上次同步 ${new Date(syncedAt).toLocaleString('zh-CN')}` : ' · 还没同步过'}`
+      : '同步轨迹坐标与名称；不采集设备号、邮箱或真实身份。轨迹在服务端可见，请保管恢复码';
+    const diag = summarizeDiagnostics();
+    const diagState = diag.total ? `${diag.total} 条事件` : '暂无事件';
     return `
       <div class="page-head">
         <div>
@@ -77,7 +153,16 @@ export default {
             <strong>不填完全不影响使用</strong>：预报走 Open-Meteo，打开即可看真实数据；追光的高空层结也来自 Open-Meteo，和风替不了。
             填了只是多两样——<strong>中国气象局预警</strong>和<strong>国控站官方 AQI</strong>，并让「现在」改用国内站点实况（更贴手机自带天气）。
           </p>
-          <label class="field" style="margin-bottom:14px">
+          ${
+            proxyOn
+              ? `<div class="field" style="margin-bottom:14px">
+            <span class="field__label">代理服务</span>
+            <div class="input" style="display:flex;align-items:center;overflow-x:auto;white-space:nowrap;color:var(--moss-300)">${escapeHtml(
+              cfg.qweather.proxy || ''
+            )}</div>
+            <span class="field__hint">已启用代理：和风 Key 保存在服务端，本机既不需要、也填不了。换 Key 或换 Host 只需改 Worker，不用重新发版。</span>
+          </div>`
+              : `<label class="field" style="margin-bottom:14px">
             <span class="field__label">API Key</span>
             <input class="input" id="qwKey" type="password" placeholder="粘贴你的和风天气 Key" value="${escapeHtml(
               cfg.qweather.key || ''
@@ -89,7 +174,8 @@ export default {
               cfg.qweather.host || ''
             )}" />
             <span class="field__hint">2024 年后注册的账号必须填专属 Host，否则接口返回 403 Invalid Host。<br />在控制台「项目管理 → 打开项目」里复制，形如 https://abcdefg.re.qweatherapi.com，结尾不要带斜杠。</span>
-          </label>
+          </label>`
+          }
           <div class="row" style="gap:8px">
             <button class="btn btn--sm btn--primary" type="button" data-action="test-weather">${icon(
               'activity',
@@ -98,11 +184,69 @@ export default {
             <button class="btn btn--sm btn--ghost" type="button" data-action="open-qw">申请地址</button>
           </div>
           <p class="field__hint" style="margin-top:12px">
-            前端 Key 一定会被扒出来。上线前请在和风控制台设置域名白名单并开启用量告警，
-            或把请求转发到你自己的服务端。
+            ${
+              proxyOn
+                ? '代理模式下客户端不持有任何凭据，安装包被解包也扒不到 Key。请仍在和风控制台开启用量告警，避免代理被刷爆额度。'
+                : '前端 Key 一定会被扒出来。上线前请在和风控制台设置域名白名单并开启用量告警，或部署 worker/ 里的代理改为走服务端。'
+            }
           </p>
         </div>
       </section>
+
+      ${
+        config.hasBackend()
+          ? `<section class="section">
+        <div class="settings-group">
+          <div class="settings-group__title">云同步</div>
+          <button class="list-row" type="button" data-action="sync-account">
+            <span class="list-row__icon">${icon('cloud', 18)}</span>
+            <span class="list-row__main">
+              <span class="list-row__title" id="syncTitle">${signedIn ? '云同步已启用' : '启用云同步'}</span>
+              <span class="list-row__sub" id="syncSub">${escapeHtml(syncSub)}</span>
+            </span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
+          <button class="list-row" type="button" data-action="sync-now" id="syncNowRow"${signedIn ? '' : ' hidden'}>
+            <span class="list-row__icon">${icon('refresh', 18)}</span>
+            <span class="list-row__main">
+              <span class="list-row__title">立即同步</span>
+              <span class="list-row__sub">本地为主，按修改时间对齐；你删掉的轨迹也会在别的设备上消失</span>
+            </span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
+          <button class="list-row" type="button" data-action="sync-restore">
+            <span class="list-row__icon">${icon('lock', 18)}</span>
+            <span class="list-row__main">
+              <span class="list-row__title">用恢复码恢复</span>
+              <span class="list-row__sub">换设备时把之前保存的恢复码粘进来</span>
+            </span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
+          <button class="list-row" type="button" data-action="sync-rotate" id="syncRotateRow"${signedIn ? '' : ' hidden'}>
+            <span class="list-row__icon">${icon('refresh', 18)}</span>
+            <span class="list-row__main">
+              <span class="list-row__title">重新生成恢复码</span>
+              <span class="list-row__sub">旧恢复码立即失效，其它设备需要用新码恢复</span>
+            </span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
+          <button class="list-row" type="button" data-action="sync-delete" id="syncDeleteRow"${signedIn ? '' : ' hidden'}>
+            <span class="list-row__icon" style="color:var(--danger)">${icon('trash', 18)}</span>
+            <span class="list-row__main">
+              <span class="list-row__title" style="color:var(--danger)">注销并删除云端数据</span>
+              <span class="list-row__sub">删除服务端账号与全部轨迹，本机数据不受影响，不可恢复</span>
+            </span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
+          <div class="field" id="syncRecovery" hidden>
+            <span class="field__label">恢复码（只显示这一次）</span>
+            <div class="input" id="syncRecoveryText" style="word-break:break-all;font-size:12px;font-family:ui-monospace,Consolas,monospace"></div>
+            <span class="field__hint">没有邮箱也没有密码，丢了它就找不回这个账号。恢复码相当于唯一钥匙，建议存进密码管理器。<br />轨迹坐标以明文保存在你自建 Worker 的 D1 中，服务端可见。</span>
+          </div>
+        </div>
+      </section>`
+          : ''
+      }
 
       <section class="section">
         <div class="settings-group">
@@ -123,6 +267,18 @@ export default {
             </span>
             <span class="list-row__tail">${icon('chevronRight', 15)}</span>
           </button>
+          ${
+            config.hasBackend()
+              ? `<button class="list-row" type="button" data-action="upload-feedback">
+            <span class="list-row__icon">${icon('send', 18)}</span>
+            <span class="list-row__main">
+              <span class="list-row__title">上传反馈样本（匿名）</span>
+              <span class="list-row__sub">交给自建后台汇总统计；服务端会去重，重复点不会多算</span>
+            </span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>`
+              : ''
+          }
           <button class="list-row" type="button" data-action="reset-calib">
             <span class="list-row__icon">${icon('refresh', 18)}</span>
             <span class="list-row__main">
@@ -206,6 +362,11 @@ export default {
       <section class="section">
         <div class="settings-group">
           <div class="settings-group__title">数据</div>
+          <button class="list-row" type="button" data-action="offline">
+            <span class="list-row__icon">${icon('download', 18)}</span>
+            <span class="list-row__main"><span class="list-row__title">离线包</span><span class="list-row__sub">按山下载底图与预报，山里没信号也能打开</span></span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
           <button class="list-row" type="button" data-action="import-data">
             <span class="list-row__icon">${icon('download', 18)}</span>
             <span class="list-row__main"><span class="list-row__title">导入 / 恢复备份</span><span class="list-row__sub">从导出的 JSON 恢复轨迹、反馈、偏好与自定义山峰</span></span>
@@ -214,7 +375,7 @@ export default {
           <input type="file" id="importFile" accept="application/json,.json" hidden />
           <button class="list-row" type="button" data-action="export-data">
             <span class="list-row__icon">${icon('download', 18)}</span>
-            <span class="list-row__main"><span class="list-row__title">导出全部数据</span><span class="list-row__sub">轨迹、追光反馈、偏好（JSON）</span></span>
+            <span class="list-row__main"><span class="list-row__title">导出全部数据</span><span class="list-row__sub">轨迹、追光反馈、偏好、自定义山峰（JSON，不含照片）</span></span>
             <span class="list-row__tail">${icon('chevronRight', 15)}</span>
           </button>
           <button class="list-row" type="button" data-action="install">
@@ -241,6 +402,14 @@ export default {
             </span>
             <span class="list-row__tail" id="updateState">--</span>
           </button>
+          <button class="list-row" type="button" data-action="diagnostics" id="diagButton">
+            <span class="list-row__icon">${icon('activity', 18)}</span>
+            <span class="list-row__main">
+              <span class="list-row__title">本机运行诊断</span>
+              <span class="list-row__sub">最近 24h 取数成功率、缓存命中、启动耗时与错误摘要；只存本机</span>
+            </span>
+            <span class="list-row__tail" id="diagState">${escapeHtml(diagState)}</span>
+          </button>
         </div>
       </section>
 
@@ -263,11 +432,54 @@ export default {
   async mount(el) {
     const $ = (s) => el.querySelector(s);
 
+    /** 同步状态变了就地改 DOM，不整页重渲染 */
+    const refreshSyncUI = () => {
+      const on = isSignedIn();
+      const account = on ? getAccount() : null;
+      const at = on ? lastSyncAt() : 0;
+
+      const title = $('#syncTitle');
+      if (title) title.textContent = on ? '云同步已启用' : '启用云同步';
+
+      const sub = $('#syncSub');
+      if (sub) {
+        sub.textContent = on
+          ? `${account?.accountId || ''}${at ? ` · 上次同步 ${new Date(at).toLocaleString('zh-CN')}` : ' · 还没同步过'}`
+          : '同步轨迹坐标与名称；不采集设备号、邮箱或真实身份。轨迹在服务端可见，请保管恢复码';
+      }
+
+      const nowRow = $('#syncNowRow');
+      if (nowRow) nowRow.hidden = !on;
+      for (const sel of ['#syncRotateRow', '#syncDeleteRow']) {
+        const row = $(sel);
+        if (row) row.hidden = !on;
+      }
+
+      if (!on) {
+        const box = $('#syncRecovery');
+        if (box) box.hidden = true;
+      }
+    };
+
+    const showRecovery = (token) => {
+      const box = $('#syncRecovery');
+      const text = $('#syncRecoveryText');
+      if (!box || !text) return;
+      text.textContent = token;
+      box.hidden = false;
+      // 顺手复制一份，用户多半不会手动抄 64 位十六进制
+      navigator.clipboard?.writeText(token).catch(() => {});
+    };
+
     const saveConfig = () => {
+      // 代理模式下这两个输入框不渲染，别去读不存在的 DOM
+      const keyEl = $('#qwKey');
+      const hostEl = $('#qwHost');
+      if (!keyEl || !hostEl) return;
       config.set({
         qweather: {
-          key: $('#qwKey').value.trim(),
-          host: $('#qwHost').value.trim()
+          key: keyEl.value.trim(),
+          host: hostEl.value.trim()
         }
       });
       bus.emit('config:change', config.all);
@@ -295,6 +507,7 @@ export default {
       if (rmCustom) {
         removeCustomMountain(rmCustom.dataset.customRemove);
         renderCustom();
+        bus.emit('data:change', { kind: 'mountain' });
         return;
       }
       const rmRem = e.target.closest('[data-rem-remove]');
@@ -319,13 +532,15 @@ export default {
       switch (action.dataset.action) {
         case 'test-weather': {
           saveConfig();
-          if (!config.get('qweather.key')) {
-            toastWarn('请先填写 API Key');
-            return;
-          }
-          if (!config.get('qweather.host')) {
-            toastWarn('还差 API Host：控制台「项目管理 → 打开项目」里复制专属域名填进来');
-            return;
+          if (!config.usesProxy()) {
+            if (!config.get('qweather.key')) {
+              toastWarn('请先填写 API Key');
+              return;
+            }
+            if (!config.get('qweather.host')) {
+              toastWarn('还差 API Host：控制台「项目管理 → 打开项目」里复制专属域名填进来');
+              return;
+            }
           }
           const btn = action;
           btn.disabled = true;
@@ -334,7 +549,9 @@ export default {
             const LAT = 22.5431;
             const LON = 114.0579;
             const data = await qweather.now(LON, LAT);
-            const head = `连接成功：深圳 ${data.now.temp}℃ ${data.now.text}`;
+            const head = `连接成功${config.usesProxy() ? '（经代理）' : ''}：深圳 ${data.now.temp}℃ ${
+              data.now.text
+            }`;
 
             // Key 能取实况，不代表能用新版空气质量接口（v7/air/now 已下线），顺手验一下
             const air = await qweather.air(LAT, LON).catch(() => null);
@@ -355,6 +572,168 @@ export default {
         case 'open-qw':
           window.open('https://console.qweather.com/', '_blank', 'noopener');
           break;
+        case 'sync-account': {
+          if (!config.hasBackend()) {
+            toastWarn('没有配置后台地址（VITE_API_BASE）');
+            return;
+          }
+          if (isSignedIn()) {
+            const ok = await confirmDialog({
+              title: '停用云同步？',
+              desc: '只是这台设备不再同步。服务器上已有的轨迹不会被删除，恢复码仍然有效。',
+              confirmText: '停用',
+              danger: true
+            });
+            if (!ok) return;
+            clearAccount();
+            refreshSyncUI();
+            toastOk('已停用，本机数据不受影响');
+            return;
+          }
+          const btn = action;
+          btn.disabled = true;
+          try {
+            const acct = await createAccount();
+            showRecovery(acct.token);
+            refreshSyncUI();
+            toastOk('云同步已启用，请保存下面的恢复码');
+          } catch (err) {
+            toastError(`启用失败：${err.message}`);
+          } finally {
+            btn.disabled = false;
+          }
+          break;
+        }
+
+        case 'sync-now': {
+          if (!isSignedIn()) {
+            toastWarn('先启用云同步');
+            return;
+          }
+          const btn = action;
+          btn.disabled = true;
+          try {
+            const r = await syncNow();
+            toastOk(`同步完成：拉取 ${r.pulled} 条，推送 ${r.pushed} 条，删除 ${r.deleted} 条`);
+            refreshSyncUI();
+          } catch (err) {
+            toastError(`同步失败：${err.message}`);
+          } finally {
+            btn.disabled = false;
+          }
+          break;
+        }
+
+        case 'sync-rotate': {
+          if (!isSignedIn()) {
+            toastWarn('先启用云同步');
+            return;
+          }
+          const ok = await confirmDialog({
+            title: '重新生成恢复码？',
+            desc: '旧恢复码会立即失效，其它设备必须重新粘贴新恢复码才能同步。本机数据不受影响。',
+            confirmText: '重新生成',
+            danger: true
+          });
+          if (!ok) return;
+          const btn = action;
+          btn.disabled = true;
+          try {
+            const rotated = await rotateRecoveryCode();
+            showRecovery(rotated.token);
+            refreshSyncUI();
+            toastOk('恢复码已更新，旧恢复码已失效');
+          } catch (err) {
+            toastError(`更新失败：${err.message}`);
+          } finally {
+            btn.disabled = false;
+          }
+          break;
+        }
+
+        case 'sync-delete': {
+          if (!isSignedIn()) {
+            toastWarn('先启用云同步');
+            return;
+          }
+          const ok = await confirmDialog({
+            title: '注销并删除云端数据？',
+            desc: '会删除服务器上的账号和全部轨迹，恢复码立即失效，无法恢复。本机轨迹不受影响。',
+            confirmText: '删除云端数据',
+            danger: true
+          });
+          if (!ok) return;
+          const btn = action;
+          btn.disabled = true;
+          try {
+            await deleteCloudAccount();
+            const box = $('#syncRecovery');
+            if (box) box.hidden = true;
+            refreshSyncUI();
+            toastOk('云端账号与轨迹已删除，本机数据保留');
+          } catch (err) {
+            toastError(`注销失败：${err.message}`);
+          } finally {
+            btn.disabled = false;
+          }
+          break;
+        }
+
+        case 'sync-restore': {
+          if (!config.hasBackend()) {
+            toastWarn('没有配置后台地址（VITE_API_BASE）');
+            return;
+          }
+          const data = await formDialog({
+            title: '用恢复码恢复',
+            desc: '把之前保存的恢复码粘进来。恢复后本机轨迹会和服务器对齐。',
+            fields: [
+              {
+                name: 'token',
+                label: '恢复码',
+                placeholder: '64 位十六进制字符串',
+                required: true
+              }
+            ],
+            submitText: '恢复'
+          });
+          if (!data || !data.token) return;
+          try {
+            const me = await restoreAccount(data.token);
+            refreshSyncUI();
+            toastOk(`已恢复账号，服务器上有 ${me.trails} 条轨迹`);
+          } catch (err) {
+            toastError(`恢复失败：${err.message}`);
+          }
+          break;
+        }
+
+        case 'upload-feedback': {
+          if (!config.hasBackend()) {
+            toastWarn('没有配置后台地址（VITE_API_BASE），无法上传');
+            return;
+          }
+          const { rows } = await feedbackStats();
+          if (!rows.length) {
+            toastWarn('还没有反馈样本。到追光页点「看到了 / 白跑一趟」后再来上传');
+            return;
+          }
+          const btn = action;
+          btn.disabled = true;
+          try {
+            const r = await sendFeedback(rows);
+            if (r.ok) {
+              toastOk(`已上传 ${r.accepted} 条${r.duplicate ? `，${r.duplicate} 条重复已跳过` : ''}`);
+            } else {
+              toastWarn(`上传 ${r.accepted} 条，失败 ${r.failed} 条，稍后重试`);
+            }
+          } catch (err) {
+            toastError(`上传失败：${err.message}`);
+          } finally {
+            btn.disabled = false;
+          }
+          break;
+        }
         case 'feedback': {
           const { rows } = await feedbackStats();
           if (!rows.length) {
@@ -455,6 +834,38 @@ export default {
           }
           break;
         }
+        case 'diagnostics': {
+          const summary = summarizeDiagnostics();
+          openModal({
+            title: '本机运行诊断',
+            wide: true,
+            body: diagnosticBody(summary),
+            actions: [
+              {
+                label: '复制摘要',
+                variant: 'ghost',
+                close: false,
+                onClick: async () => {
+                  const ok = await copyText(diagnosticsReport(summary));
+                  if (ok) toastOk('已复制诊断摘要');
+                  else toastWarn('复制失败，请手动截图或复制面板内容');
+                }
+              },
+              {
+                label: '清空记录',
+                variant: 'ghost',
+                onClick: () => {
+                  clearDiagnostics();
+                  const state = $('#diagState');
+                  if (state) state.textContent = '暂无事件';
+                  toastOk('已清空本机诊断记录');
+                }
+              },
+              { label: '关闭', variant: 'primary' }
+            ]
+          });
+          break;
+        }
         case 'reminder-toggle': {
           const on = !prefsStore.get('reminderEnabled');
           if (on) {
@@ -509,6 +920,13 @@ export default {
                 step: '0.0001'
               },
               { name: 'elevation', label: '海拔（米）', type: 'number', placeholder: '430' },
+              {
+                name: 'distance',
+                label: '单程距离（km，可选）',
+                type: 'number',
+                step: '0.1',
+                placeholder: '8'
+              },
               { name: 'hours', label: '预计单程小时', type: 'number', placeholder: '3' },
               {
                 name: 'difficulty',
@@ -525,6 +943,7 @@ export default {
           try {
             addCustomMountain(data);
             renderCustom();
+            bus.emit('data:change', { kind: 'mountain' });
             toastOk('已添加，可在首页选山横排里看到');
           } catch (err) {
             toastError(err.message || '添加失败');
@@ -549,6 +968,9 @@ export default {
           }
           break;
         }
+        case 'offline':
+          navigate('offline');
+          break;
         case 'import-data': {
           const input = $('#importFile');
           if (input) input.click();
@@ -677,7 +1099,22 @@ export default {
     renderCustom();
     renderAchievements();
 
+    // 页面是缓存的：轨迹/打卡/自定义山变化后，下次进来要重算，而不是停在旧数字
+    el._refreshSettings = () => {
+      refreshFeedback();
+      refreshReminderUI();
+      renderCustom();
+      renderAchievements();
+    };
+    const offData = bus.on('data:change', el._refreshSettings);
     const off = bus.on('config:change', () => {});
-    return () => off();
+    return () => {
+      off();
+      offData();
+    };
+  },
+
+  onShow(section) {
+    section?._refreshSettings?.();
   }
 };

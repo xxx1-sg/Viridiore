@@ -56,6 +56,7 @@ export function addCustomMountain(input) {
   if (Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error('经纬度超出范围');
   const elevation = Number(input.elevation) || 0;
   const hours = Number(input.hours) || 3;
+  const distance = Number(input.distance);
   const rec = {
     id: `custom_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
     name,
@@ -69,7 +70,12 @@ export function addCustomMountain(input) {
     tags: ['自定义'],
     difficulty: Number(input.difficulty) || 3,
     custom: true,
-    route: { distance: 0, ascent: Math.max(0, Math.round(elevation * 0.8)), hours },
+    route: {
+      // 0 = 用户没填。界面上显示「距离未填」，不要拿 0 冒充真实里程。
+      distance: Number.isFinite(distance) && distance > 0 ? Number(distance.toFixed(1)) : 0,
+      ascent: Math.max(0, Math.round(elevation * 0.8)),
+      hours
+    },
     travel: {
       ascentHours: Math.max(0.5, hours / 2),
       trailheads: [name],

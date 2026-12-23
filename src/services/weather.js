@@ -18,6 +18,7 @@ import { cacheRepo } from '../core/store.js';
 import { sunTimes, moonPhase, moonPhaseName, moonIllumination } from './sun.js';
 import { estimatePop } from './atmos.js';
 import { weatherText } from '../core/icons.js';
+import { recordDiagnostic } from './diagnostics.js';
 
 const TTL = 600; // 10 分钟
 
@@ -176,10 +177,14 @@ function mergeSoundings(bundle, om) {
  */
 export async function loadWeather({ lat, lon, name = '当前位置', force = false } = {}) {
   const key = `wx:${lat.toFixed(3)}:${lon.toFixed(3)}`;
+  const startedAt = Date.now();
 
   if (!force) {
     const cached = await cacheRepo.get(key);
-    if (cached && cached.source === 'live') return cached;
+    if (cached && cached.source === 'live') {
+      recordDiagnostic('weather', { ok: true, ms: Date.now() - startedAt, detail: '缓存命中' });
+      return { ...cached, fromCache: true, stale: false };
+    }
   }
 
   const hasQW = config.hasQWeather();
@@ -254,6 +259,13 @@ export async function loadWeather({ lat, lon, name = '当前位置', force = fal
   }
 
   if (!bundle) {
+    // 取数彻底失败时，退到「过期缓存」：显示最后一次已知数据并标成离线，
+    // 这比空白有用，也不像编造数据——时间戳会告诉用户它有多旧。
+    const stale = await cacheRepo.getStale(key).catch(() => null);
+    if (stale && stale.source === 'live') {
+      recordDiagnostic('weather', { ok: true, ms: Date.now() - startedAt, detail: '过期缓存' });
+      return { ...stale, fromCache: true, stale: true };
+    }
     // 如实报错，不编造数据
     const message =
       error?.code === 'TIMEOUT'
@@ -261,6 +273,11 @@ export async function loadWeather({ lat, lon, name = '当前位置', force = fal
         : error?.code === 'NETWORK'
           ? '连不上天气服务，请检查网络或代理设置'
           : error?.message || '天气数据获取失败';
+    recordDiagnostic('weather', {
+      ok: false,
+      ms: Date.now() - startedAt,
+      detail: error?.code === 'TIMEOUT' ? '超时' : error?.code === 'NETWORK' ? '网络' : '接口错误'
+    });
     throw new Error(message);
   }
 
@@ -273,6 +290,11 @@ export async function loadWeather({ lat, lon, name = '当前位置', force = fal
   }));
 
   await cacheRepo.set(key, bundle, TTL);
+  recordDiagnostic('weather', {
+    ok: true,
+    ms: Date.now() - startedAt,
+    detail: bundle.providerName || '实时预报'
+  });
   return bundle;
 }
 

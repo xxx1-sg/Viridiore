@@ -1,7 +1,7 @@
 /** 轨迹页 */
 import { icon } from '../core/icons.js';
 import { CanvasMap, resolveTileProvider } from '../components/mapview.js';
-import { TrailTracker } from '../services/tracker.js';
+import { getTrailTracker, onTrailEvent } from '../services/session.js';
 import { watchPosition, getPosition, haversine } from '../services/geo.js';
 import { trailRepo, bus } from '../core/store.js';
 import { config } from '../config.js';
@@ -21,8 +21,6 @@ import { addPhoto, listPhotos, removePhoto } from '../services/photoStore.js';
 import { toastOk, toastError, toastWarn } from '../core/toast.js';
 import { escapeHtml } from '../core/dom.js';
 import { appState, currentMountain, setMyPosition, allMountains } from '../state.js';
-
-let tracker = null;
 
 /** 读取图片并压缩成不超过 1280px 的 JPEG DataURL，避免 IndexedDB 被原图撑爆 */
 async function fileToDataUrl(file) {
@@ -248,7 +246,7 @@ export default {
     `;
   },
 
-  async mount(el) {
+  async mount(el, ctx) {
     const $ = (s) => el.querySelector(s);
     const canvas = $('#trailCanvas');
     const map = new CanvasMap(canvas, {
@@ -372,9 +370,10 @@ export default {
           if (!firstFix) {
             const card = $('#trailEmpty .map-empty__card');
             if (card) {
-              card.innerHTML = `${icon('crosshair', 26)}<div>未获取到定位：${escapeHtml(
-                err.message || '定位失败'
-              )}<br />请检查系统定位权限后重试</div>`;
+              const denied = err?.code === 1 || /denied|permission/i.test(err?.message || '');
+              card.innerHTML = `${icon('crosshair', 26)}<div>${
+                denied ? '定位权限还没开' : '暂时拿不到定位'
+              }<br /><span class="muted" style="font-size:11px">点「开始记录」时会再请求一次；没有定位就只能手动补录</span></div>`;
             }
           }
         },
@@ -480,34 +479,32 @@ export default {
       drawProfile();
     };
 
-    /* ---------- 记录器 ---------- */
-    if (!tracker) {
-      tracker = new TrailTracker({
-        onUpdate: onTrackerUpdate,
-        onStatus: (status) => {
-          setStateBadge(status);
-          const btn = $('#recordBtn');
-          const pauseBtn = $('#pauseBtn');
-          if (status.running) {
-            btn.classList.add('is-recording');
-            btn.innerHTML = `${icon('square', 16)} 结束并保存`;
-            pauseBtn.style.display = status.paused ? 'none' : 'grid';
-            if (status.paused) {
-              btn.innerHTML = `${icon('play', 16)} 继续记录`;
-            }
-          } else {
-            btn.classList.remove('is-recording');
-            btn.innerHTML = `${icon('play', 17)} 开始记录`;
-            pauseBtn.style.display = 'none';
-          }
-        },
-        onError: (err) => toastError(err.message || '定位失败')
-      });
-    } else {
-      // 页面重新挂载时接管已有记录器
-      tracker.onUpdate = onTrackerUpdate;
-      tracker.onStatus = (status) => setStateBadge(status);
-    }
+    /* ---------- 记录器：全局单例，上山中页读同一份状态 ---------- */
+    const tracker = getTrailTracker();
+    const updateRecordUI = (status) => {
+      setStateBadge(status);
+      const btn = $('#recordBtn');
+      const pauseBtn = $('#pauseBtn');
+      if (!btn) return;
+      if (status.running) {
+        btn.classList.add('is-recording');
+        btn.innerHTML = `${icon('square', 16)} 结束并保存`;
+        pauseBtn.style.display = status.paused ? 'none' : 'grid';
+        if (status.paused) {
+          btn.innerHTML = `${icon('play', 16)} 继续记录`;
+        }
+      } else {
+        btn.classList.remove('is-recording');
+        btn.innerHTML = `${icon('play', 17)} 开始记录`;
+        pauseBtn.style.display = 'none';
+      }
+    };
+    const offSession = onTrailEvent((type, payload) => {
+      if (type === 'update') onTrackerUpdate(payload.stats, payload.points);
+      else if (type === 'status') updateRecordUI(payload);
+      else if (type === 'error') toastError(payload?.message || '定位失败');
+    });
+    updateRecordUI(tracker.isRunning ? { running: true, paused: tracker.paused, pointCount: tracker.points.length } : { running: false });
 
     const startRecord = async () => {
       if (!navigator.geolocation) {
@@ -613,7 +610,7 @@ export default {
                 <div style="font-size:14px;font-weight:600">${escapeHtml(t.name)}</div>
                 <div class="trail-item__meta">
                   <span>${formatDate(t.startedAt)}</span>
-                  <span>${(s.distanceKm || 0).toFixed(2)} km</span>
+                  <span>${formatDistance(s.distance ?? (s.distanceKm || 0) * 1000)}</span>
                   <span>爬升 ${s.elevation?.gain || 0} m</span>
                   <span>${humanDuration((t.endedAt || 0) - (t.startedAt || 0))}</span>
                 </div>
@@ -889,6 +886,8 @@ export default {
     profileObserver.observe(profileCanvas.parentElement);
 
     const off = bus.on('trail:change', loadHistory);
+    // 导入备份 / 清除数据后，历史也要跟着变（页面是缓存挂载的）
+    const offData = bus.on('data:change', loadHistory);
     await loadHistory();
 
     // 默认展示最近一条轨迹（保留视野，定位到达后再框住「我 + 山」）
@@ -906,13 +905,29 @@ export default {
     refreshMarkers();
     drawProfile();
 
+    // 上山中页的「结束并保存」跳到本页并触发同一个保存流程
+    el._finishRecording = () => stopRecord();
+
+    // 首次进入就带 finish=1（从上山中直接跳过来）时，也要走一次保存
+    if (ctx?.query && new URLSearchParams(ctx.query).get('finish') === '1' && tracker.isRunning) {
+      await stopRecord();
+    }
+
     return () => {
       off();
+      offData();
+      offSession();
       profileObserver.disconnect();
       stopPresence?.();
       document.removeEventListener('pointerdown', onDocPointerDown);
       map.destroy();
       // tracker 保持运行（后台记录），只解绑 UI
     };
+  },
+
+  onShow(section, ctx) {
+    if (!ctx?.query) return;
+    const params = new URLSearchParams(ctx.query);
+    if (params.get('finish') === '1') section._finishRecording?.();
   }
 };

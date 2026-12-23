@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晓山青 · 后台</title>
+<link rel="stylesheet" href="/admin/app.css">
+</head>
+<body>
+
+<div id="gate" class="gate">
+  <form id="login" class="gate__card">
+    <h1>晓山青 · 后台</h1>
+    <p class="gate__hint">输入 <code>ADMIN_TOKEN</code> 进入。口令只存在本页 sessionStorage，关掉标签页即清除。</p>
+    <input id="token" type="password" placeholder="后台口令" autocomplete="current-password" spellcheck="false">
+    <button type="submit" class="btn btn--primary">进入</button>
+    <p id="loginErr" class="gate__err"></p>
+  </form>
+</div>
+
+<main id="app" hidden>
+  <header class="topbar">
+    <div class="topbar__brand">晓山青 <span>后台</span></div>
+    <nav class="tabs">
+      <button class="tab" data-nav="dashboard">看板</button>
+      <button class="tab" data-nav="mountains">山峰</button>
+      <button class="tab" data-nav="feedback">反馈样本</button>
+    </nav>
+    <button class="btn btn--ghost" id="logout">退出</button>
+  </header>
+  <section id="view" class="view"></section>
+</main>
+
+<dialog id="editor" class="editor">
+  <form method="dialog" id="editorForm">
+    <h2 id="editorTitle">编辑山峰</h2>
+    <div class="grid">
+      <label>id<input name="id" required pattern="[a-zA-Z0-9][a-zA-Z0-9_-]{0,40}"></label>
+      <label>名称<input name="name" required maxlength="60"></label>
+      <label>区域<input name="area" maxlength="40"></label>
+      <label>海拔 (m)<input name="elevation" type="number" min="0" max="9000"></label>
+      <label>纬度<input name="lat" type="number" step="any" min="-90" max="90" required></label>
+      <label>经度<input name="lon" type="number" step="any" min="-180" max="180" required></label>
+      <label>难度 (1-5)<input name="difficulty" type="number" min="1" max="5"></label>
+      <label>排序<input name="sortOrder" type="number" step="1"></label>
+      <label class="grid__wide">附加字段（JSON：route / travel / tags / desc / season 等）
+        <textarea name="payload" rows="10" spellcheck="false"></textarea>
+      </label>
+      <label class="grid__check"><input name="published" type="checkbox"> 上架（App 可见）</label>
+    </div>
+    <p id="editorErr" class="gate__err"></p>
+    <menu class="editor__actions">
+      <button value="cancel" class="btn btn--ghost" type="button" id="editorCancel">取消</button>
+      <button value="save" class="btn btn--primary" type="submit">保存</button>
+    </menu>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="/admin/app.js"></script>
+</body>
+</html>

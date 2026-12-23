@@ -25,13 +25,16 @@
   --dawn-400: #e5a457;
   --dawn-500: #d98a38;
   --dawn-600: #b96f26;
+  /* 浅色 Amber 文本需落在 dawn-100 上仍达 4.5:1；仅用于文本 */
+  --dawn-700: #8a4f17;
 
   /* —— 语义色 —— */
   --danger: #c04b40;
   --danger-soft: #f7e2df;
-  --warn: #c07a1e;
+  /* 浅色状态文本在各自 --*-soft 上均需达 4.5:1 */
+  --warn: #9a5714;
   --warn-soft: #faeeda;
-  --ok: #3d7a56;
+  --ok: #2f6a49;
   --ok-soft: #e2efe6;
   --info: #3a7089;
   --info-soft: #e0edf2;
@@ -44,7 +47,8 @@
   --surface-glass: rgba(255, 253, 248, 0.72);
   --ink: #16261d;
   --ink-2: #4c6156;
-  --ink-3: #84968a;
+  /* 次要文字：在 --bg / --surface / --dawn-100（激活卡）上都达到 4.5:1 */
+  --ink-3: #4f6257;
   --line: rgba(22, 38, 29, 0.10);
   --line-strong: rgba(22, 38, 29, 0.18);
 

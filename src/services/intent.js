@@ -44,6 +44,43 @@ function parseAscent(text) {
   return null;
 }
 
+const WEEKDAY_CN = ['日', '一', '二', '三', '四', '五', '六'];
+
+/**
+ * 解析「什么时候」。追光产品里时间不是修饰词，是条件本身：
+ * 「周六行不行」和「这周最好的一天」是两个完全不同的问题。
+ * @returns {{date: Date, label: string}|null}
+ */
+function parseWhen(text) {
+  const now = new Date();
+  const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const at = (offset) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
+
+  if (/今天|今晚|今夜|今早/.test(text)) return { date: base, label: '今天', offset: 0 };
+  if (/明天|明早|明晚|明日/.test(text)) return { date: at(1), label: '明天', offset: 1 };
+  if (/后天/.test(text)) return { date: at(2), label: '后天', offset: 2 };
+
+  if (/周末/.test(text)) {
+    const diff = (6 - base.getDay() + 7) % 7 || 7;
+    return { date: at(diff), label: '周末', offset: diff };
+  }
+
+  const m = text.match(/(?:下)?(?:周|星期|礼拜)([一二三四五六日天])/);
+  if (m) {
+    const want = m[1] === '天' ? 0 : WEEKDAY_CN.indexOf(m[1]);
+    if (want >= 0) {
+      let diff = (want - base.getDay() + 7) % 7;
+      if (diff === 0) diff = 7; // 「周六」在周六说，指下一个周六
+      return {
+        date: at(diff),
+        label: `周${WEEKDAY_CN[want] === '日' ? '日' : WEEKDAY_CN[want]}`,
+        offset: diff
+      };
+    }
+  }
+  return null;
+}
+
 const TAG_RULES = [
   { key: '日出', re: /日出|看太阳|晨光/ },
   { key: '日落', re: /日落|夕阳/ },
@@ -87,11 +124,20 @@ export function parseIntent(input = '') {
     difficultyMax: null,
     tags: new Set(),
     audience: null,
-    kidAge: null
+    kidAge: null,
+    when: null,
+    whenLabel: ''
   };
   const understood = [];
   const unsupported = [];
   const facilityAsk = [];
+
+  const when = parseWhen(text);
+  if (when) {
+    constraints.when = when.date;
+    constraints.whenLabel = when.label;
+    understood.push(when.label);
+  }
 
   for (const rule of TAG_RULES) {
     if (rule.re.test(text)) constraints.tags.add(rule.key);

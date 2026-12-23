@@ -525,7 +525,7 @@
 /* 7 日预报 */
 .day-row {
   display: grid;
-  grid-template-columns: 44px 30px 1fr auto;
+  grid-template-columns: 44px 30px 1fr 88px auto;
   align-items: center;
   gap: 10px;
   padding: 11px 2px;
@@ -557,6 +557,13 @@
   white-space: nowrap;
 }
 .day-row__temp b { color: var(--ink); font-weight: 600; }
+.day-row__pop {
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 
 /* 生活指数 */
 .index-grid {
@@ -782,15 +789,26 @@
   grid-template-columns: 52px 26px 1fr auto;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 11px 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
   background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   transition: border-color var(--dur), background var(--dur);
 }
+.chase-day:hover { border-color: var(--line-strong); }
+.chase-day:active { transform: scale(0.995); }
 .chase-day.is-best {
   border-color: var(--dawn-300);
   background: linear-gradient(100deg, var(--dawn-100), transparent 70%);
+}
+.chase-day.is-selected {
+  border-color: var(--moss-400);
+  box-shadow: 0 0 0 1px rgba(68, 122, 89, 0.18);
 }
 .chase-day.is-past {
   opacity: 0.5;
@@ -1921,7 +1939,7 @@
 }
 :root[data-theme='dark'] .mini-mode.is-active { background: rgba(229, 164, 87, 0.14); border-color: rgba(229, 164, 87, 0.4); }
 .mini-mode.is-active .mini-mode__icon { color: var(--dawn-500); }
-.mini-mode.is-active .mini-mode__prob { color: var(--dawn-600); }
+.mini-mode.is-active .mini-mode__prob { color: var(--dawn-700); }
 :root[data-theme='dark'] .mini-mode.is-active .mini-mode__prob { color: var(--dawn-300); }
 .mini-modes + .section { margin-top: var(--sp-6); }
 
@@ -1972,7 +1990,8 @@
   gap: 6px;
   margin-top: 10px;
 }
-.chip--sm { font-size: 11.5px; padding: 5px 10px; }
+/* 选山 chip：38px 高，指头按得准；移动端横滑时也不容易误触 */
+.chip--sm { height: 38px; font-size: 11.5px; padding: 0 11px; }
 .ask__echo {
   margin: 14px 0 0;
   font-size: 13px;
@@ -2341,4 +2360,278 @@
   .travel__modes { grid-template-columns: 1fr; }
   .travel-step__time { width: 48px; }
 }
+
+/* ============================================================
+    v2.6.12：离线 / 失败状态与列表补充
+   ============================================================ */
+
+/* 离线数据提示条：琥珀色，必须能一眼看见 */
+.wx-offline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.5;
+  border: 1px solid rgba(192, 122, 30, 0.24);
+}
+.wx-offline svg { flex: none; }
+
+/* 低概率降水：数字照给，只把颜色压淡——「低」不等于「没有数据」 */
+.hour__pop.is-low { color: var(--ink-3); }
+
+/* 排行「查看全部」 */
+.rank-more { color: var(--moss-600); font-weight: 600; }
+.rank-more .list-row__title { font-size: 13px; }
+
+/* 问一句：结果里的当天概率 */
+.route-card__chance {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--moss-50);
+  color: var(--moss-600);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .day-row { grid-template-columns: 40px 26px 1fr 74px auto; gap: 8px; }
+  .day-row__pop { font-size: 10.5px; }
+}
+
+/* ============================================================
+   v2.6.12：新窗口（山峰 / 单山详情 / 上山中）
+   ============================================================ */
+
+/* ---------- 山峰列表 ---------- */
+.mt-search {
+  display: flex; align-items: center; gap: 8px;
+  height: 42px; padding: 0 12px;
+  border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface);
+}
+.mt-search svg { color: var(--ink-3); flex: none; }
+.mt-search input {
+  flex: 1; min-width: 0; border: 0; background: transparent;
+  font: inherit; font-size: 13px; color: var(--ink); outline: none;
+}
+.mt-search input::-webkit-search-cancel-button { display: none; }
+.mt-cap { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 2px 10px; }
+.mt-cap b { font-size: 13px; font-weight: 750; }
+.mt-cap span { font-size: 11px; color: var(--ink-3); }
+.mt-list { display: flex; flex-direction: column; gap: 8px; }
+.mt-row {
+  display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center;
+  width: 100%; padding: 12px 14px; text-align: left; font: inherit; color: inherit;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
+  cursor: pointer; transition: border-color var(--dur), transform var(--dur-fast);
+}
+.mt-row:hover { border-color: var(--line-strong); }
+.mt-row:active { transform: scale(0.995); }
+.mt-row__no { font-family: var(--mono); font-size: 11px; color: var(--ink-3); text-align: center; }
+.mt-row__name { font-size: 14px; font-weight: 650; }
+.mt-row__name i { font-style: normal; font-weight: 400; font-size: 10.5px; color: var(--ink-3); margin-left: 5px; }
+.mt-row__meta { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+.mt-row__score { text-align: right; }
+.mt-row__score b {
+  display: block; font-size: 18px; font-weight: 750; color: var(--moss-700);
+  font-variant-numeric: tabular-nums; line-height: 1.2;
+}
+.mt-row__score b.is-low { color: var(--ink-3); }
+.mt-row__score span { display: block; font-size: 10px; color: var(--ink-3); }
+
+/* ---------- 单山详情 ---------- */
+.mdt-head { display: flex; align-items: center; gap: 10px; }
+.mdt-head__main { flex: 1; min-width: 0; }
+.mdt-head [data-action='back'] svg { transform: rotate(180deg); }
+.mdt-hero {
+  position: relative; height: 210px; margin-top: 6px;
+  border-radius: var(--r-xl); overflow: hidden; color: #f6f3e9;
+  background: linear-gradient(180deg, #1c332c 0%, #2f4a44 42%, #7b7f6a 72%, #e0b489 100%);
+  box-shadow: var(--shadow-md);
+}
+.mdt-hero__ridge {
+  position: absolute; left: -6%; bottom: 0; width: 112%; height: 52%;
+  background: #14251e; opacity: 0.92;
+  clip-path: polygon(0 58%, 16% 40%, 30% 52%, 46% 28%, 60% 46%, 74% 34%, 88% 52%, 100% 40%, 100% 100%, 0 100%);
+}
+.mdt-hero__body { position: absolute; left: 18px; bottom: 16px; max-width: 52%; }
+.mdt-hero__name { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; }
+.mdt-hero__meta { margin-top: 3px; font-size: 11.5px; color: rgba(246, 243, 233, 0.78); }
+.mdt-hero__win {
+  position: absolute; right: 14px; bottom: 16px; text-align: right;
+  padding: 8px 11px; border-radius: 12px;
+  background: rgba(12, 20, 17, 0.42); border: 1px solid rgba(246, 220, 184, 0.3);
+}
+.mdt-hero__win b { display: block; font-size: 20px; font-weight: 750; color: #f6dcb8; }
+.mdt-hero__win span { display: block; font-size: 10px; color: rgba(246, 243, 233, 0.8); }
+.mdt-hero__win em { display: block; margin-top: 2px; font-style: normal; font-size: 9.5px; color: rgba(246, 243, 233, 0.66); }
+.mdt-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  margin-top: 12px; padding: 12px 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+}
+.mdt-stats div { text-align: center; border-right: 1px solid var(--line); }
+.mdt-stats div:last-child { border-right: 0; }
+.mdt-stats b { display: block; font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.mdt-stats span { display: block; margin-top: 2px; font-size: 10px; color: var(--ink-3); }
+.mdt-line {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+  padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px;
+}
+.mdt-line:last-child { border-bottom: 0; }
+.mdt-line span { color: var(--ink-3); flex: none; }
+.mdt-line b { font-weight: 550; text-align: right; }
+.mdt-actions { display: flex; gap: 10px; margin: 18px 0 6px; }
+.mdt-actions .btn { flex: 1; justify-content: center; }
+
+/* ---------- 上山中（沉浸式） ---------- */
+body.is-immersive .topbar,
+body.is-immersive .tabbar { display: none; }
+body.is-immersive .main {
+  max-width: none;
+  padding: 0;
+  background: #0c1411;
+}
+#page-hike { min-height: 100dvh; background: #0c1411; color: #eaf1ea; }
+.hike {
+  display: flex; flex-direction: column; gap: 14px;
+  min-height: 100dvh; padding: 18px 18px 26px;
+}
+.hike-top { display: flex; align-items: center; justify-content: space-between; }
+.hike-exit {
+  border: 0; background: none; padding: 0;
+  font: inherit; font-size: 12px; color: rgba(234, 241, 234, 0.66); cursor: pointer;
+}
+.hike-badge {
+  font-size: 10.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px;
+  background: rgba(229, 164, 87, 0.18); border: 1px solid rgba(229, 164, 87, 0.4); color: #f6dcb8;
+}
+.hike-hero {
+  border-radius: var(--r-lg); padding: 18px;
+  background: linear-gradient(165deg, #12241a 0%, #1f4130 46%, #3f6b4c 78%, #b98449 100%);
+  color: #f2f7f1; box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.9);
+}
+.hike-hero__place { font-size: 12px; color: rgba(242, 247, 241, 0.8); }
+.hike-hero__num { margin-top: 12px; display: flex; align-items: baseline; gap: 10px; }
+.hike-hero__num b {
+  font-size: 64px; font-weight: 750; line-height: 1; letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.hike-hero__num span { font-size: 12px; color: rgba(242, 247, 241, 0.72); }
+.hike-hero__sub { margin-top: 10px; font-size: 12.5px; color: #f6dcb8; font-weight: 650; }
+.hike-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 11px 4px; border-radius: var(--r-md);
+  background: rgba(255, 253, 248, 0.06); border: 1px solid rgba(234, 241, 234, 0.12);
+}
+.hike-stats div { text-align: center; border-right: 1px solid rgba(234, 241, 234, 0.1); }
+.hike-stats div:last-child { border-right: 0; }
+.hike-stats b { display: block; font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.hike-stats span { display: block; margin-top: 2px; font-size: 9.5px; color: rgba(234, 241, 234, 0.55); }
+.hike-safety {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 12px; border-radius: 14px;
+  background: rgba(229, 164, 87, 0.12); border: 1px solid rgba(229, 164, 87, 0.26);
+  font-size: 11px; line-height: 1.55; color: #f2dcb6;
+}
+.hike-safety svg { flex: none; margin-top: 1px; }
+.hike-safety b { color: #ffd9a3; }
+.hike-gps {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10.5px; color: rgba(234, 241, 234, 0.6);
+}
+.hike-gps .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #78b892;
+  box-shadow: 0 0 0 3px rgba(120, 184, 146, 0.16);
+}
+.hike-gps .right { margin-left: auto; color: #e0a964; font-weight: 650; }
+.hike-actions { margin-top: auto; display: flex; flex-direction: column; gap: 9px; }
+.hike-actions .btn--ghost {
+  background: transparent; color: rgba(234, 241, 234, 0.82);
+  border-color: rgba(234, 241, 234, 0.2);
+}
+.hike-idle {
+  margin: auto; display: flex; flex-direction: column; align-items: center;
+  gap: 12px; text-align: center; max-width: 320px;
+}
+.hike-idle__mark {
+  width: 84px; height: 84px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(234, 241, 234, 0.06); border: 1px solid rgba(234, 241, 234, 0.14);
+  color: #92b89c;
+}
+.hike-idle__title { margin: 6px 0 0; font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
+.hike-idle__desc { margin: 0; font-size: 12.5px; line-height: 1.7; color: rgba(234, 241, 234, 0.62); }
+.hike-idle .btn { width: 100%; justify-content: center; }
+.hike-idle .btn--ghost {
+  background: transparent; color: rgba(234, 241, 234, 0.78); border-color: rgba(234, 241, 234, 0.2);
+}
+.hike-idle__note { font-size: 10.5px; color: rgba(234, 241, 234, 0.42); }
+
+@media (max-width: 380px) {
+  .hike-hero__num b { font-size: 54px; }
+  .mdt-hero__name { font-size: 26px; }
+}
+
+/* ---------- 山峰地图视图 ---------- */
+.segmented--sm { max-width: 240px; }
+.segmented--sm button { padding: 6px 14px; font-size: 12px; }
+.mt-map {
+  position: relative;
+  height: min(62vh, 520px);
+  min-height: 320px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #dfe7db;
+}
+.mt-map canvas { display: block; width: 100%; height: 100%; }
+.mt-map__tools {
+  position: absolute; right: 10px; top: 10px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.mt-map__legend {
+  position: absolute; left: 10px; bottom: 10px;
+  display: flex; gap: 10px;
+  padding: 6px 10px; border-radius: 999px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid var(--line);
+  font-size: 10px; color: var(--ink-2);
+}
+.mt-map__legend span { display: inline-flex; align-items: center; gap: 4px; }
+.mt-map__legend i { width: 7px; height: 7px; border-radius: 50%; }
+
+/* ---------- 离线包 ---------- */
+.pack-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-radius: var(--r-lg);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+}
+.pack-summary__main b { font-size: 26px; font-weight: 750; color: var(--moss-700); }
+.pack-summary__main span { font-size: 12px; color: var(--ink-2); margin-left: 4px; }
+.pack-summary__main em {
+  display: block; margin-top: 2px; font-style: normal;
+  font-size: 10.5px; color: var(--ink-3);
+}
+.pack-summary__provider { font-size: 10.5px; color: var(--ink-3); text-align: right; }
+.pack-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.pack-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--surface);
+}
+.pack-row__main { flex: 1; min-width: 0; }
+.pack-row__name { font-size: 14px; font-weight: 650; }
+.pack-row__name span { font-size: 10.5px; font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+.pack-row__meta { margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+.pack-row__actions { display: flex; gap: 6px; flex: none; }
+.pack-row__busy { font-size: 12px; color: var(--ink-3); }
 

@@ -9,7 +9,9 @@ import {
   MODES,
   summitTemp,
   relativeDay,
-  isWindowPast
+  isWindowPast,
+  verdictForMode,
+  toneFromProbability
 } from '../services/chase.js';
 import { calibrationFor, recordFeedback } from '../services/calibration.js';
 import { sunTimes, sunriseAzimuth, facingSlopeLabel } from '../services/sun.js';
@@ -27,6 +29,7 @@ import { maybeAutoRemind } from '../services/reminder.js';
 import { prefsStore } from '../core/store.js';
 import { formatTime, formatDate } from '../core/format.js';
 import { openSheet, openModal } from '../core/modal.js';
+import { navigate } from '../router.js';
 import { toastError, toastOk, toastWarn } from '../core/toast.js';
 import { escapeHtml } from '../core/dom.js';
 
@@ -63,6 +66,7 @@ export default {
           <p class="page-head__desc">七天窗口，每一天都给一个可被证伪的概率</p>
         </div>
         <div class="page-head__actions">
+          <button class="icon-btn" type="button" data-action="detail" title="这座山的详情">${icon('info', 19)}</button>
           <button class="icon-btn" type="button" data-action="mountain" title="换山头">${icon('mountain', 19)}</button>
           <button class="icon-btn" type="button" data-action="refresh" title="刷新">${icon('refresh', 19)}</button>
         </div>
@@ -175,12 +179,12 @@ export default {
       </section>
 
       <section class="section">
-        <div class="feedback-card">
+        <div class="feedback-card" id="chaseFeedback">
           <div class="feedback-card__text">
             <strong id="chaseFeedbackTitle">这一趟看到了吗</strong>
-            <span>一次点击，让下一次的百分比更准。数据只留在本机。</span>
+            <span id="chaseFeedbackHint">一次点击，让下一次的百分比更准。数据只留在本机。</span>
           </div>
-          <div class="feedback-card__actions">
+          <div class="feedback-card__actions" id="chaseFeedbackActions">
             <button class="btn btn--sm btn--ghost" type="button" data-feedback="1">${icon('check', 14)} 看到了</button>
             <button class="btn btn--sm btn--ghost" type="button" data-feedback="0">${icon('x', 14)} 白跑一趟</button>
           </div>
@@ -206,6 +210,7 @@ export default {
     let calib = { offset: 0, n: 0 };
     let loadSeq = 0;
     let lastBest = null;
+    let selectedIndex = null;
 
     // 支持分享链接：#/chase?m=<山id>&k=<模式>&d=YYYYMMDD
     const route = readChaseParams();
@@ -243,21 +248,26 @@ export default {
             String(d.day.date) === requestedDate &&
             !isWindowPast(d.day, d.index, mode, mountain, now)
         );
+      // 用户点了七天里的某一天：主卡、证据、出行方案都跟着那一天走。
+      const selected =
+        selectedIndex != null ? ranked.all.find((d) => d.index === selectedIndex) : null;
       const best =
         pinned ||
+        selected ||
         ranked.ranked.find((d) => !isWindowPast(d.day, d.index, mode, mountain, now)) ||
         ranked.ranked[0];
       if (!best) return;
+      if (selectedIndex != null && !selected) selectedIndex = null;
       lastBest = best;
       requestedDate = null; // 链接里的日期只用一次，之后切模式/切山回到「最佳窗口」
 
-      $('#chaseRing').innerHTML = ringSvg(best.probability, best.grade.tone);
+      $('#chaseRing').innerHTML = ringSvg(best.probability, toneFromProbability(best.probability));
       const probNode = document.createElement('div');
       probNode.className = 'chase-score__prob';
       probNode.id = 'chaseProb';
       probNode.innerHTML = `${best.probability}<small>%</small>`;
       $('#chaseRing').appendChild(probNode);
-      $('#chaseGrade').textContent = `${MODES[mode].name} · ${best.grade.label}`;
+      $('#chaseGrade').textContent = `${MODES[mode].name} · ${verdictForMode(mode, best.probability)}`;
 
       const dateObj = best.day.dateObj instanceof Date ? best.day.dateObj : new Date(best.day.date);
       const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
@@ -281,34 +291,47 @@ export default {
         });
       }
 
+      const picked = selectedIndex != null ? '你选的 · ' : '';
       $('#chaseBestK').textContent =
         mode === 'stars'
-          ? '最佳夜空'
-          : `${relativeDay(best.index, best.day)} · ${formatTime(sun.sunrise)} 前后`;
+          ? `${picked}${relativeDay(best.index, best.day)} 天黑后`
+          : `${picked}${relativeDay(best.index, best.day)} · ${formatTime(sun.sunrise)} 前后`;
       $('#chaseBest').textContent = `${best.probability}% · ${best.verdict}`;
       $('#chaseSentence').textContent = advice(best, mode, mountain);
 
-      // 反馈卡文案跟随高亮日，避免"推荐后天却问今天这趟"
+      // 反馈卡文案跟随高亮日，避免"推荐后天却问今天这趟"；
+      // 只有窗口真的过去了才允许打卡——给未来的日子先记一笔，会把校准样本喂脏。
       const fbTitle = $('#chaseFeedbackTitle');
+      const fbHint = $('#chaseFeedbackHint');
+      const fbActions = $('#chaseFeedbackActions');
+      const windowPassed = isWindowPast(best.day, best.index, mode, mountain, now);
       if (fbTitle) {
-        fbTitle.textContent = `${relativeDay(best.index, best.day)}（${String(best.day.date).slice(
-          5
-        )}）这趟看到了吗`;
+        fbTitle.textContent = windowPassed
+          ? `${relativeDay(best.index, best.day)}（${String(best.day.date).slice(5)}）这趟看到了吗`
+          : `${relativeDay(best.index, best.day)}（${String(best.day.date).slice(5)}）的窗口还没到`;
       }
+      if (fbHint) {
+        fbHint.textContent = windowPassed
+          ? '一次点击，让下一次的百分比更准。数据只留在本机。'
+          : '回来之后再点，样本才算数；提前打的卡会把模型带偏。';
+      }
+      if (fbActions) fbActions.hidden = !windowPassed;
 
-      /* 七天 */
+      /* 七天：每一天都可点，主卡 / 证据 / 出行方案随选中日切换 */
       const order = [...ranked.all];
       $('#chaseDays').innerHTML = order
         .map((d) => {
           const isBest = d.index === best.index;
+          const isSelected = selectedIndex === d.index;
           const past = isWindowPast(d.day, d.index, mode, mountain, now);
           const label = relativeDay(d.index, d.day);
-          return `<div class="chase-day ${isBest ? 'is-best' : ''}${past ? ' is-past' : ''}">
-            <span class="chase-day__date">${label}<small>${String(d.day.date).slice(5)}${past ? ' · 已过' : ''}</small></span>
+          return `<button class="chase-day${isBest ? ' is-best' : ''}${isSelected ? ' is-selected' : ''}${past ? ' is-past' : ''}"
+            type="button" data-day-index="${d.index}" aria-pressed="${isSelected}">
+            <span class="chase-day__date">${label}<small>${String(d.day.date).slice(5)}${past ? ' · 已过' : ''}${isSelected ? ' · 已选' : ''}</small></span>
             <span class="chase-day__icon">${weatherIcon(d.day.codeDay, 22)}</span>
             <span class="chase-day__bar"><span style="width:${d.probability}%"></span></span>
             <span class="chase-day__score ${d.grade && (d.grade.tone === 'great' || d.grade.tone === 'good') ? 'is-high' : ''}">${d.probability}%</span>
-          </div>`;
+          </button>`;
         })
         .join('');
 
@@ -344,8 +367,10 @@ export default {
       $('#chaseAzimuth').textContent = `${Math.round(az)}°`;
       $('#chaseSlope').textContent = facingSlopeLabel(az);
       $('#chaseRoute').textContent =
-        `${mountain.route.distance} km / 爬升 ${mountain.route.ascent} m / 约 ${mountain.route.hours} h`;
-      $('#chaseSeason').textContent = mountain.season;
+        Number(mountain.route?.distance) > 0
+          ? `${mountain.route.distance} km / 爬升 ${mountain.route.ascent ?? '—'} m / 约 ${mountain.route.hours ?? '—'} h`
+          : `距离未填 / 爬升 ${mountain.route?.ascent ?? '—'} m / 约 ${mountain.route?.hours ?? '—'} h`;
+      $('#chaseSeason').textContent = mountain.season || '未收录';
 
       const conf = target.confidence;
       $('#chaseFoot').innerHTML = `模型：月度基准率 + 云层高度（LCL）等 ${
@@ -354,9 +379,11 @@ export default {
         calib.n ? `；已用你 ${calib.n} 次反馈校准（偏移 ${calib.offset.toFixed(2)}）` : ''
       }${temp != null ? `。山顶约 ${temp} ℃` : ''}。`;
 
-      /* 补偿：概率低的时候给下一个窗口 */
-      const comp = compensation({ all: ranked.all, mode, todayProb: ranked.all[0]?.probability });
-      if (ranked.all[0] && !['great', 'good'].includes(ranked.all[0].grade?.tone) && comp) {
+      /* 补偿：只在「主卡就是今天、而今天不划算」时出现。
+         主卡已经是最好的窗口时再补一句「N 天后更好」，会自相矛盾。 */
+      const todayRow = ranked.all[0];
+      const comp = compensation({ all: ranked.all, mode, todayProb: todayRow?.probability });
+      if (best.index === 0 && todayRow && !['great', 'good'].includes(todayRow.grade?.tone) && comp) {
         $('#chaseSentence').textContent += ` ${comp.text}`;
       }
 
@@ -756,6 +783,15 @@ export default {
 
     /* ---------------- 事件 ---------------- */
     el.addEventListener('click', (e) => {
+      const dayBtn = e.target.closest('[data-day-index]');
+      if (dayBtn) {
+        const idx = Number(dayBtn.dataset.dayIndex);
+        // 再点一次同一天 = 取消选择，回到「最佳窗口」
+        selectedIndex = selectedIndex === idx ? null : idx;
+        render();
+        return;
+      }
+
       const pick = e.target.closest('[data-mountain-pick]');
       if (pick) {
         applyMountain(pick.dataset.mountainPick);
@@ -781,6 +817,9 @@ export default {
       const action = e.target.closest('[data-action]');
       if (!action) return;
       if (action.dataset.action === 'mountain') openMountainSheet();
+      if (action.dataset.action === 'detail') {
+        navigate(`mountain?id=${encodeURIComponent(appState.mountainId)}`);
+      }
       if (action.dataset.action === 'refresh') load(true);
       if (action.dataset.action === 'locate') useMyLocation(action);
       if (action.dataset.action === 'share') {
@@ -793,7 +832,41 @@ export default {
       }
     });
 
+    /**
+     * 处理路由参数：首页的模式卡（?mode=）与分享链接（?k=&m=）共用。
+     * 页面已经挂载过时由 router 的 onShow 调用，不再重建整页。
+     */
+    el.applyChaseQuery = (queryStr) => {
+      const params = new URLSearchParams(String(queryStr || ''));
+      const wantedMode = params.get('k') || params.get('mode');
+      const wantedMountain = params.get('m');
+
+      let modeChanged = false;
+      if (wantedMode && MODES[wantedMode] && wantedMode !== mode) {
+        mode = wantedMode;
+        el.querySelectorAll('[data-mode]').forEach((b) =>
+          b.classList.toggle('is-active', b.dataset.mode === mode)
+        );
+        modeChanged = true;
+      }
+
+      if (
+        wantedMountain &&
+        wantedMountain !== appState.mountainId &&
+        allMountains().some((mm) => mm.id === wantedMountain)
+      ) {
+        // applyMountain 内部会 load()，用的是上面已经切好的 mode
+        applyMountain(wantedMountain);
+        return;
+      }
+      if (modeChanged) load(false);
+    };
+
     await load();
     return () => {};
+  },
+
+  onShow(section, ctx) {
+    if (ctx?.query) section.applyChaseQuery?.(ctx.query);
   }
 };

@@ -41,11 +41,16 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       # 依赖可复现：按 package-lock.json 安装
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Check release consistency
+        run: npm run check:release
 
       - name: Build web app
         run: npm run build
