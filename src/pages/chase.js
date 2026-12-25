@@ -26,6 +26,10 @@ import { drawQr } from '../services/qr.js';
 import { copyText } from '../services/exporter.js';
 import { logPrediction, ymd } from '../services/predictionLog.js';
 import { maybeAutoRemind } from '../services/reminder.js';
+import { fetchEnsemble, ensembleSpread } from '../services/ensemble.js';
+import { buildIcs, downloadIcs } from '../services/calendar.js';
+import { astroSummary } from '../services/astronomy.js';
+import { fetchMarine, isCoastalMountain } from '../services/marine.js';
 import { prefsStore } from '../core/store.js';
 import { formatTime, formatDate } from '../core/format.js';
 import { openSheet, openModal } from '../core/modal.js';
@@ -121,6 +125,7 @@ export default {
             <h2 class="section__title">七天窗口</h2>
             <p class="section__desc" id="chaseWindowDesc">按概率排序</p>
           </div>
+          <button class="btn btn--sm btn--ghost" type="button" data-action="ensemble">${icon('layers', 14)} 多模式对比</button>
         </div>
         <div class="chase-days" id="chaseDays">
           <div class="skeleton" style="height:56px"></div>
@@ -163,13 +168,37 @@ export default {
         <p class="footnote" id="chaseFoot"></p>
       </section>
 
+      <section class="section" id="chaseAstro" hidden>
+        <div class="card">
+          <div class="card__head">
+            <span class="card__title">${icon('star', 16)} 银河与流星</span>
+            <span class="badge" id="astroBadge">--</span>
+          </div>
+          <div id="astroBody"></div>
+        </div>
+      </section>
+
+      <section class="section" id="chaseSea" hidden>
+        <div class="card">
+          <div class="card__head">
+            <span class="card__title">${icon('droplet', 16)} 海况</span>
+            <span class="badge" id="seaBadge">--</span>
+          </div>
+          <div id="seaBody"></div>
+        </div>
+        <p class="footnote">海况来自 Open-Meteo Marine（浪高/周期/海表温度）；免费接口不含潮位，涉水与出海请以官方潮汐表为准。</p>
+      </section>
+
       <section class="section">
         <div class="section__head">
           <div>
             <h2 class="section__title">出行方案</h2>
             <p class="section__desc" id="travelDesc">从出发地到登山口，再到山顶</p>
           </div>
-          <button class="btn btn--sm btn--ghost" type="button" data-action="locate">${icon('crosshair', 14)} 用我的位置</button>
+          <div class="page-head__actions">
+            <button class="btn btn--sm btn--ghost" type="button" data-action="locate">${icon('crosshair', 14)} 用我的位置</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-action="calendar">${icon('calendar', 14)} 加入日历</button>
+          </div>
         </div>
         <div class="card travel" id="travelCard">
           <div class="loading-inline"><span class="spinner"></span>正在整理出行方案…</div>
@@ -211,6 +240,9 @@ export default {
     let loadSeq = 0;
     let lastBest = null;
     let selectedIndex = null;
+    // 海况按山缓存，避免每次 render 都联网
+    const seaCache = {};
+    const seaState = {};
 
     // 支持分享链接：#/chase?m=<山id>&k=<模式>&d=YYYYMMDD
     const route = readChaseParams();
@@ -388,6 +420,8 @@ export default {
       }
 
       renderTravel(best, mountain);
+      renderAstro(best, mountain);
+      renderSea(mountain);
     };
 
     /* ---------------- 出行方案 ---------------- */
@@ -544,6 +578,116 @@ export default {
         desc.textContent =
           mode === 'stars' ? '按夜间观星安排，从出发地到山顶' : '从出发地到登山口，再到山顶';
       }
+    };
+
+    /* ---------------- 银河与流星（仅星空模式） ---------------- */
+    const renderAstro = (best, mountain) => {
+      const section = $('#chaseAstro');
+      if (!section) return;
+      if (mode !== 'stars') {
+        section.hidden = true;
+        return;
+      }
+      const dateObj = best.day.dateObj instanceof Date ? best.day.dateObj : new Date(best.day.date);
+      const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
+      const cloud = Number(best.sounding?.starNightCloud ?? NaN);
+      let sum;
+      try {
+        sum = astroSummary({
+          date: dateObj,
+          lat: mountain.lat,
+          lon: mountain.lon,
+          moonIllum: wx.moon?.illumination ?? 0,
+          cloudCover: cloud,
+          sun
+        });
+      } catch {
+        section.hidden = true;
+        return;
+      }
+      const gc = sum.galactic;
+      const gcText = gc.visible ? `最高 ${gc.maxAlt}°，约 ${formatTime(gc.maxAltTime)}` : '整夜在地平线以下';
+      const showerHtml = sum.showers.length
+        ? sum.showers
+            .slice(0, 2)
+            .map(
+              (s) =>
+                `<li><b>${escapeHtml(s.name)}</b> · 峰值 ${s.peakLabel} · ZHR≈${s.zhr}${
+                  s.isPeak ? ' · 今晚正峰值' : ''
+                }${s.visible ? ` · 辐射点 ${s.radiantAlt}°` : ' · 辐射点偏低'}</li>`
+            )
+            .join('')
+        : '<li>近期无主要流星雨活动</li>';
+      $('#astroBadge').textContent = sum.verdict;
+      $('#astroBody').innerHTML = `
+        <div class="stat-grid">
+          <div class="stat"><div class="stat__label">银河核心</div><div class="stat__value" style="font-size:15px">${gcText}</div></div>
+          <div class="stat"><div class="stat__label">月光</div><div class="stat__value" style="font-size:15px">${escapeHtml(sum.moon.label)}</div></div>
+          <div class="stat"><div class="stat__label">光污染</div><div class="stat__value" style="font-size:15px">Bortle ${sum.light.bortle} · ${escapeHtml(sum.light.label)}</div></div>
+          <div class="stat"><div class="stat__label">观星指数</div><div class="stat__value" style="font-size:15px">${sum.score}/100</div></div>
+        </div>
+        <div class="kv" style="margin-top:12px"><span class="kv__k">活跃流星雨</span><span class="kv__v"></span></div>
+        <ul class="travel-list" style="margin:6px 0 0">${showerHtml}</ul>
+        <p class="field__hint" style="margin-top:8px">${escapeHtml(
+          sum.light.note
+        )}。银河核心高度由恒星时实时计算，流星雨用 IMO 固定峰值日期（ZHR 为理想黑暗天空理论值）。</p>`;
+      section.hidden = false;
+    };
+
+    /* ---------------- 海况（仅海岸山） ---------------- */
+    const renderSea = (mountain) => {
+      const section = $('#chaseSea');
+      if (!section) return;
+      if (!isCoastalMountain(mountain)) {
+        section.hidden = true;
+        return;
+      }
+      const id = mountain.id;
+      if (seaState[id] === undefined) {
+        seaState[id] = 'loading';
+        fetchMarine(mountain.lat, mountain.lon)
+          .then((d) => {
+            seaCache[id] = d;
+            seaState[id] = 'done';
+            if (appState.mountainId === id) render();
+          })
+          .catch(() => {
+            seaCache[id] = null;
+            seaState[id] = 'done';
+          });
+      }
+      const data = seaCache[id];
+      if (seaState[id] === 'loading' && data === undefined) {
+        section.hidden = false;
+        $('#seaBadge').textContent = '加载中';
+        $('#seaBody').innerHTML =
+          '<div class="loading-inline"><span class="spinner"></span>正在获取海况…</div>';
+        return;
+      }
+      if (!data) {
+        // 该点无海面数据（多半在陆地格点），整块隐藏，不用占位符糊弄
+        section.hidden = true;
+        return;
+      }
+      const n = data.now;
+      $('#seaBadge').textContent = n.level || '海况';
+      const maxWave = (data.dailyMax || []).find((d) => d.maxHeight != null);
+      $('#seaBody').innerHTML = `
+        <div class="stat-grid">
+          <div class="stat"><div class="stat__label">浪高</div><div class="stat__value">${n.height}<i> m</i></div></div>
+          <div class="stat"><div class="stat__label">浪向</div><div class="stat__value" style="font-size:15px">${escapeHtml(n.direction || '--')}</div></div>
+          <div class="stat"><div class="stat__label">周期</div><div class="stat__value" style="font-size:15px">${n.period != null ? `${n.period} s` : '--'}</div></div>
+          <div class="stat"><div class="stat__label">海表温度</div><div class="stat__value" style="font-size:15px">${n.seaTemp != null ? `${n.seaTemp} ℃` : '--'}</div></div>
+        </div>
+        ${
+          maxWave
+            ? `<div class="kv" style="margin-top:12px"><span class="kv__k">近 7 日最大浪</span><span class="kv__v">${maxWave.maxHeight} m · ${escapeHtml(maxWave.direction || '')}（${maxWave.date.slice(5)}）</span></div>`
+            : ''
+        }
+        <p class="field__hint" style="margin-top:8px">${escapeHtml(n.level)}${
+          data.approx ? `（取山体附近约 ${data.sampledKm} km 海域）` : ''
+        }。海边看日出注意浪打湿滑岩面，涉水段务必结伴并留足退路。</p>`;
+      section.hidden = false;
     };
 
     const useMyLocation = async (btn) => {
@@ -781,6 +925,106 @@ export default {
       });
     };
 
+    /* ---------------- 加入日历 ---------------- */
+    const exportCalendar = () => {
+      const mountain = currentMountain();
+      const best = lastBest;
+      if (!best) return toastWarn('数据还没加载完');
+      const dateObj = best.day.dateObj instanceof Date ? best.day.dateObj : new Date(best.day.date);
+      const sun = sunTimes(dateObj, mountain.lat, mountain.lon);
+      const from = appState.myPosition || appState.location;
+      let plan = null;
+      try {
+        plan = buildTravelPlan({ mountain, day: best.day, mode, from }).plan;
+      } catch {
+        plan = null;
+      }
+      let start =
+        plan?.homeAt ||
+        plan?.trailheadAt ||
+        (sun.sunrise ? new Date(sun.sunrise.getTime() - 2 * 3600e3) : new Date(dateObj.getTime() + 5 * 3600e3));
+      let end = plan?.summitAt
+        ? new Date(plan.summitAt.getTime() + 60 * 60000)
+        : new Date(new Date(start).getTime() + 3 * 3600e3);
+      if (!(start instanceof Date)) start = new Date(start);
+      if (end <= start) end = new Date(start.getTime() + 2 * 3600e3);
+
+      const kind = MODES[mode].name;
+      const timeText = (d) => (d ? formatTime(d) : '--:--');
+      const desc = [
+        `${kind}概率 ${best.probability}%。`,
+        sun.sunrise ? `日出 ${timeText(sun.sunrise)}，日落 ${timeText(sun.sunset)}。` : '',
+        plan?.homeAt ? `建议 ${timeText(plan.homeAt)} 从出发地动身。` : '',
+        plan?.trailheadAt ? `${timeText(plan.trailheadAt)} 登山口起登。` : '',
+        plan?.summitAt ? `${timeText(plan.summitAt)} 到顶。` : '',
+        '行程与耗时仅供参考，出发前请核对实时班次与路况。'
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const ics = buildIcs([
+        {
+          title: `晓山青 · ${mountain.name} ${kind}`,
+          description: desc,
+          location: mountain.travel?.drive?.nav || mountain.name,
+          start,
+          end,
+          alarmMinutesBefore: 30
+        }
+      ]);
+      const ok = downloadIcs(`${mountain.name}-${kind}-${String(best.day.date)}.ics`, ics);
+      toastOk(ok ? '已生成日历文件，打开即可加入系统日历' : '当前环境无法下载日历文件');
+    };
+
+    /* ---------------- 多模式对比 ---------------- */
+    const openEnsemble = () => {
+      const mountain = currentMountain();
+      const { el: modalEl } = openModal({
+        title: '多模式对比',
+        desc: 'ECMWF / GFS / 中国气象局 GRAPES 各算一遍，看分歧有多大',
+        wide: true,
+        body: '<div class="loading-inline"><span class="spinner"></span>正在拉取三家模式（约数秒）…</div>'
+      });
+      fetchEnsemble({ lat: mountain.lat, lon: mountain.lon, mode, mountain })
+        .then(({ dates, models }) => {
+          const body = modalEl.querySelector('.modal__body');
+          if (!body) return;
+          if (!dates.length) {
+            body.innerHTML =
+              '<div class="empty__desc">三家模式都没取到数据，请稍后再试。</div>';
+            return;
+          }
+          const spread = ensembleSpread(models.map((m) => m.probs));
+          const header = `<div class="ensemble-row ensemble-row--head"><span>日期</span>${models
+            .map((m) => `<span>${escapeHtml(m.name)}</span>`)
+            .join('')}<span>分歧</span></div>`;
+          const rows = dates
+            .map((date, i) => {
+              const label = i === 0 ? '今天' : i === 1 ? '明天' : i === 2 ? '后天' : String(date).slice(5);
+              const cells = models
+                .map((m) => {
+                  const p = m.probs?.[i];
+                  return `<span class="ensemble-cell">${Number.isFinite(p) ? `${p}%` : '—'}</span>`;
+                })
+                .join('');
+              const sp = spread[i];
+              const tone =
+                sp.spread == null ? '' : sp.spread <= 8 ? 'is-low' : sp.spread <= 18 ? 'is-mid' : 'is-high';
+              return `<div class="ensemble-row"><span class="ensemble-day">${label}</span>${cells}<span class="ensemble-spread ${tone}">${
+                sp.label
+              }${Number.isFinite(sp.spread) ? ` ±${Math.round(sp.spread / 2)}` : ''}</span></div>`;
+            })
+            .join('');
+          body.innerHTML = `${header}${rows}
+            <p class="field__hint" style="margin-top:12px">三家模式用同一套物理判据各算一遍，差异只来自预报本身。「分歧大」的日子别当真——说明连模式自己都没把握。</p>`;
+        })
+        .catch((err) => {
+          const body = modalEl.querySelector('.modal__body');
+          if (body)
+            body.innerHTML = `<div class="empty__desc">拉取失败：${escapeHtml(err?.message || '网络错误')}</div>`;
+        });
+    };
+
     /* ---------------- 事件 ---------------- */
     el.addEventListener('click', (e) => {
       const dayBtn = e.target.closest('[data-day-index]');
@@ -822,6 +1066,8 @@ export default {
       }
       if (action.dataset.action === 'refresh') load(true);
       if (action.dataset.action === 'locate') useMyLocation(action);
+      if (action.dataset.action === 'calendar') exportCalendar();
+      if (action.dataset.action === 'ensemble') openEnsemble();
       if (action.dataset.action === 'share') {
         if (!ranked) return toastWarn('数据还没加载完');
         makeCard();

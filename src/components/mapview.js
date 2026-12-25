@@ -35,6 +35,15 @@ export const TILE_PROVIDERS = {
     crs: 'wgs84',
     attribution: '© OpenStreetMap',
     maxZoom: 19
+  },
+  opentopomap: {
+    label: '等高线地形',
+    // OpenTopoMap：带等高线的地形图，适合山野辨向；瓦片可被 Service Worker 离线缓存
+    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    subdomains: ['a', 'b', 'c'],
+    crs: 'wgs84',
+    attribution: '© OpenTopoMap (CC-BY-SA)',
+    maxZoom: 17
   }
 };
 

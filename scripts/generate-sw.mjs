@@ -92,7 +92,7 @@ function isQWeather(url) {
 
 // 离线地图：把浏览过的瓦片缓存下来，没信号时仍能显示去过的区域
 function isTile(url) {
-  return /(is\.autonavi\.com|webst\d*\.is\.autonavi\.com|tile\.openstreetmap\.org|openstreetmap)/i.test(
+  return /(is\.autonavi\.com|webst\d*\.is\.autonavi\.com|tile\.openstreetmap\.org|openstreetmap|tile\.opentopomap\.org|opentopomap)/i.test(
     url.hostname
   );
 }

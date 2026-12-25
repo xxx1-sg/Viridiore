@@ -254,6 +254,31 @@ export async function loadWeather({ lat, lon, name = '当前位置', force = fal
         console.warn('[weather] Open-Meteo 回退取数失败', err?.message || err);
       }
     }
+
+    /*
+     * 多源降级链：主源（和风或 Open-Meteo best_match）失败时，不是直接放弃，
+     * 而是依次换用其它数值模式再试一遍——不同模式可能一家失联一家正常。
+     * 顺序：CMA GRAPES → GFS。任一成功即采用，并把来源标成「备用模式」。
+     */
+    if (!omBundle) {
+      const fallbacks = [
+        { model: 'cma_grapes_global', label: 'Open-Meteo · CMA' },
+        { model: 'gfs_seamless', label: 'Open-Meteo · GFS' }
+      ];
+      for (const fb of fallbacks) {
+        try {
+          const alt = await runOm(fb.model);
+          alt.providerName = fb.label;
+          alt.degraded = true;
+          omBundle = alt;
+          console.warn('[weather] 主源失败，已切换备用模式', fb.model);
+          break;
+        } catch (err) {
+          console.warn('[weather] 备用模式取数失败', fb.model, err?.message || err);
+        }
+      }
+    }
+
     bundle = omBundle;
     if (bundle && hasQW) bundle = await enrichFromQWeather(bundle, lat, lon);
   }

@@ -183,6 +183,7 @@ export default {
           ${[
             ['amap', '高德', '加载快 · 中文标注'],
             ['satellite', '卫星', '真实影像'],
+            ['opentopomap', '等高线', '地形 · 可离线'],
             ['osm', 'OSM', 'OpenStreetMap'],
             ['none', '无', '纯地形背景']
           ]
@@ -263,7 +264,9 @@ export default {
     const layerBtn = $('#layerBtn');
     const syncLayerLabel = () => {
       const name = config.get('map.provider', 'amap');
-      const label = { amap: '高德', satellite: '卫星', osm: 'OSM', none: '无' }[name] || '高德';
+      const label =
+        { amap: '高德', satellite: '卫星', opentopomap: '等高线', osm: 'OSM', none: '无' }[name] ||
+        '高德';
       layerBtn.title = `切换底图 · 当前：${label}`;
     };
     const closeLayerMenu = () => {
@@ -577,7 +580,9 @@ export default {
         points: result.points,
         stats,
         startedAt: result.startedAt,
-        endedAt: result.endedAt
+        endedAt: result.endedAt,
+        mountainId: currentMountain().id,
+        mountainName: currentMountain().name
       });
       toastOk('已保存到本机');
       tracker.discard();

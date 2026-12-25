@@ -9,6 +9,8 @@ import { copyText } from '../services/exporter.js';
 import { navigate } from '../router.js';
 import { escapeHtml } from '../core/dom.js';
 import { toastOk, toastError } from '../core/toast.js';
+import { trailRepo } from '../core/store.js';
+import { distanceToPolyline, haversineMeters } from '../services/route.js';
 
 const DESCEND_BEFORE_MS = 60 * 60 * 1000; // 日落前 60 分钟必须开始下撤
 
@@ -34,9 +36,25 @@ export default {
     const root = el.querySelector('#hikeRoot');
     const tracker = getTrailTracker();
     let timer = null;
+    // 上次同山轨迹：用于「沿线偏航提醒」；超时下撤只提醒一次，避免反复弹
+    let referenceTrail = null;
+    let overdueNotified = false;
 
     const mountain = () => currentMountain();
     const sun = () => sunTimes(new Date(), mountain().lat, mountain().lon);
+
+    // 异步加载上次同山轨迹作为对照基准（取不到就静默，不影响记录）
+    (async () => {
+      try {
+        const list = await trailRepo.list();
+        const m = mountain();
+        referenceTrail =
+          list.find((t) => t.mountainId === m.id && (t.points || []).length > 3) || null;
+        render();
+      } catch {
+        referenceTrail = null;
+      }
+    })();
 
     const renderIdle = () => {
       root.innerHTML = `
@@ -66,6 +84,33 @@ export default {
       const wx = appState.weather;
       const stale = wx?.stale;
 
+      const overdue = descendAt ? Date.now() > descendAt.getTime() : false;
+      if (overdue && !overdueNotified) {
+        overdueNotified = true;
+        try {
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            new Notification('晓山青 · 该下撤了', {
+              body: `已过预计下撤时间 ${formatTime(descendAt)}，请立即下撤`,
+              icon: './icons/icon-192.png'
+            });
+          }
+        } catch {
+          /* 通知不可用则忽略，页面上的红色横幅仍然有效 */
+        }
+      }
+      let deviation = null;
+      if (referenceTrail && last && snap.points.length) {
+        // 只在上山起点与上次轨迹起点接近（<500 m，多半是同一条路）时才对照，
+        // 免得把另一条登山口上去的路线当成"偏离"，制造假警报。
+        const startPt = snap.points[0];
+        const refStart = referenceTrail.points[0];
+        const startGap = haversineMeters(startPt.lat, startPt.lon, refStart.lat, refStart.lon);
+        if (startGap < 500) {
+          const d = distanceToPolyline(last.lat, last.lon, referenceTrail.points);
+          if (Number.isFinite(d)) deviation = Math.round(d);
+        }
+      }
+
       root.innerHTML = `
         <div class="hike-top">
           <button class="hike-exit" type="button" data-action="exit">‹ 退出（不停止记录）</button>
@@ -73,6 +118,14 @@ export default {
             stale ? ` · 离线 ${formatTime(wx.updatedAt)}` : ''
           }</span>
         </div>
+
+        ${
+          overdue
+            ? `<div class="hike-overdue">${icon('alert', 16)} 已过预计下撤时间（${formatTime(
+                descendAt
+              )}），请立即下撤</div>`
+            : ''
+        }
 
         <div class="hike-hero">
           <div class="hike-hero__place">${escapeHtml(m.name)} · ${escapeHtml(m.area || '')}${
@@ -101,6 +154,19 @@ export default {
               : '取不到日落时间，按手机时间和路标自行判断下撤。'
           }</span>
         </div>
+
+        ${
+          deviation != null
+            ? `<div class="hike-devia${deviation > 150 ? ' is-off' : ''}">${icon(
+                'navigation',
+                14
+              )} ${
+                deviation > 150
+                  ? `偏离上次同路线轨迹约 ${deviation} m，请确认方向`
+                  : `距上次同路线轨迹约 ${deviation} m`
+              }</div>`
+            : ''
+        }
 
         <div class="hike-gps">
           <span class="dot"></span>

@@ -79,6 +79,9 @@ export const trailRepo = {
       startedAt: trail.startedAt || Date.now(),
       endedAt: trail.endedAt || Date.now(),
       note: trail.note || '',
+      // 关联到哪座山：上山中页用它找「上次同山的轨迹」做偏航对照
+      mountainId: trail.mountainId || null,
+      mountainName: trail.mountainName || '',
       // 云同步靠它判断"谁的版本更新"，没有它就只能按到达顺序覆盖
       updatedAt: trail.updatedAt || Date.now()
     };

@@ -30,7 +30,7 @@ const DEFAULTS = {
   },
   /**
    * 轨迹地图底图。默认高德（国内加载快、中文标注）。
-   * 可选 'amap' | 'satellite' | 'osm' | 'none'（无底图，纯地形色）。
+   * 可选 'amap' | 'satellite' | 'opentopomap'（等高线地形） | 'osm' | 'none'（无底图，纯地形色）。
    */
   map: {
     provider: 'amap'
