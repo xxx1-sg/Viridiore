@@ -22,6 +22,16 @@
   <img src="https://raw.githubusercontent.com/xxx1-sg/Viridiore/main/docs/screenshots/mobile-weather.png" alt="移动端 · 天气" width="24%" />
 </p>
 
+## 下载
+
+最新版 **v2.6.13**（Windows / Android）。点文件名直接下载：
+
+- **Windows 安装版（推荐，支持应用内自动更新）**：[XiaoShanQing-2.6.13-Setup-x64.exe](https://github.com/xxx1-sg/Viridiore/releases/download/v2.6.13/XiaoShanQing-2.6.13-Setup-x64.exe)
+- **Windows 便携版（免安装，需手动更新）**：[XiaoShanQing-2.6.13-Portable-x64.exe](https://github.com/xxx1-sg/Viridiore/releases/download/v2.6.13/XiaoShanQing-2.6.13-Portable-x64.exe)
+- **Android（debug 签名，安装前允许「未知来源」）**：[XiaoShanQing-2.6.13-android-debug.apk](https://github.com/xxx1-sg/Viridiore/releases/download/v2.6.13-android/XiaoShanQing-2.6.13-android-debug.apk)
+
+全部版本见 [Releases](https://github.com/xxx1-sg/Viridiore/releases)。iOS 需 Apple 开发者账号 + macOS 自签，暂不提供 ipa。
+
 <!-- SCORECARD:START -->
 ## 回测记分牌
 
@@ -256,7 +266,7 @@ npm run desktop:build
 
 ### Android
 
-不想自己编译，可直接下载预编译 APK（debug 签名，安装前允许「未知来源」即可）：见 [Release v2.5.0-android](https://github.com/xxx1-sg/Viridiore/releases/tag/v2.5.0-android)。正式签名包用 `android-release` 工作流，步骤见 [`docs/发布与签名.md`](docs/发布与签名.md)。自己出包则需要装有 Android Studio 的机器：
+不想自己编译，可直接下载预编译 APK（debug 签名，安装前允许「未知来源」即可）：见 [Release v2.6.13-android](https://github.com/xxx1-sg/Viridiore/releases/tag/v2.6.13-android)。正式签名包用 `android-release` 工作流，步骤见 [`docs/发布与签名.md`](docs/发布与签名.md)。自己出包则需要装有 Android Studio 的机器：
 
 > 仓库里提交的 `android/app/src/main/assets/public` 与 `ios/App/App/public` 只是旧构建快照。打包前务必先 `npm run mobile:sync`（已包含 `npm run build`），否则会把旧网页打进原生包。
 
