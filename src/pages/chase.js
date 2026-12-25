@@ -127,7 +127,7 @@ export default {
         <div class="section__head">
           <div>
             <h2 class="section__title">七天窗口</h2>
-            <p class="section__desc" id="chaseWindowDesc">按概率排序</p>
+            <p class="section__desc" id="chaseWindowDesc">按日期排列，概率做周内对比</p>
           </div>
           <button class="btn btn--sm btn--ghost" type="button" data-action="ensemble">${icon('layers', 14)} 多模式对比</button>
         </div>
@@ -367,23 +367,80 @@ export default {
       }
       if (fbActions) fbActions.hidden = !windowPassed;
 
-      /* 七天：每一天都可点，主卡 / 证据 / 出行方案随选中日切换 */
+      /* 七天：每一天都可点，主卡 / 证据 / 出行方案随选中日切换。
+         条形按「整十档刻度」缩放并画出当日基准率竖线：云海七日常挤在 5%–20%，
+         若按 0–100% 全宽画，6% 与 21% 几乎等长，会被读成「七天都差不多」。 */
       const order = [...ranked.all];
-      $('#chaseDays').innerHTML = order
-        .map((d) => {
-          const isBest = d.index === best.index;
-          const isSelected = selectedIndex === d.index;
-          const past = isWindowPast(d.day, d.index, mode, mountain, now);
-          const label = relativeDay(d.index, d.day);
-          return `<button class="chase-day${isBest ? ' is-best' : ''}${isSelected ? ' is-selected' : ''}${past ? ' is-past' : ''}"
+      /* 刻度：在「全周最高值 / 基准率」之上留 15% 余量再取整十档。
+         这样最好的一天不会顶满整条（否则会被读成 100%），
+         基准线也不会贴在轨道最右端（那看起来像边框，不像参照线）。 */
+      const peak = Math.max(1, ...order.map((d) => Math.max(d.probability, d.baseRate || 0)));
+      const SCALES = [10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100];
+      const scaleMax = SCALES.find((s) => s >= peak * 1.15) || 100;
+      const barWidth = (p) => Math.max(2, Math.min(100, Math.round((p / scaleMax) * 100)));
+      /* 只比基准率高 1–2 个百分点不算好消息：差值至少 3 个百分点，
+         且不低于基准率的 20%，才配得上「高于基准」的强调。 */
+      const clearlyAbove = (d) => d.probability - d.baseRate >= Math.max(3, d.baseRate * 0.2);
+      const baseRates = order.map((d) => d.baseRate);
+      const baseLabel =
+        Math.min(...baseRates) === Math.max(...baseRates)
+          ? `${baseRates[0]}%`
+          : `${Math.min(...baseRates)}%–${Math.max(...baseRates)}%`;
+      /* 只有「唯一最高、且确实高于基准率」才配高亮。
+         七天并列时框住任意一天，都是在暗示那天更好；比基准还低时更不该框。 */
+      const probs = order.map((d) => d.probability);
+      const topProb = Math.max(...probs);
+      const topEntries = order.filter((d) => d.probability === topProb);
+      const uniqueTop = topEntries.length === 1;
+      /* 高亮只给「推荐那一天」，且必须同时满足：唯一最高 + 明显高于基准率。
+         并列时框住任意一天都是在暗示那天更好；比基准还低时更不该框。 */
+      const rec = order.find((d) => d.index === best.index) || null;
+      const highlight = !!(uniqueTop && rec && rec.probability === topProb && clearlyAbove(rec));
+      /* 谁最高、以及它是否值得一提，都写成文字，不让读者靠颜色猜。 */
+      const topLabel = uniqueTop
+        ? `周内最高 <b>${relativeDay(topEntries[0].index, topEntries[0].day)} ${topProb}%</b>`
+        : `周内最高 <b>${topProb}%（${topEntries.length} 天并列）</b>`;
+      /* 差多少就写多少：图上明明越过了灰线，文字却说「未明显高于」只会更困惑。 */
+      const topDelta = uniqueTop ? topEntries[0].probability - topEntries[0].baseRate : 0;
+      const topNote =
+        !uniqueTop || clearlyAbove(topEntries[0])
+          ? ''
+          : topDelta > 0
+            ? `（仅比基准率高 ${topDelta} 个百分点）`
+            : topDelta === 0
+              ? '（与基准率持平）'
+              : `（比基准率低 ${-topDelta} 个百分点）`;
+      const legendHtml = `<p class="chase-days__legend">
+          <span>条长 = 概率（整条 <b>${scaleMax}%</b>，周内相对）</span>
+          <span>灰线 = 当月基准率 <b>${baseLabel}</b></span>
+          <span>${topLabel}${topNote}</span>
+        </p>`;
+      $('#chaseDays').innerHTML =
+        legendHtml +
+        order
+          .map((d) => {
+            const isBest = highlight && d.index === best.index;
+            const isSelected = selectedIndex === d.index;
+            const past = isWindowPast(d.day, d.index, mode, mountain, now);
+            const label = relativeDay(d.index, d.day);
+            const above = clearlyAbove(d);
+            // 数字配色只看绝对概率，不因「本周相对最好」变金，
+            // 否则 21% 这种仍属「不值得跑一趟」的数字会读成好消息。
+            const high = ['great', 'good'].includes(toneFromProbability(d.probability));
+            return `<button class="chase-day${isBest ? ' is-best' : ''}${isBest && above ? ' is-best--above' : ''}${isSelected ? ' is-selected' : ''}${past ? ' is-past' : ''}"
             type="button" data-day-index="${d.index}" aria-pressed="${isSelected}">
-            <span class="chase-day__date">${label}<small>${String(d.day.date).slice(5)}${past ? ' · 已过' : ''}${isSelected ? ' · 已选' : ''}</small></span>
+            <span class="chase-day__date">${label}${
+              past ? '<em>已过</em>' : isSelected ? '<em class="is-sel">已选</em>' : ''
+            }<small>${String(d.day.date).slice(5)}</small></span>
             <span class="chase-day__icon">${weatherIcon(d.day.codeDay, 22)}</span>
-            <span class="chase-day__bar"><span style="width:${d.probability}%"></span></span>
-            <span class="chase-day__score ${d.grade && (d.grade.tone === 'great' || d.grade.tone === 'good') ? 'is-high' : ''}">${d.probability}%</span>
+            <span class="chase-day__bar">
+              <span class="chase-day__fill${above ? ' is-above' : ''}" style="width:${barWidth(d.probability)}%"></span>
+              <span class="chase-day__base" style="left:${barWidth(d.baseRate)}%"></span>
+            </span>
+            <span class="chase-day__score${high ? ' is-high' : ''}">${d.probability}%</span>
           </button>`;
-        })
-        .join('');
+          })
+          .join('');
 
       $('#chaseWindowDesc').textContent = `${MODES[mode].name} · 基准率 ${best.baseRate}% · ${
         wx.providerName || '实时预报'

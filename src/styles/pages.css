@@ -786,7 +786,7 @@
 
 .chase-day {
   display: grid;
-  grid-template-columns: 52px 26px 1fr auto;
+  grid-template-columns: 56px 26px 1fr auto;
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -802,10 +802,6 @@
 }
 .chase-day:hover { border-color: var(--line-strong); }
 .chase-day:active { transform: scale(0.995); }
-.chase-day.is-best {
-  border-color: var(--dawn-300);
-  background: linear-gradient(100deg, var(--dawn-100), transparent 70%);
-}
 .chase-day.is-selected {
   border-color: var(--moss-400);
   box-shadow: 0 0 0 1px rgba(68, 122, 89, 0.18);
@@ -813,28 +809,94 @@
 .chase-day.is-past {
   opacity: 0.5;
 }
-.chase-day.is-past .chase-day__date small { color: var(--danger); }
+.chase-day__date em {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--danger);
+  margin-left: 3px;
+  white-space: nowrap;
+}
+.chase-day__date em.is-sel { color: var(--moss-600); }
 .chase-day__date { font-size: 12.5px; font-weight: 600; }
-.chase-day__date small { display: block; font-size: 10px; color: var(--ink-3); font-weight: 400; }
+.chase-day__date small {
+  display: block;
+  font-size: 10px;
+  color: var(--ink-3);
+  font-weight: 400;
+  white-space: nowrap;
+}
 .chase-day__icon { color: var(--moss-500); }
 .chase-day__icon svg { width: 22px; height: 22px; stroke-width: 1.6; }
-.chase-day__bar { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
-.chase-day__bar span {
-  display: block;
-  height: 100%;
+/* 条形必须有参照系：七天概率常挤在 5%–20%，按 0–100% 全宽画会几乎等长，
+   看不出差别，也看不出哪天其实还不如「随便挑一天」。改为按全周最高值缩放，
+   并把当日基准率画成一根竖线。 */
+.chase-day__bar {
+  position: relative;
+  height: 8px;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--moss-400), var(--dawn-400));
+  background: var(--surface-2);
+}
+.chase-day__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--moss-300), var(--moss-400));
   transition: width var(--dur-slow) var(--ease-out);
+}
+.chase-day__fill.is-above {
+  background: linear-gradient(90deg, var(--moss-400), var(--dawn-400));
+}
+.chase-day__base {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--ink-3);
+  opacity: 0.6;
 }
 .chase-day__score {
   font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
-  min-width: 30px;
+  min-width: 34px;
   text-align: right;
 }
 .chase-day__score.is-high { color: var(--dawn-500); }
+/* 已经过去的窗口：数字划掉，避免被读成「今天的预测」 */
+.chase-day.is-past .chase-day__score {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+.chase-day.is-best {
+  border-color: var(--moss-300);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px rgba(68, 122, 89, 0.14);
+}
+/* 只有「全周最好的一天」也真的高过基准率时才用金色；
+   否则金色会把「矮子里的高个」读成好消息。 */
+.chase-day.is-best.is-best--above {
+  border-color: var(--dawn-300);
+  background: linear-gradient(100deg, var(--dawn-100), transparent 70%);
+  box-shadow: none;
+}
+
+.chase-days__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 2px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.chase-days__legend b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
 
 .advice-card {
   display: flex;
