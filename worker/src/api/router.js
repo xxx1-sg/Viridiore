@@ -7,6 +7,9 @@
  *   GET    /api/v1/health              公开   存活与库连通性
  *   GET    /api/v1/mountains           公开   已上架山峰（App 拉取）
  *   POST   /api/v1/feedback            公开   匿名反馈样本上报
+ *   POST   /api/v1/sightings           公开   半公开实况打卡（匿名、k-匿名聚合）
+ *   GET    /api/v1/sightings           公开   某山近期实况聚合看板
+ *   DELETE /api/v1/sightings/:id       令牌   作者撤回自己那条实况
  *   POST   /api/v1/account             公开   建号（返回恢复码）
  *   DELETE /api/v1/account             令牌   注销账号并删除云端轨迹
  *   POST   /api/v1/account/rotate      令牌   轮换恢复码
@@ -27,6 +30,7 @@ import { ApiError } from '../errors.js';
 import { dbOf } from '../db.js';
 import * as mountainsApi from './mountains.js';
 import * as feedbackApi from './feedback.js';
+import * as sightingsApi from './sightings.js';
 import * as accountsApi from './accounts.js';
 import * as trailsApi from './trails.js';
 import { overview } from './stats.js';
@@ -106,6 +110,37 @@ async function dispatch({ request, env, db, path, url }) {
     const payload = await readJson(request);
     const result = await feedbackApi.addFeedback(db, payload);
     return { status: result.accepted ? 201 : 200, data: result };
+  }
+
+  /* ---------------- 半公开实况打卡 ---------------- */
+
+  if (path === '/api/v1/sightings') {
+    if (method === 'POST') {
+      const ip = request.headers.get('CF-Connecting-IP') || '';
+      if (!sightingsApi.allowSighting(ip)) {
+        throw new ApiError('rate_limited', 429, '实况上报太频繁，请稍后再试');
+      }
+      const payload = await readJson(request);
+      const result = await sightingsApi.addSighting(db, payload, env);
+      return { status: result.accepted ? 201 : 200, data: result };
+    }
+    if (method === 'GET') {
+      const data = await sightingsApi.listSightings(db, {
+        mountainId: url.searchParams.get('mountainId'),
+        hours: url.searchParams.get('hours'),
+        env
+      });
+      // 聚合看板变化不快，公开缓存 30 秒，减少无效请求
+      return { data, cache: 'public, max-age=30' };
+    }
+    throw methodNotAllowed('GET, POST');
+  }
+
+  const sightingOne = path.match(/^\/api\/v1\/sightings\/([^/]+)$/);
+  if (sightingOne) {
+    if (method !== 'DELETE') throw methodNotAllowed('DELETE');
+    const token = request.headers.get('X-Sighting-Token') || '';
+    return { data: await sightingsApi.revokeSighting(db, decodeURIComponent(sightingOne[1]), token) };
   }
 
   /* ---------------- 账号与轨迹同步 ---------------- */

@@ -8,6 +8,7 @@ import { qweather } from '../services/qweather.js';
 import { feedbackStats, invalidateCalibrationCache } from '../services/calibration.js';
 import { buildExportBundle } from '../services/feedback.js';
 import { exportCheckins, checkinStats } from '../services/checkin.js';
+import { revokeSighting, mySightingIds } from '../services/sightings.js';
 import { toastOk, toastError, toastWarn } from '../core/toast.js';
 import { confirmDialog, formDialog, openModal } from '../core/modal.js';
 import { copyText, download } from '../services/exporter.js';
@@ -385,6 +386,11 @@ export default {
           <button class="list-row" type="button" data-action="export-data">
             <span class="list-row__icon">${icon('download', 18)}</span>
             <span class="list-row__main"><span class="list-row__title">导出全部数据</span><span class="list-row__sub">轨迹、追光反馈、偏好、自定义山峰（JSON，不含照片）</span></span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
+          <button class="list-row" type="button" data-action="revoke-sightings"${config.hasBackend() && mySightingIds().length ? '' : ' hidden'}>
+            <span class="list-row__icon">${icon('shield', 18)}</span>
+            <span class="list-row__main"><span class="list-row__title">撤回我公开的实况</span><span class="list-row__sub">删除你勾选过「公开实况」的匿名记录，服务端立即移除；本机打卡与照片不受影响</span></span>
             <span class="list-row__tail">${icon('chevronRight', 15)}</span>
           </button>
           <button class="list-row" type="button" data-action="install">
@@ -806,6 +812,31 @@ export default {
             'application/json'
           );
           toastOk('已导出 JSON 备份（可日后「导入 / 恢复」）');
+          break;
+        }
+        case 'revoke-sightings': {
+          if (!config.hasBackend()) {
+            toastWarn('未配置自建后台，没有可撤回的公开实况');
+            return;
+          }
+          const ids = mySightingIds();
+          if (!ids.length) {
+            toastOk('你还没有公开过实况');
+            return;
+          }
+          const ok = await confirmDialog({
+            title: '撤回公开实况？',
+            desc: `将从后台撤回你本机记录过的 ${ids.length} 条匿名实况。本机打卡与照片不受影响。`,
+            confirmText: '撤回',
+            danger: true
+          });
+          if (!ok) return;
+          let done = 0;
+          for (const id of ids) {
+            const r = await revokeSighting(id);
+            if (r.ok) done += 1;
+          }
+          toastOk(`已撤回 ${done}/${ids.length} 条公开实况`);
           break;
         }
         case 'install': {

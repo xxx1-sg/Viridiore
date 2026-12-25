@@ -32,6 +32,8 @@ import { astroSummary } from '../services/astronomy.js';
 import { fetchMarine, isCoastalMountain } from '../services/marine.js';
 import { recordCheckin } from '../services/checkin.js';
 import { readImageAsDataUrl } from '../services/photoInput.js';
+import { publishSighting, fetchSightings } from '../services/sightings.js';
+import { hasBackend } from '../services/backend.js';
 import { prefsStore } from '../core/store.js';
 import { formatTime, formatDate } from '../core/format.js';
 import { openSheet, openModal } from '../core/modal.js';
@@ -223,6 +225,17 @@ export default {
         </div>
       </section>
 
+      <section class="section" id="chaseSightingsSec" hidden>
+        <div class="card" style="padding:14px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <strong style="font-size:14px">近 72 小时实况</strong>
+            <span class="muted" id="chaseSightingsSub" style="font-size:12px"></span>
+          </div>
+          <div id="chaseSightings" class="muted" style="font-size:13px">正在读取…</div>
+          <p class="field__hint" style="margin-top:8px">匿名聚合：只显示「多少人看到 / 白跑」，不显示个人、坐标或精确时间。</p>
+        </div>
+      </section>
+
       <section class="section">
         <button class="btn btn--dawn btn--block btn--lg" type="button" data-action="share">
           ${icon('share', 17)} 生成预测卡
@@ -243,6 +256,8 @@ export default {
     let loadSeq = 0;
     let lastBest = null;
     let selectedIndex = null;
+    // 近期实况聚合（仅在配置了自建后台时拉取/展示）
+    let sightings = null;
     // 海况按山缓存，避免每次 render 都联网
     const seaCache = {};
     const seaState = {};
@@ -425,6 +440,7 @@ export default {
       renderTravel(best, mountain);
       renderAstro(best, mountain);
       renderSea(mountain);
+      renderSightings();
     };
 
     /* ---------------- 出行方案 ---------------- */
@@ -707,6 +723,50 @@ export default {
       }
     };
 
+    /* ---------------- 近期实况（仅自建后台） ---------------- */
+    const renderSightings = () => {
+      const sec = $('#chaseSightingsSec');
+      const host = $('#chaseSightings');
+      if (!sec || !host) return;
+      if (!hasBackend()) {
+        sec.hidden = true;
+        return;
+      }
+      sec.hidden = false;
+      const sub = $('#chaseSightingsSub');
+      const d = sightings;
+      if (!d) {
+        if (sub) sub.textContent = '';
+        host.textContent = '正在读取…';
+        return;
+      }
+      if (d.suppressed) {
+        if (sub) sub.textContent = '';
+        host.innerHTML =
+          '<span class="muted">近期实况还在积累（样本太少时暂不展示，避免暴露到个人）。</span>';
+        return;
+      }
+      if (sub) sub.textContent = `${d.hours} 小时内 · 共 ${d.total} 条`;
+      const rows = (d.byMode || [])
+        .filter((x) => !x.withheld)
+        .map((x) => {
+          const name = MODES[x.mode]?.name || x.mode;
+          const photo = x.hasPhoto ? ` · 带图 ${x.hasPhoto}` : '';
+          return `<div class="kv" style="margin-top:6px"><span class="kv__k">${escapeHtml(name)}</span><span class="kv__v">看到 ${x.saw} · 白跑 ${x.dud}${photo}</span></div>`;
+        })
+        .join('');
+      host.innerHTML = rows || '<span class="muted">近期还没有实况。</span>';
+    };
+
+    const refreshSightings = async () => {
+      if (!hasBackend()) return;
+      const mid = currentMountain().id;
+      const r = await fetchSightings(mid, { hours: 72 });
+      if (appState.mountainId !== mid) return; // 期间切了山，丢弃过期结果
+      sightings = r.ok ? r.data : null;
+      renderSightings();
+    };
+
     /* ---------------- 数据 ---------------- */
     const load = async (force = false) => {
       // 用自增序号丢弃过期请求：连点山头/模式时只有最后一次能落地，
@@ -728,6 +788,7 @@ export default {
         wx = data;
         ranked = rankDays(wx.daily, reqMode, { mountain, source: wx.source, calibration: calib });
         render();
+        refreshSightings();
       } catch (err) {
         if (seq !== loadSeq) return;
         toastError(err.message || '数据加载失败');
@@ -899,6 +960,13 @@ export default {
     const openCheckin = () => {
       const target = lastBest;
       if (!target) return toastWarn('数据还没加载完');
+      const publicBlock = hasBackend()
+        ? `<label class="field" style="flex-direction:row;align-items:center;gap:8px">
+            <input type="checkbox" id="checkinPublic" />
+            <span class="field__label" style="margin:0">公开这次实况（匿名）</span>
+          </label>
+          <p class="field__hint" style="margin-top:-6px">公开的只有：这座山、哪种光、看到 / 白跑、日期与大致时段。不公开照片、坐标、昵称或精确时间，且 72 小时后自动过期。</p>`
+        : '';
       openModal({
         title: '打卡带照片',
         desc: '照片和一句话只存在本机、不会上传；只有你主动「导出打卡样本」时才导出匿名计数。',
@@ -911,6 +979,7 @@ export default {
             <span class="field__label">一句话（可选）</span>
             <input class="input" type="text" id="checkinNote" maxlength="200" placeholder="比如：云顶翻涌、山顶大雾…" />
           </label>
+          ${publicBlock}
           <p class="field__hint">照片会压缩到最长边 1280px 后存进本机；不写坐标，不上传。</p>
         </div>`,
         actions: [
@@ -934,6 +1003,7 @@ export default {
       if (!target) return false;
       const file = modalEl.querySelector('#checkinPhoto')?.files?.[0] || null;
       const note = modalEl.querySelector('#checkinNote')?.value || '';
+      const makePublic = !!modalEl.querySelector('#checkinPublic')?.checked;
       let photoDataUrl = null;
       if (file) {
         try {
@@ -960,10 +1030,26 @@ export default {
         toastError(`打卡保存失败：${err?.message || '未知错误'}`);
         return false;
       }
+
+      // 仅在用户勾选「公开实况」时发布；发布失败不影响本地打卡落库
+      let published = false;
+      if (makePublic && hasBackend()) {
+        const pub = await publishSighting({
+          mountainId: mountain.id,
+          mode,
+          outcome: observed ? 1 : 0,
+          date: ymd(d),
+          ts: Date.now()
+        });
+        published = pub.ok;
+      }
+
       calib = await calibrationFor(mountain.id, mode);
       ranked = rankDays(wx.daily, mode, { mountain, source: wx.source, calibration: calib });
       render();
-      toastOk(observed ? '已记录，照片只存在本机' : '已记录白跑，照片只存在本机');
+      const baseMsg = observed ? '已记录，照片只存在本机' : '已记录白跑，照片只存在本机';
+      toastOk(makePublic ? `${baseMsg}；${published ? '实况已匿名公开' : '实况公开失败，已保留本地'}` : baseMsg);
+      refreshSightings();
       return undefined;
     };
 

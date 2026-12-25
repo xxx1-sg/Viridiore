@@ -40,12 +40,17 @@ npx wrangler d1 create viridiore
 ```bash
 npx wrangler d1 execute viridiore --remote --file=./migrations/0001_init.sql
 npx wrangler d1 execute viridiore --remote --file=./migrations/0003_accounts.sql
+npx wrangler d1 execute viridiore --remote --file=./migrations/0004_sightings.sql
 node scripts/import-mountains.mjs
 npx wrangler d1 execute viridiore --remote --file=./migrations/0002_seed_mountains.sql
 ```
 
-`0001` 是山峰与反馈，`0003` 是账号与轨迹同步；两个都不依赖对方，顺序无所谓。
+`0001` 是山峰与反馈，`0003` 是账号与轨迹同步，`0004` 是半公开实况打卡；三者互不依赖，顺序无所谓。
 `0002` 是生成出来的种子数据，要放在 `0001` 之后。
+
+> 半公开实况打卡（sightings）的设计与隐私边界见 [`docs/半公开实况打卡-隐私方案.md`](../docs/半公开实况打卡-隐私方案.md)：
+> 只公开「山 × 光类型 × 看到/白跑 × 日期 × 粗时段 × hasPhoto(0/1)」，对外只给 k-匿名聚合计数，
+> 默认 72 小时过期，可凭本地令牌撤回；需要 `0004` 建表，可选环境变量 `SIGHTINGS_MIN_K` / `SIGHTINGS_TTL_HOURS`。
 
 `import-mountains.mjs` 从 `src/data/mountains.js` 生成种子 SQL（当前 12 座山），
 用的是 `ON CONFLICT DO UPDATE`，重复执行不会产生重复行。

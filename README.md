@@ -449,10 +449,11 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 - **离线等高线地形图层**：轨迹页底图新增「等高线」（OpenTopoMap），与高德 / 卫星 / OSM 同样走 Service Worker 离线瓦片缓存，山野辨向更实用。（`src/components/mapview.js`、`scripts/generate-sw.mjs`、`index.html` CSP）
 - **可访问性与多源标识**：来源 / 实况时次 / 离线标识在首页与天气页统一呈现（延续 v2.6.13 的对比度、模态焦点陷阱修复）。
 - **打卡实拍飞轮**：追光页反馈卡新增「打卡带照片」——把「看到了 / 白跑」升级成带一句话与照片的打卡；照片压缩后只存本机，同时写一条 feedback 样本喂本地校准。设置页新增「导出打卡样本（匿名）」，只导出 `hasPhoto(0/1)` 计数与概率结果，**不含照片、坐标与一句话原文**。（`src/services/checkin.js`、`src/services/photoInput.js`、`src/pages/chase.js`、`src/pages/settings.js`）
+- **半公开实况打卡（原型）**：打卡弹层新增「公开这次实况（匿名）」勾选（默认关闭，仅自建后台可用）。公开的只有「山 × 光类型 × 看到/白跑 × 日期 × 粗时段 × hasPhoto(0/1)」，对外只给 **k-匿名聚合计数**（样本 < 3 一律 withheld），默认 **72 小时过期**、可凭本地令牌撤回；照片/坐标/原文永不公开。追光页新增「近 72 小时实况」聚合卡。（`src/services/sightings.js`、`worker/src/api/sightings.js`、`worker/migrations/0004_sightings.sql`、[隐私方案](docs/半公开实况打卡-隐私方案.md)）
 - **记分牌对外背书**：`data/ledger.json` 新增 Brier / 命中率的 95% 置信区间（bootstrap 固定种子 + Wilson）、覆盖月份、逆温验证状态；README 记分牌自动展示区间，避免把点估计当成铁数。（`scripts/forecast/stats.mjs`、`scripts/forecast/report.mjs`、`scripts/forecast/scorecard.mjs`）
 - **逆温交叉核验脚手架**：ERA5 归档给不出 850 / 925 hPa 温度，改用 ECMWF IFS 0.25° 历史预报归档按观测窗算逆温旁证，写入 `verified` 的 `invTruth` 并汇总为 `inversionCrossCheck`——**明确标注数值模式同化场、非实测探空，不进 ERA5 主判定链**。（`scripts/forecast/inversion.mjs`、`scripts/forecast/verify.mjs`）
 - **分桶校准**：`calibrate.mjs` 新增按最近 3 / 6 / 12 个月分桶的 platt / 分位数 / Brier（`data/calibration.json` 的 `buckets`），月数或样本不足的桶标 `insufficient` 并沿用上一版参数，用来观察「样本越厚、参数是否越稳」。（`scripts/forecast/calibrate.mjs`）
-- **测试**：新增 checkin / forecast-stats / forecast-scorecard / forecast-calibrate / forecast-inversion 五组单测（18 项），叠加此前的 astronomy / calendar / route / ensemble / marine，`node --test` 总数 243 → 261 全过。
+- **测试**：新增 checkin / forecast-stats / forecast-scorecard / forecast-calibrate / forecast-inversion 五组 + 半公开实况的 sightings 客户端 / 服务端两组单测（共 32 项），叠加此前的 astronomy / calendar / route / ensemble / marine，`node --test` 总数 243 → 275 全过。
 
 ### v2.6.13（云同步、运行诊断与工程化）
 
