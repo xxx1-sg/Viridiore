@@ -13,6 +13,13 @@ on:
 permissions:
   contents: read
 
+# 时间相关的纯函数（parseLocal / dayStart / sunTimes / galacticCenter）按
+# “本机时区 == 中国标准时间”实现（中国无夏令时）。CI runner 默认 UTC 会把
+# Open-Meteo 返回的本地时间二次偏移，导致日出窗、银河中天、逆温取窗全部错位。
+# 这里显式固定为 Asia/Shanghai，与生产环境（华南用户设备）保持一致。
+env:
+  TZ: Asia/Shanghai
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
