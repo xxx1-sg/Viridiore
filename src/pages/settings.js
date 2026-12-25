@@ -7,6 +7,7 @@ import { ensureWeather } from '../state.js';
 import { qweather } from '../services/qweather.js';
 import { feedbackStats, invalidateCalibrationCache } from '../services/calibration.js';
 import { buildExportBundle } from '../services/feedback.js';
+import { exportCheckins, checkinStats } from '../services/checkin.js';
 import { toastOk, toastError, toastWarn } from '../core/toast.js';
 import { confirmDialog, formDialog, openModal } from '../core/modal.js';
 import { copyText, download } from '../services/exporter.js';
@@ -264,6 +265,14 @@ export default {
             <span class="list-row__main">
               <span class="list-row__title">导出反馈样本（匿名）</span>
               <span class="list-row__sub">只含山、模式、日期、概率与结果；不含轨迹坐标、设备或账号</span>
+            </span>
+            <span class="list-row__tail">${icon('chevronRight', 15)}</span>
+          </button>
+          <button class="list-row" type="button" data-action="export-checkins">
+            <span class="list-row__icon">${icon('star', 18)}</span>
+            <span class="list-row__main">
+              <span class="list-row__title">导出打卡样本（匿名）</span>
+              <span class="list-row__sub">带照片的打卡也只导出 hasPhoto(0/1) 计数与概率结果；不含照片、坐标与文字</span>
             </span>
             <span class="list-row__tail">${icon('chevronRight', 15)}</span>
           </button>
@@ -756,6 +765,21 @@ export default {
             'application/json'
           );
           toastOk(`已导出 ${bundle.samples.length} 条匿名样本`);
+          break;
+        }
+        case 'export-checkins': {
+          const { total } = await checkinStats();
+          if (!total) {
+            toastWarn('还没有打卡记录。到追光页点「打卡带照片」后再来导出');
+            return;
+          }
+          const bundle = await exportCheckins({ appVersion: __APP_VERSION__ });
+          download(
+            `xiaoshanqing-checkin-${new Date().toISOString().slice(0, 10)}.json`,
+            JSON.stringify(bundle, null, 2),
+            'application/json'
+          );
+          toastOk(`已导出 ${bundle.samples.length} 条匿名打卡样本`);
           break;
         }
         case 'reset-calib': {

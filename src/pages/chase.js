@@ -30,6 +30,8 @@ import { fetchEnsemble, ensembleSpread } from '../services/ensemble.js';
 import { buildIcs, downloadIcs } from '../services/calendar.js';
 import { astroSummary } from '../services/astronomy.js';
 import { fetchMarine, isCoastalMountain } from '../services/marine.js';
+import { recordCheckin } from '../services/checkin.js';
+import { readImageAsDataUrl } from '../services/photoInput.js';
 import { prefsStore } from '../core/store.js';
 import { formatTime, formatDate } from '../core/format.js';
 import { openSheet, openModal } from '../core/modal.js';
@@ -216,6 +218,7 @@ export default {
           <div class="feedback-card__actions" id="chaseFeedbackActions">
             <button class="btn btn--sm btn--ghost" type="button" data-feedback="1">${icon('check', 14)} 看到了</button>
             <button class="btn btn--sm btn--ghost" type="button" data-feedback="0">${icon('x', 14)} 白跑一趟</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-checkin="1">${icon('star', 14)} 打卡带照片</button>
           </div>
         </div>
       </section>
@@ -888,6 +891,82 @@ export default {
       toastOk(observed ? '记下了，恭喜看到' : '记下了，模型会往下修正');
     };
 
+    /* ---------------- 打卡带照片 ---------------- */
+    /**
+     * 把一次「看到了 / 白跑」升级成带照片的打卡：照片与一句话只存本机，
+     * 同时写一条 feedback 样本喂校准。照片压缩后再存，避免撑爆配额。
+     */
+    const openCheckin = () => {
+      const target = lastBest;
+      if (!target) return toastWarn('数据还没加载完');
+      openModal({
+        title: '打卡带照片',
+        desc: '照片和一句话只存在本机、不会上传；只有你主动「导出打卡样本」时才导出匿名计数。',
+        body: `<div class="stack" style="gap:14px">
+          <label class="field">
+            <span class="field__label">照片（可选）</span>
+            <input class="input" type="file" accept="image/*" id="checkinPhoto" />
+          </label>
+          <label class="field">
+            <span class="field__label">一句话（可选）</span>
+            <input class="input" type="text" id="checkinNote" maxlength="200" placeholder="比如：云顶翻涌、山顶大雾…" />
+          </label>
+          <p class="field__hint">照片会压缩到最长边 1280px 后存进本机；不写坐标，不上传。</p>
+        </div>`,
+        actions: [
+          {
+            label: '白跑一趟',
+            variant: 'ghost',
+            onClick: ({ modal }) => commitCheckin(modal, false)
+          },
+          {
+            label: '看到了',
+            variant: 'primary',
+            onClick: ({ modal }) => commitCheckin(modal, true)
+          }
+        ]
+      });
+    };
+
+    /** 读取弹层里的照片/文字并落库；返回 false 表示失败、别关闭弹层 */
+    const commitCheckin = async (modalEl, observed) => {
+      const target = lastBest;
+      if (!target) return false;
+      const file = modalEl.querySelector('#checkinPhoto')?.files?.[0] || null;
+      const note = modalEl.querySelector('#checkinNote')?.value || '';
+      let photoDataUrl = null;
+      if (file) {
+        try {
+          photoDataUrl = await readImageAsDataUrl(file);
+        } catch {
+          photoDataUrl = null;
+          toastWarn('照片读取失败，本次只记文字');
+        }
+      }
+      const mountain = currentMountain();
+      const d = target.day.dateObj instanceof Date ? target.day.dateObj : new Date(target.day.date);
+      try {
+        await recordCheckin({
+          mountainId: mountain.id,
+          mountainName: mountain.name,
+          mode,
+          date: ymd(d),
+          predicted: target.probability,
+          observed,
+          note,
+          photoDataUrl
+        });
+      } catch (err) {
+        toastError(`打卡保存失败：${err?.message || '未知错误'}`);
+        return false;
+      }
+      calib = await calibrationFor(mountain.id, mode);
+      ranked = rankDays(wx.daily, mode, { mountain, source: wx.source, calibration: calib });
+      render();
+      toastOk(observed ? '已记录，照片只存在本机' : '已记录白跑，照片只存在本机');
+      return undefined;
+    };
+
     /* ---------------- 山峰切换 ---------------- */
     const applyMountain = (id) => {
       if (!id || id === appState.mountainId) return;
@@ -1055,6 +1134,12 @@ export default {
       const fb = e.target.closest('[data-feedback]');
       if (fb) {
         submitFeedback(fb.dataset.feedback === '1');
+        return;
+      }
+
+      const checkinBtn = e.target.closest('[data-checkin]');
+      if (checkinBtn) {
+        openCheckin();
         return;
       }
 

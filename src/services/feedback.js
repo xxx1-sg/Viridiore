@@ -6,8 +6,8 @@
  *   · Node 端（scripts/forecast/ingest-feedback.mjs）——把收到的文件合并进台账。
  *
  * 隐私边界写死在这里：
- *   样本只保留 mountainId / mode / date / predicted / observed / source / ts，
- *   **不包含**轨迹坐标、设备信息、账号或任何自由文本。多余字段一律丢弃。
+ *   样本只保留 mountainId / mode / date / predicted / observed / source / ts / hasPhoto(0/1)，
+ *   **不包含**轨迹坐标、设备信息、账号、照片本身或任何自由文本。多余字段一律丢弃。
  */
 
 export const FEEDBACK_SCHEMA = 1;
@@ -26,7 +26,9 @@ export function toAnonymousSample(row = {}) {
     predicted: Math.round(Number(row.predicted) || 0),
     observed: row.observed ? 1 : 0,
     source: String(row.source ?? 'live'),
-    ts: Number(row.ts) || 0
+    ts: Number(row.ts) || 0,
+    // 是否带照片打卡：只留 0/1 这一个布尔，绝不含照片本身、坐标或自由文本
+    hasPhoto: row.hasPhoto || row.photoId ? 1 : 0
   };
 }
 

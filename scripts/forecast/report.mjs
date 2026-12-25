@@ -29,6 +29,7 @@ import {
 } from './lib.mjs';
 import { writeFile } from 'node:fs/promises';
 import { MOUNTAINS } from '../../src/data/mountains.js';
+import { bootstrapBrierCI, wilsonCI } from './stats.mjs';
 
 const BINS = [
   { label: '0–19%', lo: 0, hi: 20 },
@@ -250,6 +251,12 @@ async function main() {
       ? { ...userMerged.summary, basis: 'user', note: userMerged.note }
       : null;
 
+  /* ---- 统计背书：置信区间、覆盖月份、逆温验证状态 ---- */
+  const calibrationMeta = await readJson(path.join(ROOT, 'data', 'calibration.json'), null);
+  const monthsCovered = [...new Set(days.map((d) => String(d.date).slice(0, 7)))].sort();
+  const invCrossAvailable = allRows.filter((r) => r.invTruth?.available).length;
+  const invValidated = !(calibrationMeta?.unvalidated || []).includes('inv');
+
   const payload = {
     schema: SCHEMA,
     kind: 'ledger',
@@ -264,7 +271,26 @@ async function main() {
       pendingDays: pendingSet.size
     },
     brier: brierOf(allRows),
+    brierCI: bootstrapBrierCI(allRows),
     hitRate: mean(allRows.map((r) => r.observed)),
+    hitRateCI: wilsonCI(allRows.filter((r) => r.observed).length, allRows.length),
+    monthsCovered,
+    inversion: {
+      reanalysisValidated: invValidated,
+      scope: ['pressure_level_temperature'],
+      crossCheck: {
+        source: 'ecmwf_ifs025_archive',
+        available: invCrossAvailable,
+        total: allRows.length
+      }
+    },
+    calibrationMeta: calibrationMeta
+      ? {
+          unvalidated: calibrationMeta.unvalidated || [],
+          staleModes: calibrationMeta.staleModes || [],
+          monthsCovered: calibrationMeta.monthsCovered || []
+        }
+      : null,
     calibration: calibration.filter((b) => b.n > 0),
     byLead: leadBuckets.filter((b) => b.n > 0),
     byMode: modes.filter((m) => m.n > 0),
@@ -305,6 +331,10 @@ async function main() {
   lines.push(`| 待对账 | ${payload.totals.pendingDays} 天 |`);
   lines.push(`| 命中率 | ${pct(payload.hitRate)} |`);
   lines.push(`| Brier | ${fixed(payload.brier)}（越低越好，0.25 = 永远说 50%） |`);
+  if (payload.brierCI)
+    lines.push(`| Brier 95% CI | ${fixed(payload.brierCI.lo)} ~ ${fixed(payload.brierCI.hi)} |`);
+  if (payload.monthsCovered?.length)
+    lines.push(`| 覆盖月份 | ${payload.monthsCovered.length} 个（${payload.monthsCovered.join('、')}） |`);
   lines.push('');
   lines.push('## 校准曲线');
   lines.push('');

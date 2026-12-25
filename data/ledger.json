@@ -1,18 +1,58 @@
 {
   "schema": 1,
   "kind": "ledger",
-  "updatedAt": "2026-12-24T06:35:46.917Z",
+  "updatedAt": "2026-12-25T02:10:12.568Z",
   "asOf": "2026-12-23",
   "basisNote": "再分析判「气象条件是否成立」，不代表有人亲眼看到；用户打卡另计。",
   "totals": {
     "days": 52,
-    "forecastEntries": 12453,
+    "forecastEntries": 12705,
     "verifiedEntries": 2916,
     "primaryEntries": 492,
-    "pendingDays": 0
+    "pendingDays": 1
   },
   "brier": 0.1338851851851875,
+  "brierCI": {
+    "point": 0.1338851851851875,
+    "lo": 0.1255265534979441,
+    "hi": 0.14205977709190828,
+    "n": 2916,
+    "iters": 1000,
+    "alpha": 0.05
+  },
   "hitRate": 0.1748971193415638,
+  "hitRateCI": {
+    "p": 0.1748971193415638,
+    "lo": 0.1615393232265575,
+    "hi": 0.18911035185347835,
+    "n": 2916
+  },
+  "monthsCovered": [
+    "2026-11",
+    "2026-12"
+  ],
+  "inversion": {
+    "reanalysisValidated": false,
+    "scope": [
+      "pressure_level_temperature"
+    ],
+    "crossCheck": {
+      "source": "ecmwf_ifs025_archive",
+      "available": 0,
+      "total": 2916
+    }
+  },
+  "calibrationMeta": {
+    "unvalidated": [
+      "inv"
+    ],
+    "staleModes": [
+      "stars"
+    ],
+    "monthsCovered": [
+      "2026-11"
+    ]
+  },
   "calibration": [
     {
       "bin": "0–19%",
@@ -201,14 +241,14 @@
   ],
   "userFeedback": null,
   "health": {
-    "sourceFile": "2026-12-24.json",
+    "sourceFile": "2026-12-25.json",
     "entries": 84,
-    "withLayer": 36,
+    "withLayer": 38,
     "marginPositive": 7,
-    "marginAbove50": 7,
-    "marginMedian": -660,
-    "marginMin": -1893,
-    "marginMax": 245,
+    "marginAbove50": 4,
+    "marginMedian": -582,
+    "marginMin": -1768,
+    "marginMax": 268,
     "structurallyImpossible": 0,
     "impossibleMountains": [],
     "headroom": [

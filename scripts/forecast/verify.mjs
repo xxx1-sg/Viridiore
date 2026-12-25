@@ -14,6 +14,9 @@
  *   Open-Meteo 的 ERA5 归档**不提供 850 / 925 hPa 温度**（实测全部 null，
  *   单位字段是 undefined），所以逆温这一维无法回测，记录里标 degraded: ['inv']。
  *   云量分层、地面温湿、降水、风这几维是可以验证的——而它们正是云海判据的主体。
+ *   逆温另用 historical-forecast-api（ECMWF IFS 0.25°）的模式归档做交叉核验，写进
+ *   每条记录的 invTruth 与顶层 inversionCrossCheck；但它只是数值同化场、非实测探空，
+ *   仅作旁证，不改变上面的 degraded 口径（--no-inv-truth 可关闭这次额外取数）。
  *
  * 用法：
  *   node scripts/forecast/verify.mjs            # 对账所有待办日期（最多 7 天）
@@ -24,8 +27,8 @@ import path from 'node:path';
 import { MOUNTAINS } from '../../src/data/mountains.js';
 import { cloudGeometry } from '../../src/services/chase.js';
 import { inversionProfile } from '../../src/services/atmos.js';
-import { sunTimes } from '../../src/services/sun.js';
-import { parseLocal, nightWindowIndices } from '../../src/services/openmeteo.js';
+import { parseLocal } from '../../src/services/openmeteo.js';
+import { windowIndexes, modelInversionTruth } from './inversion.mjs';
 import {
   FORECAST_DIR,
   VERIFIED_DIR,
@@ -42,6 +45,18 @@ import {
 } from './lib.mjs';
 
 const ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
+/**
+ * 逆温旁证用的历史预报归档。ERA5 归档不提供 850 / 925 hPa 温度，这里改用
+ * ECMWF IFS 0.25° 的数值模式归档取气压层，仅作「交叉核验」，不当再分析真值。
+ */
+const MODEL_ARCHIVE_URL = 'https://historical-forecast-api.open-meteo.com/v1/forecast';
+const MODEL_HOURLY = [
+  'temperature_2m',
+  'temperature_925hPa',
+  'geopotential_height_925hPa',
+  'temperature_850hPa',
+  'geopotential_height_850hPa'
+].join(',');
 const HOURLY = [
   'temperature_2m',
   'relative_humidity_2m',
@@ -122,6 +137,22 @@ async function fetchArchive(lat, lon, start, end) {
 }
 
 /**
+ * 历史预报归档（数值模式，含气压层）。仅用于逆温交叉核验；
+ * 取不到就整段放弃，绝不写假值，也不回退到预报 past_days 自证。
+ */
+async function fetchModelArchive(lat, lon, start, end) {
+  const url = new URL(MODEL_ARCHIVE_URL);
+  url.searchParams.set('latitude', lat.toFixed(4));
+  url.searchParams.set('longitude', lon.toFixed(4));
+  url.searchParams.set('start_date', start);
+  url.searchParams.set('end_date', end);
+  url.searchParams.set('hourly', MODEL_HOURLY);
+  url.searchParams.set('models', 'ecmwf_ifs025');
+  url.searchParams.set('timezone', 'Asia/Shanghai');
+  return fetchJson(url.toString(), { tries: 2, timeout: 40000 });
+}
+
+/**
  * 观测窗内的逐时平均。
  * · 云海 / 日出：日出前 90 分钟 ~ 日出后 30 分钟；
  * · 星空：目标当晚窗口 D 20:00 → D+1 06:00（连续窗口，
@@ -129,22 +160,8 @@ async function fetchArchive(lat, lon, start, end) {
  */
 function windowStats(hourly, dateStr, lat, lon, mode = 'cloudsea') {
   const times = (hourly.time || []).map(parseLocal);
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const dayObj = new Date(y, m - 1, d, 12);
-  const sun = sunTimes(dayObj, lat, lon);
-
-  const idx = [];
-  if (mode === 'stars') {
-    // 连续当晚窗口；不能再用"同日 00–06 + 20–24"拼半晚
-    idx.push(...nightWindowIndices(times, dateStr, { before: false }));
-  } else {
-    if (!sun?.sunrise) return null;
-    const from = new Date(sun.sunrise.getTime() - 90 * 60000);
-    const to = new Date(sun.sunrise.getTime() + 30 * 60000);
-    times.forEach((t, i) => {
-      if (t && t >= from && t <= to) idx.push(i);
-    });
-  }
+  // 窗口口径与逆温核验共用 windowIndexes，避免两处各写一套、日后漂移
+  const { idx, sun } = windowIndexes(times, dateStr, lat, lon, mode);
   if (!idx.length) return null;
 
   const pick = (key) => idx.map((i) => num(hourly[key]?.[i]));
@@ -176,7 +193,7 @@ function windowStats(hourly, dateStr, lat, lon, mode = 'cloudsea') {
 
 /* ---------------- 单条对账 ---------------- */
 
-function verifyEntry(entry, stats, mountain) {
+function verifyEntry(entry, stats, mountain, modelHourly) {
   const soundings = {
     t2m: stats.t2m,
     td2m: stats.td2m,
@@ -193,6 +210,18 @@ function verifyEntry(entry, stats, mountain) {
     { valleyElevation: mountain.valleyElevation }
   );
   const inv = inversionProfile({ t2m: stats.t2m, z2m: soundings.stationElevation });
+
+  /*
+   * 逆温旁证：ERA5 拿不到气压层，judge 仍按「逆温不可用」降级（不污染主链）。
+   * 若历史预报归档能取到 850 / 925 hPa，就额外算一个交叉核验字段挂上去，
+   * 供 scorecard 对外说明「逆温有模式归档旁证、但非实测探空」。
+   */
+  let invTruth = null;
+  if (modelHourly?.time?.length) {
+    invTruth = modelInversionTruth(modelHourly, entry.date, mountain.lat, mountain.lon, entry.mode, {
+      z2m: mountain.gridElevation ?? mountain.elevation
+    });
+  }
 
   const result = judge(entry.mode, {
     geometry: geo,
@@ -218,6 +247,7 @@ function verifyEntry(entry, stats, mountain) {
     ruleVersion: RULE_VERSION,
     checks: result.checks,
     degraded: [...new Set([...result.degraded, 'rh850'])],
+    invTruth,
     actual: {
       cloudLow: round(stats.cloudLow),
       cloud: round(stats.cloud),
@@ -259,6 +289,8 @@ async function main() {
   const start = usable[0];
   const end = usable[usable.length - 1];
   const archive = new Map();
+  const modelArch = new Map();
+  const wantInvTruth = !process.argv.includes('--no-inv-truth');
 
   for (const m of MOUNTAINS) {
     try {
@@ -267,6 +299,19 @@ async function main() {
       await new Promise((r) => setTimeout(r, 250));
     } catch (err) {
       log(`  ! ${m.name} 归档取数失败：${err?.message || err}`);
+    }
+  }
+
+  // 逆温旁证：历史预报归档（数值模式）。失败/关闭时整段不写，绝不用假值兜底。
+  if (wantInvTruth) {
+    for (const m of MOUNTAINS) {
+      try {
+        const raw = await fetchModelArchive(m.lat, m.lon, start, end);
+        if (raw?.hourly) modelArch.set(m.id, raw.hourly);
+        await new Promise((r) => setTimeout(r, 250));
+      } catch (err) {
+        log(`  ! ${m.name} 模式归档（逆温旁证）取数失败：${err?.message || err}`);
+      }
     }
   }
 
@@ -289,7 +334,9 @@ async function main() {
         missing += 1;
         continue;
       }
-      rows.push(verifyEntry(entry, stats, { ...m, gridElevation: arc.elevation }));
+      rows.push(
+        verifyEntry(entry, stats, { ...m, gridElevation: arc.elevation }, modelArch.get(m.id))
+      );
     }
 
     if (!rows.length) {
@@ -298,6 +345,7 @@ async function main() {
     }
 
     const hits = rows.filter((r) => r.observed).length;
+    const invRows = rows.filter((r) => r.invTruth?.available).length;
     const { prev, prevFile } = await previousHash(VERIFIED_DIR, date);
 
     const payload = {
@@ -310,6 +358,14 @@ async function main() {
       ruleVersion: RULE_VERSION,
       verifiedScope: ['cloud_layers', 'surface_temp_humidity', 'precipitation', 'wind'],
       unverifiedScope: ['pressure_level_temperature'],
+      inversionCrossCheck: {
+        source: wantInvTruth ? 'ecmwf_ifs025_archive' : null,
+        available: invRows,
+        total: rows.length,
+        note: wantInvTruth
+          ? '逆温用 ECMWF IFS 0.25° 历史预报归档交叉核验（数值模式同化场、非实测探空）；ERA5 主判定仍把逆温标 degraded，不进主链'
+          : '本次未拉取模式归档，逆温保持未验证'
+      },
       prev,
       prevFile,
       summary: {

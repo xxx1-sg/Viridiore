@@ -29,11 +29,15 @@
 
 | 指标 | 数值 |
 | --- | --- |
-| 已记录预测 | 12453 条 |
+| 已记录预测 | 12705 条 |
 | 已对账 | 2916 条（52 天） |
-| 待对账 | 0 天 |
+| 待对账 | 1 天 |
 | 命中率 | 17% |
 | **Brier** | **0.134**（越低越好，0.25 = 永远说 50%） |
+| 命中率 95% CI | 16% – 19%（Wilson） |
+| Brier 95% CI | 0.126 – 0.142（bootstrap 1000×，n=2916） |
+| 覆盖月份 | 2 个（2026-11、2026-12） |
+| 逆温验证 | 未经再分析验证（ERA5 缺气压层） |
 | 对账截至 | 2026-12-23 |
 
 按提前量：
@@ -311,6 +315,8 @@ src/
 │  ├─ chase.js              追光概率模型（核心）
 │  ├─ calibration.js        本地反馈校准
 │  ├─ feedback.js           反馈样本：匿名化 / 校验 / 汇总 / 合并
+│  ├─ checkin.js            打卡实拍：照片只存本机 + 写 feedback 校准 + 匿名导出
+│  ├─ photoInput.js         图片压缩为 DataURL（最长边 1280px）
 │  ├─ companion.js          陪伴层：每日一句 + 山记得你
 │  ├─ intent.js             决策层：自然语言 → 路线
 │  ├─ narrative.js          叙事层：轨迹 → 一句话
@@ -421,7 +427,7 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 - **出行方案不含实时交通**：距离与耗时是从坐标估算的参考值，公交 / 地铁只给站点与换乘方式，不提供班次、票价与实时路况；出行前请以导航与官方信息为准。
 - **叙事层是模板**，不是生成式。想更好看需要接大模型，但那样会引入"编造细节"的风险，暂不做。
 - **Windows 安装包默认没有代码签名**，首次运行会被 SmartScreen 提示"未知发布者"。配好 `WINDOWS_CSC_LINK` / `WINDOWS_CSC_KEY_PASSWORD` 后发布工作流会自动签名；证书与发布检查见 [`docs/发布与签名.md`](docs/发布与签名.md)。
-- **模型已有再分析回测，但仍有未关闭的硬伤**：3197 条 ERA5 对账（27 天、仅 2026-11 一个月）显示总账 Brier 0.125、云海排序能力 AUC 0.766（v2.4.1+ 口径）。校准参数已按版本分桶重估，但**校准仍只覆盖单月**（`calibrate.mjs` 在月份 < 3 时拒绝写盘，台账带 `monthsGuard`），**逆温维度从未被验证**（ERA5 归档不提供 850/925 hPa 温度，实测全 null，记 `unvalidated: ["inv"]`）。`v2.6.11` 起星空夜间窗口改为连续窗口（`RULE_VERSION 3`），旧星空样本被排除，**星空校准参数当前标记 `stale`、沿用上一版**，待重新对账后重估。详见 [docs/AI模型与回测.md](docs/AI模型与回测.md)。
+- **模型已有再分析回测，但仍有未关闭的硬伤**：ERA5 对账显示总账 Brier 约 0.13、云海排序能力 AUC 0.766（v2.4.1+ 口径）。校准参数已按版本分桶重估，并新增 3 / 6 / 12 个月分桶校准（`data/calibration.json` 的 `buckets`，月数 < 3 仍拒绝写盘、台账带 `monthsGuard`），但**当前只覆盖约 2 个自然月**。**逆温维度无法用再分析验证**（ERA5 归档不提供 850/925 hPa 温度，实测全 null，记 `unvalidated: ["inv"]`）；已加一层**数值模式归档交叉核验**（ECMWF IFS 0.25°，写 `invTruth`，`available` 为 0 表示尚未拉到），但这是同化场、不是实测探空，只能作旁证、不进主判定链。`v2.6.11` 起星空夜间窗口改为连续窗口（`RULE_VERSION 3`），旧星空样本被排除，**星空校准参数当前标记 `stale`、沿用上一版**，待重新对账后重估。详见 [docs/AI模型与回测.md](docs/AI模型与回测.md)。
 - **用户打卡靠手动收件箱汇总**，没有自动上报。愿意贡献的用户导出 JSON、再手动 `npm run ledger:feedback` 合并；样本量取决于有多少人愿意发来，这一点没有捷径。
 - **云同步不是端到端加密**：启用后轨迹坐标与名称以应用层明文存入你的 Worker 的 D1，服务端可见；恢复码是唯一凭证，丢了找不回。设置页提供恢复码轮换和注销云端数据，详见 [`docs/发布与签名.md`](docs/发布与签名.md)。
 - **光污染是粗估**：天文卡片里的 Bortle 等级按「到最近大城市中心的直线距离」估算，未考虑山体遮挡与局部灯源，仅作参考、非实测。
@@ -442,7 +448,11 @@ CI 在 `.github/workflows/ledger.yml`：21:30 记预测，08:30 对账，自动�
 - **海岸山海况**：海岸山（海景标签）新增「海况」卡片——浪高 / 浪向 / 周期 / 海表温度 / 近 7 日最大浪（Open-Meteo Marine，自动向近岸海域采样）。**免费接口不含潮位，不编造潮汐曲线。**（`src/services/marine.js`）
 - **离线等高线地形图层**：轨迹页底图新增「等高线」（OpenTopoMap），与高德 / 卫星 / OSM 同样走 Service Worker 离线瓦片缓存，山野辨向更实用。（`src/components/mapview.js`、`scripts/generate-sw.mjs`、`index.html` CSP）
 - **可访问性与多源标识**：来源 / 实况时次 / 离线标识在首页与天气页统一呈现（延续 v2.6.13 的对比度、模态焦点陷阱修复）。
-- **测试**：新增 astronomy / calendar / route / ensemble / marine 五组单测（25 项），`node --test` 总数 218 → 243 全过。
+- **打卡实拍飞轮**：追光页反馈卡新增「打卡带照片」——把「看到了 / 白跑」升级成带一句话与照片的打卡；照片压缩后只存本机，同时写一条 feedback 样本喂本地校准。设置页新增「导出打卡样本（匿名）」，只导出 `hasPhoto(0/1)` 计数与概率结果，**不含照片、坐标与一句话原文**。（`src/services/checkin.js`、`src/services/photoInput.js`、`src/pages/chase.js`、`src/pages/settings.js`）
+- **记分牌对外背书**：`data/ledger.json` 新增 Brier / 命中率的 95% 置信区间（bootstrap 固定种子 + Wilson）、覆盖月份、逆温验证状态；README 记分牌自动展示区间，避免把点估计当成铁数。（`scripts/forecast/stats.mjs`、`scripts/forecast/report.mjs`、`scripts/forecast/scorecard.mjs`）
+- **逆温交叉核验脚手架**：ERA5 归档给不出 850 / 925 hPa 温度，改用 ECMWF IFS 0.25° 历史预报归档按观测窗算逆温旁证，写入 `verified` 的 `invTruth` 并汇总为 `inversionCrossCheck`——**明确标注数值模式同化场、非实测探空，不进 ERA5 主判定链**。（`scripts/forecast/inversion.mjs`、`scripts/forecast/verify.mjs`）
+- **分桶校准**：`calibrate.mjs` 新增按最近 3 / 6 / 12 个月分桶的 platt / 分位数 / Brier（`data/calibration.json` 的 `buckets`），月数或样本不足的桶标 `insufficient` 并沿用上一版参数，用来观察「样本越厚、参数是否越稳」。（`scripts/forecast/calibrate.mjs`）
+- **测试**：新增 checkin / forecast-stats / forecast-scorecard / forecast-calibrate / forecast-inversion 五组单测（18 项），叠加此前的 astronomy / calendar / route / ensemble / marine，`node --test` 总数 243 → 261 全过。
 
 ### v2.6.13（云同步、运行诊断与工程化）
 

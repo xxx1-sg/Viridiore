@@ -17,6 +17,7 @@
  */
 import path from 'node:path';
 import { readdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { readJson, writeJson, ROOT, RULE_VERSION, log } from './lib.mjs';
 import { sigmoid, logit, clamp } from '../../src/services/atmos.js';
 import { GRADE_QUANTILES } from '../../src/services/chase.js';
@@ -110,6 +111,75 @@ function gradeQuantiles(rows, a, b) {
     fair: q(GRADE_QUANTILES.fair),
     poor: q(GRADE_QUANTILES.poor)
   };
+}
+
+/** 分桶校准的默认档位：3 / 6 / 12 个月，用来观察"样本越厚、参数越稳" */
+export const MONTH_BUCKETS = [3, 6, 12];
+
+/**
+ * 按「覆盖月数」分桶校准（纯函数，便于单测）。
+ *
+ * 每档 k 取**最近 k 个自然月**的样本分别拟合一套 platt / 分位数 / Brier：
+ *   · 月数不足 k，或该模式样本 < minSamples → 标 insufficient，并沿用上一版参数
+ *     （不静默丢掉，也不假装是新拟合）；
+ *   · 满足条件才真正重估。
+ * 这样能直观看出"只覆盖 3 个月 vs 攒够 12 个月"参数是否漂移，为长期上规模做背书。
+ *
+ * @param {Map<string, Array>} rowsByMode  各模式的带标签记录
+ * @param {string[]} monthList   YYYY-MM 列表（不用排序，函数内会排）
+ * @param {{prevPlatt?:object, minSamples?:number, sizes?:number[]}} [opts]
+ */
+export function computeMonthBuckets(rowsByMode, monthList, opts = {}) {
+  const { prevPlatt = null, minSamples = MIN_SAMPLES, sizes = MONTH_BUCKETS } = opts;
+  const months = [...new Set(monthList)].sort();
+  const result = {};
+
+  for (const k of sizes) {
+    const window = months.slice(-k);
+    const enough = months.length >= k;
+    const bucket = { required: k, monthsAvailable: months.length, months: window, modes: {} };
+
+    for (const mode of ['cloudsea', 'sunrise', 'stars']) {
+      const all = rowsByMode.get(mode) || [];
+      const set = new Set(window);
+      const rows = all.filter((r) => set.has(String(r.date).slice(0, 7)));
+      const carried = prevPlatt?.[mode] ?? null;
+
+      if (!enough) {
+        bucket.modes[mode] = {
+          insufficient: true,
+          reason: `仅 ${months.length} 个月 < ${k}`,
+          n: rows.length,
+          platt: carried,
+          reusedPrevious: !!carried
+        };
+        continue;
+      }
+      if (rows.length < minSamples) {
+        bucket.modes[mode] = {
+          insufficient: true,
+          reason: `样本 ${rows.length} < ${minSamples}`,
+          n: rows.length,
+          platt: carried,
+          reusedPrevious: !!carried
+        };
+        continue;
+      }
+
+      const best = fit(rows);
+      bucket.modes[mode] = {
+        insufficient: false,
+        n: rows.length,
+        platt: { a: best.a, b: best.b },
+        brierBefore: brier(rows, 1, 0),
+        brierAfter: best.brier,
+        auc: auc(rows),
+        gradeQuantiles: gradeQuantiles(rows, best.a, best.b)
+      };
+    }
+    result[k] = bucket;
+  }
+  return result;
 }
 
 async function main() {
@@ -257,6 +327,20 @@ async function main() {
   log('分级阈值（= 校准后分布的分位数，需手工同步到 chase.js 的 GRADE_THRESHOLDS）：');
   log(JSON.stringify(quantiles, null, 2));
 
+  // 分桶校准：看"覆盖 3 / 6 / 12 个月"时参数是否稳定，为长期背书
+  const buckets = computeMonthBuckets(rowsByMode, monthList, {
+    prevPlatt: prevCalibration?.platt ?? null
+  });
+  log('\n分桶校准（最近 N 个月）：');
+  for (const k of MONTH_BUCKETS) {
+    const b = buckets[k];
+    const parts = ['cloudsea', 'sunrise', 'stars'].map((m) => {
+      const x = b.modes[m];
+      return x?.insufficient ? `${m}=不足` : `${m}=a${x.platt.a}/b${x.platt.b}`;
+    });
+    log(`  ${k} 月：覆盖 ${b.monthsAvailable} 个月 → ${parts.join('、')}`);
+  }
+
   if (!enoughMonths && !force) {
     log(
       `\n未写入：仅覆盖 ${monthList.length} 个月（要求 ≥ ${MIN_MONTHS}）。` +
@@ -282,6 +366,8 @@ async function main() {
       platt,
       gradeQuantiles: quantiles,
       detail,
+      /** 按覆盖月数（最近 3 / 6 / 12 个月）分桶校准，观察参数随样本厚度的稳定性 */
+      buckets,
       /** 规则口径升级后样本被剔除、沿用上一版参数的模式；待重新对账后重估 */
       staleModes,
       /** 这些维度无法用再分析验证，不能当作"已验证"来宣传 */
@@ -295,7 +381,13 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error('校准分析失败：', err);
-  process.exit(1);
-});
+// 仅在直接运行时执行；被单测 import 时不跑（避免读盘 + 网格拟合拖慢测试）
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+) {
+  main().catch((err) => {
+    console.error('校准分析失败：', err);
+    process.exit(1);
+  });
+}

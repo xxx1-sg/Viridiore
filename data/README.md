@@ -52,6 +52,16 @@ data/
 3. **逆温这一维没验**。Open-Meteo 的 ERA5 归档不提供 850 / 925 hPa 温度
    （实测全部 `null`，单位字段是 `undefined`），所以记录里标 `degraded: ["inv"]`。
    云量分层、地面温湿、降水、风是可验的——而它们正是云海判据的主体。
+   逆温另用历史预报归档（ECMWF IFS 0.25°）做**交叉核验**，写进 `verified/*.json`
+   的 `invTruth` 与顶层 `inversionCrossCheck`；但那是数值同化场、非实测探空，
+   只作旁证，**不改变** `degraded: ["inv"]` 口径（`--no-inv-truth` 可关闭该取数）。
+
+## 背书与分桶
+
+`ledger.json` 除 Brier / 命中率外，还带 95% 置信区间（`brierCI` / `hitRateCI`）、
+覆盖月份（`monthsCovered`）、逆温验证状态（`inversion`），README 记分牌据此展示区间，
+避免把点估计当成铁数。`calibration.json` 另带按最近 3 / 6 / 12 个月分桶的 `buckets`，
+用来看"样本越厚、参数是否越稳"；月数或样本不足的桶标 `insufficient` 并沿用上一版参数。
 
 ## 本地怎么跑
 

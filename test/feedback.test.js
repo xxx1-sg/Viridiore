@@ -28,10 +28,14 @@ test('toAnonymousSample：白名单字段，丢弃坐标/设备/自由文本', (
     note: 'private',
     device: 'iPhone'
   });
-  assert.deepEqual(Object.keys(s).sort(), ['date', 'mode', 'mountainId', 'observed', 'predicted', 'source', 'ts'].sort());
+  assert.deepEqual(
+    Object.keys(s).sort(),
+    ['date', 'hasPhoto', 'mode', 'mountainId', 'observed', 'predicted', 'source', 'ts'].sort()
+  );
   assert.equal(s.predicted, 62);
   assert.equal(s.observed, 1);
   assert.equal(s.source, 'live');
+  assert.equal(s.hasPhoto, 0);
   assert.equal('lat' in s, false);
   assert.equal('note' in s, false);
 });

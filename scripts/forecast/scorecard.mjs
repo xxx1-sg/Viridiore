@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFile, writeFile } from 'node:fs/promises';
 import { LEDGER_JSON, ROOT, readJson, log } from './lib.mjs';
+import { bootstrapBrierCI } from './stats.mjs';
 
 export const SCORECARD_START = '<!-- SCORECARD:START -->';
 export const SCORECARD_END = '<!-- SCORECARD:END -->';
@@ -27,6 +28,11 @@ const modeName = { cloudsea: '云海', sunrise: '日出', stars: '星空' };
 /** 把 ledger 对象渲染成带标记的 Markdown 片段 */
 export function renderScorecard(ledger = {}) {
   const t = ledger.totals || {};
+  // Brier 置信区间：优先用台账已算好的；没有就用台账里的明细行现场 bootstrap。
+  let brierCI = ledger.brierCI;
+  if (!brierCI && Array.isArray(ledger.recent) && ledger.recent.length) {
+    brierCI = bootstrapBrierCI(ledger.recent);
+  }
   const L = [];
   L.push(SCORECARD_START);
   L.push('## 回测记分牌');
@@ -42,6 +48,24 @@ export function renderScorecard(ledger = {}) {
   L.push(`| 待对账 | ${t.pendingDays ?? 0} 天 |`);
   L.push(`| 命中率 | ${pct(ledger.hitRate)} |`);
   L.push(`| **Brier** | **${fixed(ledger.brier)}**（越低越好，0.25 = 永远说 50%） |`);
+  if (ledger.hitRateCI)
+    L.push(`| 命中率 95% CI | ${pct(ledger.hitRateCI.lo)} – ${pct(ledger.hitRateCI.hi)}（Wilson） |`);
+  if (brierCI)
+    L.push(
+      `| Brier 95% CI | ${fixed(brierCI.lo)} – ${fixed(brierCI.hi)}（bootstrap ${brierCI.iters ?? '—'}×，n=${brierCI.n ?? '—'}） |`
+    );
+  const months = ledger.monthsCovered || ledger.calibrationMeta?.monthsCovered;
+  if (Array.isArray(months) && months.length)
+    L.push(`| 覆盖月份 | ${months.length} 个（${months.join('、')}） |`);
+  if (ledger.inversion) {
+    const inv = ledger.inversion;
+    const cross = inv.crossCheck;
+    let txt;
+    if (inv.reanalysisValidated) txt = '已验证（再分析气压层）';
+    else if (cross && cross.available) txt = `未经再分析验证；有模式归档交叉核验（${cross.available}/${cross.total}）`;
+    else txt = '未经再分析验证（ERA5 缺气压层）';
+    L.push(`| 逆温验证 | ${txt} |`);
+  }
   if (ledger.asOf) L.push(`| 对账截至 | ${ledger.asOf} |`);
   L.push('');
 
