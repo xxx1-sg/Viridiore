@@ -1,0 +1,5410 @@
+{
+  "schema": 1,
+  "kind": "verified",
+  "date": "2026-12-29",
+  "verifiedAt": "2026-12-30T07:02:54.943Z",
+  "basis": "reanalysis",
+  "provider": "archive-api.open-meteo.com (ERA5)",
+  "ruleVersion": 3,
+  "verifiedScope": [
+    "cloud_layers",
+    "surface_temp_humidity",
+    "precipitation",
+    "wind"
+  ],
+  "unverifiedScope": [
+    "pressure_level_temperature"
+  ],
+  "inversionCrossCheck": {
+    "source": "ecmwf_ifs025_archive",
+    "available": 84,
+    "total": 84,
+    "note": "逆温用 ECMWF IFS 0.25° 历史预报归档交叉核验（数值模式同化场、非实测探空）；ERA5 主判定仍把逆温标 degraded，不进主链"
+  },
+  "prev": "eecbd2b2f7ff8216cbaed4c1567954bb8a391332a6d0802ee09b50fe9138117d",
+  "prevFile": "2026-12-28.json",
+  "summary": {
+    "entries": 84,
+    "observed": 0,
+    "hitRate": 0,
+    "missing": 168
+  },
+  "entries": [
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 47%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 47%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 23%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 10.8,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.759,
+        "lapse": -0.33,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 23,
+        "cloud": 47,
+        "cloudMid": 33,
+        "cloudHigh": 17,
+        "t2m": 10.9,
+        "td2m": 7.7,
+        "cloudBase": 460,
+        "cloudTop": 850,
+        "margin": 93,
+        "precip": 0,
+        "windMs": 2.5,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 46%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 46%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 9%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.513,
+        "lapse": 1.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 9,
+        "cloud": 46,
+        "cloudMid": 34,
+        "cloudHigh": 14,
+        "t2m": 16.5,
+        "td2m": 13.3,
+        "cloudBase": 439,
+        "cloudTop": 764,
+        "margin": 105,
+        "precip": 0,
+        "windMs": 9.9,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.3,
+        "t925": 13.9,
+        "z925": 841,
+        "t850": 10.7,
+        "z850": 1551,
+        "index": 0.631,
+        "lapse": 0.82,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 14,
+        "td2m": 11.6,
+        "cloudBase": 351,
+        "cloudTop": 700,
+        "margin": -110,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 43%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 43%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 13%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.6,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.559,
+        "lapse": 1.46,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 13,
+        "cloud": 43,
+        "cloudMid": 30,
+        "cloudHigh": 15,
+        "t2m": 14.9,
+        "td2m": 12.5,
+        "cloudBase": 337,
+        "cloudTop": 683,
+        "margin": 24,
+        "precip": 0,
+        "windMs": 4.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.402,
+        "lapse": 2.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 13.9,
+        "cloudBase": 291,
+        "cloudTop": 640,
+        "margin": 113,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.45,
+        "lapse": 2.45,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 593,
+        "cloudTop": 1057,
+        "margin": -627,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 70%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 70%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 10.2,
+        "z850": 1550,
+        "index": 0.358,
+        "lapse": 3.27,
+        "label": "偏稳定",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 70,
+        "cloud": 85,
+        "cloudMid": 68,
+        "cloudHigh": 24,
+        "t2m": 16.1,
+        "td2m": 11.1,
+        "cloudBase": 655,
+        "cloudTop": 1266,
+        "margin": -890,
+        "precip": 0,
+        "windMs": 5.4,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.5,
+        "z850": 1551,
+        "index": 0.432,
+        "lapse": 2.62,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.1,
+        "td2m": 10.6,
+        "cloudBase": 636,
+        "cloudTop": 1101,
+        "margin": -514,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 35%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 35%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.41,
+        "lapse": 2.81,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 35,
+        "cloud": 67,
+        "cloudMid": 50,
+        "cloudHigh": 23,
+        "t2m": 16.4,
+        "td2m": 11.5,
+        "cloudBase": 626,
+        "cloudTop": 1072,
+        "margin": -736,
+        "precip": 0,
+        "windMs": 5.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 65%；低云 55%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 65%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 55%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.1,
+        "z850": 1549,
+        "index": 0.407,
+        "lapse": 2.84,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 55,
+        "cloud": 65,
+        "cloudMid": 52,
+        "cloudHigh": 9,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 693,
+        "cloudTop": 1236,
+        "margin": 60,
+        "precip": 0,
+        "windMs": 2.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 85%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 85%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 12.4,
+        "t925": 13.9,
+        "z925": 838,
+        "t850": 9.4,
+        "z850": 1546,
+        "index": 1,
+        "lapse": -4.08,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 85,
+        "cloud": 85,
+        "cloudMid": 5,
+        "cloudHigh": 7,
+        "t2m": 14.2,
+        "td2m": 8.4,
+        "cloudBase": 1084,
+        "cloudTop": 1765,
+        "margin": -537,
+        "precip": 0,
+        "windMs": 3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-23",
+      "leadDays": 6,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.11",
+      "observed": 0,
+      "verdict": "未成立（总云量 57%；低云 31%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 57%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 31%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.428,
+        "lapse": 2.65,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 31,
+        "cloud": 57,
+        "cloudMid": 41,
+        "cloudHigh": 19,
+        "t2m": 15.9,
+        "td2m": 12.3,
+        "cloudBase": 471,
+        "cloudTop": 902,
+        "margin": -457,
+        "precip": 0,
+        "windMs": 3.7,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 47%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 47%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 23%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 10.8,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.759,
+        "lapse": -0.33,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 23,
+        "cloud": 47,
+        "cloudMid": 33,
+        "cloudHigh": 17,
+        "t2m": 10.9,
+        "td2m": 7.7,
+        "cloudBase": 460,
+        "cloudTop": 850,
+        "margin": 93,
+        "precip": 0,
+        "windMs": 2.5,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 46%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 46%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 9%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.513,
+        "lapse": 1.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 9,
+        "cloud": 46,
+        "cloudMid": 34,
+        "cloudHigh": 14,
+        "t2m": 16.5,
+        "td2m": 13.3,
+        "cloudBase": 439,
+        "cloudTop": 764,
+        "margin": 105,
+        "precip": 0,
+        "windMs": 9.9,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.3,
+        "t925": 13.9,
+        "z925": 841,
+        "t850": 10.7,
+        "z850": 1551,
+        "index": 0.631,
+        "lapse": 0.82,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 14,
+        "td2m": 11.6,
+        "cloudBase": 351,
+        "cloudTop": 700,
+        "margin": -110,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 43%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 43%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 13%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.6,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.559,
+        "lapse": 1.46,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 13,
+        "cloud": 43,
+        "cloudMid": 30,
+        "cloudHigh": 15,
+        "t2m": 14.9,
+        "td2m": 12.5,
+        "cloudBase": 337,
+        "cloudTop": 683,
+        "margin": 24,
+        "precip": 0,
+        "windMs": 4.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.402,
+        "lapse": 2.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 13.9,
+        "cloudBase": 291,
+        "cloudTop": 640,
+        "margin": 113,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.45,
+        "lapse": 2.45,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 593,
+        "cloudTop": 1057,
+        "margin": -627,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 70%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 70%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 10.2,
+        "z850": 1550,
+        "index": 0.358,
+        "lapse": 3.27,
+        "label": "偏稳定",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 70,
+        "cloud": 85,
+        "cloudMid": 68,
+        "cloudHigh": 24,
+        "t2m": 16.1,
+        "td2m": 11.1,
+        "cloudBase": 655,
+        "cloudTop": 1266,
+        "margin": -890,
+        "precip": 0,
+        "windMs": 5.4,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.5,
+        "z850": 1551,
+        "index": 0.432,
+        "lapse": 2.62,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.1,
+        "td2m": 10.6,
+        "cloudBase": 636,
+        "cloudTop": 1101,
+        "margin": -514,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 35%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 35%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.41,
+        "lapse": 2.81,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 35,
+        "cloud": 67,
+        "cloudMid": 50,
+        "cloudHigh": 23,
+        "t2m": 16.4,
+        "td2m": 11.5,
+        "cloudBase": 626,
+        "cloudTop": 1072,
+        "margin": -736,
+        "precip": 0,
+        "windMs": 5.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 65%；低云 55%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 65%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 55%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.1,
+        "z850": 1549,
+        "index": 0.407,
+        "lapse": 2.84,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 55,
+        "cloud": 65,
+        "cloudMid": 52,
+        "cloudHigh": 9,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 693,
+        "cloudTop": 1236,
+        "margin": 60,
+        "precip": 0,
+        "windMs": 2.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 85%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 85%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 12.4,
+        "t925": 13.9,
+        "z925": 838,
+        "t850": 9.4,
+        "z850": 1546,
+        "index": 1,
+        "lapse": -4.08,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 85,
+        "cloud": 85,
+        "cloudMid": 5,
+        "cloudHigh": 7,
+        "t2m": 14.2,
+        "td2m": 8.4,
+        "cloudBase": 1084,
+        "cloudTop": 1765,
+        "margin": -537,
+        "precip": 0,
+        "windMs": 3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-24",
+      "leadDays": 5,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 57%；低云 31%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 57%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 31%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.428,
+        "lapse": 2.65,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 31,
+        "cloud": 57,
+        "cloudMid": 41,
+        "cloudHigh": 19,
+        "t2m": 15.9,
+        "td2m": 12.3,
+        "cloudBase": 471,
+        "cloudTop": 902,
+        "margin": -457,
+        "precip": 0,
+        "windMs": 3.7,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 47%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 47%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 23%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 10.8,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.759,
+        "lapse": -0.33,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 23,
+        "cloud": 47,
+        "cloudMid": 33,
+        "cloudHigh": 17,
+        "t2m": 10.9,
+        "td2m": 7.7,
+        "cloudBase": 460,
+        "cloudTop": 850,
+        "margin": 93,
+        "precip": 0,
+        "windMs": 2.5,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 46%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 46%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 9%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.513,
+        "lapse": 1.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 9,
+        "cloud": 46,
+        "cloudMid": 34,
+        "cloudHigh": 14,
+        "t2m": 16.5,
+        "td2m": 13.3,
+        "cloudBase": 439,
+        "cloudTop": 764,
+        "margin": 105,
+        "precip": 0,
+        "windMs": 9.9,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.3,
+        "t925": 13.9,
+        "z925": 841,
+        "t850": 10.7,
+        "z850": 1551,
+        "index": 0.631,
+        "lapse": 0.82,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 14,
+        "td2m": 11.6,
+        "cloudBase": 351,
+        "cloudTop": 700,
+        "margin": -110,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 43%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 43%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 13%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.6,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.559,
+        "lapse": 1.46,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 13,
+        "cloud": 43,
+        "cloudMid": 30,
+        "cloudHigh": 15,
+        "t2m": 14.9,
+        "td2m": 12.5,
+        "cloudBase": 337,
+        "cloudTop": 683,
+        "margin": 24,
+        "precip": 0,
+        "windMs": 4.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.402,
+        "lapse": 2.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 13.9,
+        "cloudBase": 291,
+        "cloudTop": 640,
+        "margin": 113,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.45,
+        "lapse": 2.45,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 593,
+        "cloudTop": 1057,
+        "margin": -627,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 70%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 70%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 10.2,
+        "z850": 1550,
+        "index": 0.358,
+        "lapse": 3.27,
+        "label": "偏稳定",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 70,
+        "cloud": 85,
+        "cloudMid": 68,
+        "cloudHigh": 24,
+        "t2m": 16.1,
+        "td2m": 11.1,
+        "cloudBase": 655,
+        "cloudTop": 1266,
+        "margin": -890,
+        "precip": 0,
+        "windMs": 5.4,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.5,
+        "z850": 1551,
+        "index": 0.432,
+        "lapse": 2.62,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.1,
+        "td2m": 10.6,
+        "cloudBase": 636,
+        "cloudTop": 1101,
+        "margin": -514,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 35%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 35%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.41,
+        "lapse": 2.81,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 35,
+        "cloud": 67,
+        "cloudMid": 50,
+        "cloudHigh": 23,
+        "t2m": 16.4,
+        "td2m": 11.5,
+        "cloudBase": 626,
+        "cloudTop": 1072,
+        "margin": -736,
+        "precip": 0,
+        "windMs": 5.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 65%；低云 55%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 65%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 55%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.1,
+        "z850": 1549,
+        "index": 0.407,
+        "lapse": 2.84,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 55,
+        "cloud": 65,
+        "cloudMid": 52,
+        "cloudHigh": 9,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 693,
+        "cloudTop": 1236,
+        "margin": 60,
+        "precip": 0,
+        "windMs": 2.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 85%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 85%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 12.4,
+        "t925": 13.9,
+        "z925": 838,
+        "t850": 9.4,
+        "z850": 1546,
+        "index": 1,
+        "lapse": -4.08,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 85,
+        "cloud": 85,
+        "cloudMid": 5,
+        "cloudHigh": 7,
+        "t2m": 14.2,
+        "td2m": 8.4,
+        "cloudBase": 1084,
+        "cloudTop": 1765,
+        "margin": -537,
+        "precip": 0,
+        "windMs": 3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-25",
+      "leadDays": 4,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 57%；低云 31%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 57%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 31%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.428,
+        "lapse": 2.65,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 31,
+        "cloud": 57,
+        "cloudMid": 41,
+        "cloudHigh": 19,
+        "t2m": 15.9,
+        "td2m": 12.3,
+        "cloudBase": 471,
+        "cloudTop": 902,
+        "margin": -457,
+        "precip": 0,
+        "windMs": 3.7,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 47%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 47%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 23%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 10.8,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.759,
+        "lapse": -0.33,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 23,
+        "cloud": 47,
+        "cloudMid": 33,
+        "cloudHigh": 17,
+        "t2m": 10.9,
+        "td2m": 7.7,
+        "cloudBase": 460,
+        "cloudTop": 850,
+        "margin": 93,
+        "precip": 0,
+        "windMs": 2.5,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 46%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 46%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 9%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.513,
+        "lapse": 1.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 9,
+        "cloud": 46,
+        "cloudMid": 34,
+        "cloudHigh": 14,
+        "t2m": 16.5,
+        "td2m": 13.3,
+        "cloudBase": 439,
+        "cloudTop": 764,
+        "margin": 105,
+        "precip": 0,
+        "windMs": 9.9,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.3,
+        "t925": 13.9,
+        "z925": 841,
+        "t850": 10.7,
+        "z850": 1551,
+        "index": 0.631,
+        "lapse": 0.82,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 14,
+        "td2m": 11.6,
+        "cloudBase": 351,
+        "cloudTop": 700,
+        "margin": -110,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 43%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 43%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 13%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.6,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.559,
+        "lapse": 1.46,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 13,
+        "cloud": 43,
+        "cloudMid": 30,
+        "cloudHigh": 15,
+        "t2m": 14.9,
+        "td2m": 12.5,
+        "cloudBase": 337,
+        "cloudTop": 683,
+        "margin": 24,
+        "precip": 0,
+        "windMs": 4.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.402,
+        "lapse": 2.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 13.9,
+        "cloudBase": 291,
+        "cloudTop": 640,
+        "margin": 113,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.45,
+        "lapse": 2.45,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 593,
+        "cloudTop": 1057,
+        "margin": -627,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 70%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 70%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 10.2,
+        "z850": 1550,
+        "index": 0.358,
+        "lapse": 3.27,
+        "label": "偏稳定",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 70,
+        "cloud": 85,
+        "cloudMid": 68,
+        "cloudHigh": 24,
+        "t2m": 16.1,
+        "td2m": 11.1,
+        "cloudBase": 655,
+        "cloudTop": 1266,
+        "margin": -890,
+        "precip": 0,
+        "windMs": 5.4,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.5,
+        "z850": 1551,
+        "index": 0.432,
+        "lapse": 2.62,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.1,
+        "td2m": 10.6,
+        "cloudBase": 636,
+        "cloudTop": 1101,
+        "margin": -514,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 35%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 35%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.41,
+        "lapse": 2.81,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 35,
+        "cloud": 67,
+        "cloudMid": 50,
+        "cloudHigh": 23,
+        "t2m": 16.4,
+        "td2m": 11.5,
+        "cloudBase": 626,
+        "cloudTop": 1072,
+        "margin": -736,
+        "precip": 0,
+        "windMs": 5.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 65%；低云 55%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 65%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 55%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.1,
+        "z850": 1549,
+        "index": 0.407,
+        "lapse": 2.84,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 55,
+        "cloud": 65,
+        "cloudMid": 52,
+        "cloudHigh": 9,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 693,
+        "cloudTop": 1236,
+        "margin": 60,
+        "precip": 0,
+        "windMs": 2.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 85%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 85%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 12.4,
+        "t925": 13.9,
+        "z925": 838,
+        "t850": 9.4,
+        "z850": 1546,
+        "index": 1,
+        "lapse": -4.08,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 85,
+        "cloud": 85,
+        "cloudMid": 5,
+        "cloudHigh": 7,
+        "t2m": 14.2,
+        "td2m": 8.4,
+        "cloudBase": 1084,
+        "cloudTop": 1765,
+        "margin": -537,
+        "precip": 0,
+        "windMs": 3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-26",
+      "leadDays": 3,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 57%；低云 31%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 57%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 31%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.428,
+        "lapse": 2.65,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 31,
+        "cloud": 57,
+        "cloudMid": 41,
+        "cloudHigh": 19,
+        "t2m": 15.9,
+        "td2m": 12.3,
+        "cloudBase": 471,
+        "cloudTop": 902,
+        "margin": -457,
+        "precip": 0,
+        "windMs": 3.7,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 47%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 47%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 23%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 10.8,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.759,
+        "lapse": -0.33,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 23,
+        "cloud": 47,
+        "cloudMid": 33,
+        "cloudHigh": 17,
+        "t2m": 10.9,
+        "td2m": 7.7,
+        "cloudBase": 460,
+        "cloudTop": 850,
+        "margin": 93,
+        "precip": 0,
+        "windMs": 2.5,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 46%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 46%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 9%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.513,
+        "lapse": 1.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 9,
+        "cloud": 46,
+        "cloudMid": 34,
+        "cloudHigh": 14,
+        "t2m": 16.5,
+        "td2m": 13.3,
+        "cloudBase": 439,
+        "cloudTop": 764,
+        "margin": 105,
+        "precip": 0,
+        "windMs": 9.9,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.3,
+        "t925": 13.9,
+        "z925": 841,
+        "t850": 10.7,
+        "z850": 1551,
+        "index": 0.631,
+        "lapse": 0.82,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 14,
+        "td2m": 11.6,
+        "cloudBase": 351,
+        "cloudTop": 700,
+        "margin": -110,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 43%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 43%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 13%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.6,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.559,
+        "lapse": 1.46,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 13,
+        "cloud": 43,
+        "cloudMid": 30,
+        "cloudHigh": 15,
+        "t2m": 14.9,
+        "td2m": 12.5,
+        "cloudBase": 337,
+        "cloudTop": 683,
+        "margin": 24,
+        "precip": 0,
+        "windMs": 4.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.402,
+        "lapse": 2.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 13.9,
+        "cloudBase": 291,
+        "cloudTop": 640,
+        "margin": 113,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.45,
+        "lapse": 2.45,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 593,
+        "cloudTop": 1057,
+        "margin": -627,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 70%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 70%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 10.2,
+        "z850": 1550,
+        "index": 0.358,
+        "lapse": 3.27,
+        "label": "偏稳定",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 70,
+        "cloud": 85,
+        "cloudMid": 68,
+        "cloudHigh": 24,
+        "t2m": 16.1,
+        "td2m": 11.1,
+        "cloudBase": 655,
+        "cloudTop": 1266,
+        "margin": -890,
+        "precip": 0,
+        "windMs": 5.4,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.5,
+        "z850": 1551,
+        "index": 0.432,
+        "lapse": 2.62,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.1,
+        "td2m": 10.6,
+        "cloudBase": 636,
+        "cloudTop": 1101,
+        "margin": -514,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 35%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 35%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.41,
+        "lapse": 2.81,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 35,
+        "cloud": 67,
+        "cloudMid": 50,
+        "cloudHigh": 23,
+        "t2m": 16.4,
+        "td2m": 11.5,
+        "cloudBase": 626,
+        "cloudTop": 1072,
+        "margin": -736,
+        "precip": 0,
+        "windMs": 5.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 65%；低云 55%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 65%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 55%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.1,
+        "z850": 1549,
+        "index": 0.407,
+        "lapse": 2.84,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 55,
+        "cloud": 65,
+        "cloudMid": 52,
+        "cloudHigh": 9,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 693,
+        "cloudTop": 1236,
+        "margin": 60,
+        "precip": 0,
+        "windMs": 2.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 85%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 85%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 12.4,
+        "t925": 13.9,
+        "z925": 838,
+        "t850": 9.4,
+        "z850": 1546,
+        "index": 1,
+        "lapse": -4.08,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 85,
+        "cloud": 85,
+        "cloudMid": 5,
+        "cloudHigh": 7,
+        "t2m": 14.2,
+        "td2m": 8.4,
+        "cloudBase": 1084,
+        "cloudTop": 1765,
+        "margin": -537,
+        "precip": 0,
+        "windMs": 3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-27",
+      "leadDays": 2,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 57%；低云 31%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 57%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 31%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.428,
+        "lapse": 2.65,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 31,
+        "cloud": 57,
+        "cloudMid": 41,
+        "cloudHigh": 19,
+        "t2m": 15.9,
+        "td2m": 12.3,
+        "cloudBase": 471,
+        "cloudTop": 902,
+        "margin": -457,
+        "precip": 0,
+        "windMs": 3.7,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 47%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 47%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 23%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 10.8,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.759,
+        "lapse": -0.33,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 23,
+        "cloud": 47,
+        "cloudMid": 33,
+        "cloudHigh": 17,
+        "t2m": 10.9,
+        "td2m": 7.7,
+        "cloudBase": 460,
+        "cloudTop": 850,
+        "margin": 93,
+        "precip": 0,
+        "windMs": 2.5,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 46%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 46%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 9%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.513,
+        "lapse": 1.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 9,
+        "cloud": 46,
+        "cloudMid": 34,
+        "cloudHigh": 14,
+        "t2m": 16.5,
+        "td2m": 13.3,
+        "cloudBase": 439,
+        "cloudTop": 764,
+        "margin": 105,
+        "precip": 0,
+        "windMs": 9.9,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.3,
+        "t925": 13.9,
+        "z925": 841,
+        "t850": 10.7,
+        "z850": 1551,
+        "index": 0.631,
+        "lapse": 0.82,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 14,
+        "td2m": 11.6,
+        "cloudBase": 351,
+        "cloudTop": 700,
+        "margin": -110,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 43%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 43%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 13%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.6,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.559,
+        "lapse": 1.46,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 13,
+        "cloud": 43,
+        "cloudMid": 30,
+        "cloudHigh": 15,
+        "t2m": 14.9,
+        "td2m": 12.5,
+        "cloudBase": 337,
+        "cloudTop": 683,
+        "margin": 24,
+        "precip": 0,
+        "windMs": 4.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.402,
+        "lapse": 2.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 13.9,
+        "cloudBase": 291,
+        "cloudTop": 640,
+        "margin": 113,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.45,
+        "lapse": 2.45,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 593,
+        "cloudTop": 1057,
+        "margin": -627,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 70%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 70%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 10.2,
+        "z850": 1550,
+        "index": 0.358,
+        "lapse": 3.27,
+        "label": "偏稳定",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 70,
+        "cloud": 85,
+        "cloudMid": 68,
+        "cloudHigh": 24,
+        "t2m": 16.1,
+        "td2m": 11.1,
+        "cloudBase": 655,
+        "cloudTop": 1266,
+        "margin": -890,
+        "precip": 0,
+        "windMs": 5.4,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.5,
+        "z850": 1551,
+        "index": 0.432,
+        "lapse": 2.62,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.1,
+        "td2m": 10.6,
+        "cloudBase": 636,
+        "cloudTop": 1101,
+        "margin": -514,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 35%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 35%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.41,
+        "lapse": 2.81,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 35,
+        "cloud": 67,
+        "cloudMid": 50,
+        "cloudHigh": 23,
+        "t2m": 16.4,
+        "td2m": 11.5,
+        "cloudBase": 626,
+        "cloudTop": 1072,
+        "margin": -736,
+        "precip": 0,
+        "windMs": 5.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 65%；低云 55%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 65%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 55%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.1,
+        "z850": 1549,
+        "index": 0.407,
+        "lapse": 2.84,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 55,
+        "cloud": 65,
+        "cloudMid": 52,
+        "cloudHigh": 9,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 693,
+        "cloudTop": 1236,
+        "margin": 60,
+        "precip": 0,
+        "windMs": 2.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 85%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 85%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 12.4,
+        "t925": 13.9,
+        "z925": 838,
+        "t850": 9.4,
+        "z850": 1546,
+        "index": 1,
+        "lapse": -4.08,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 85,
+        "cloud": 85,
+        "cloudMid": 5,
+        "cloudHigh": 7,
+        "t2m": 14.2,
+        "td2m": 8.4,
+        "cloudBase": 1084,
+        "cloudTop": 1765,
+        "margin": -537,
+        "precip": 0,
+        "windMs": 3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-28",
+      "leadDays": 1,
+      "probability": 2,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 57%；低云 31%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 57%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 31%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.428,
+        "lapse": 2.65,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 31,
+        "cloud": 57,
+        "cloudMid": 41,
+        "cloudHigh": 19,
+        "t2m": 15.9,
+        "td2m": 12.3,
+        "cloudBase": 471,
+        "cloudTop": 902,
+        "margin": -457,
+        "precip": 0,
+        "windMs": 3.7,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "wutong",
+      "mountain": "梧桐山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 5,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 47%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 47%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 23%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 10.8,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.759,
+        "lapse": -0.33,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 23,
+        "cloud": 47,
+        "cloudMid": 33,
+        "cloudHigh": 17,
+        "t2m": 10.9,
+        "td2m": 7.7,
+        "cloudBase": 460,
+        "cloudTop": 850,
+        "margin": 93,
+        "precip": 0,
+        "windMs": 2.5,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "qiniang",
+      "mountain": "七娘山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 17,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 46%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 46%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 9%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.513,
+        "lapse": 1.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 9,
+        "cloud": 46,
+        "cloudMid": 34,
+        "cloudHigh": 14,
+        "t2m": 16.5,
+        "td2m": 13.3,
+        "cloudBase": 439,
+        "cloudTop": 764,
+        "margin": 105,
+        "precip": 0,
+        "windMs": 9.9,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "maluan",
+      "mountain": "马峦山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 3,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.3,
+        "t925": 13.9,
+        "z925": 841,
+        "t850": 10.7,
+        "z850": 1551,
+        "index": 0.631,
+        "lapse": 0.82,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 14,
+        "td2m": 11.6,
+        "cloudBase": 351,
+        "cloudTop": 700,
+        "margin": -110,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "paiya",
+      "mountain": "排牙山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 16,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 43%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 43%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 13%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 14.6,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1551,
+        "index": 0.559,
+        "lapse": 1.46,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 13,
+        "cloud": 43,
+        "cloudMid": 30,
+        "cloudHigh": 15,
+        "t2m": 14.9,
+        "td2m": 12.5,
+        "cloudBase": 337,
+        "cloudTop": 683,
+        "margin": 24,
+        "precip": 0,
+        "windMs": 4.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "meishajian",
+      "mountain": "梅沙尖",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 3,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 41%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 41%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": true,
+          "text": "低云 14%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 11,
+        "z850": 1552,
+        "index": 0.402,
+        "lapse": 2.88,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 14,
+        "cloud": 41,
+        "cloudMid": 30,
+        "cloudHigh": 14,
+        "t2m": 16.3,
+        "td2m": 13.9,
+        "cloudBase": 291,
+        "cloudTop": 640,
+        "margin": 113,
+        "precip": 0,
+        "windMs": 1.8,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "tanglang",
+      "mountain": "塘朗山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 12,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.45,
+        "lapse": 2.45,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 593,
+        "cloudTop": 1057,
+        "margin": -627,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "fenghuang",
+      "mountain": "凤凰山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 14,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 70%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 70%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 13.6,
+        "z925": 841,
+        "t850": 10.2,
+        "z850": 1550,
+        "index": 0.358,
+        "lapse": 3.27,
+        "label": "偏稳定",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 70,
+        "cloud": 85,
+        "cloudMid": 68,
+        "cloudHigh": 24,
+        "t2m": 16.1,
+        "td2m": 11.1,
+        "cloudBase": 655,
+        "cloudTop": 1266,
+        "margin": -890,
+        "precip": 0,
+        "windMs": 5.4,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yangtaishan",
+      "mountain": "阳台山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 12,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 39%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 39%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 15.8,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.5,
+        "z850": 1551,
+        "index": 0.432,
+        "lapse": 2.62,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 39,
+        "cloud": 67,
+        "cloudMid": 53,
+        "cloudHigh": 21,
+        "t2m": 15.1,
+        "td2m": 10.6,
+        "cloudBase": 636,
+        "cloudTop": 1101,
+        "margin": -514,
+        "precip": 0,
+        "windMs": 4.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "dananshan",
+      "mountain": "大南山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 18,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 67%；低云 35%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 67%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 35%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.3,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.41,
+        "lapse": 2.81,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 35,
+        "cloud": 67,
+        "cloudMid": 50,
+        "cloudHigh": 23,
+        "t2m": 16.4,
+        "td2m": 11.5,
+        "cloudBase": 626,
+        "cloudTop": 1072,
+        "margin": -736,
+        "precip": 0,
+        "windMs": 5.3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "luofu",
+      "mountain": "罗浮山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 15,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 65%；低云 55%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 65%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 55%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 840,
+        "t850": 10.1,
+        "z850": 1549,
+        "index": 0.407,
+        "lapse": 2.84,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 55,
+        "cloud": 65,
+        "cloudMid": 52,
+        "cloudHigh": 9,
+        "t2m": 15.6,
+        "td2m": 11,
+        "cloudBase": 693,
+        "cloudTop": 1236,
+        "margin": 60,
+        "precip": 0,
+        "windMs": 2.2,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "nankun",
+      "mountain": "南昆山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 30,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 85%；低云 85%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 85%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 85%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 12.4,
+        "t925": 13.9,
+        "z925": 838,
+        "t850": 9.4,
+        "z850": 1546,
+        "index": 1,
+        "lapse": -4.08,
+        "label": "逆温",
+        "absolute": true,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 85,
+        "cloud": 85,
+        "cloudMid": 5,
+        "cloudHigh": 7,
+        "t2m": 14.2,
+        "td2m": 8.4,
+        "cloudBase": 1084,
+        "cloudTop": 1765,
+        "margin": -537,
+        "precip": 0,
+        "windMs": 3,
+        "hours": 4
+      }
+    },
+    {
+      "mountainId": "yinhu",
+      "mountain": "银湖山",
+      "mode": "stars",
+      "date": "2026-12-29",
+      "predictedOn": "2026-12-29",
+      "leadDays": 0,
+      "probability": 8,
+      "baseRate": 42,
+      "modelVersion": "2.6.13",
+      "observed": 0,
+      "verdict": "未成立（总云量 57%；低云 31%）",
+      "basis": "reanalysis",
+      "ruleVersion": 3,
+      "checks": [
+        {
+          "key": "云量通透",
+          "ok": false,
+          "text": "总云量 57%"
+        },
+        {
+          "key": "低层无遮挡",
+          "ok": false,
+          "text": "低云 31%"
+        },
+        {
+          "key": "无降水",
+          "ok": true,
+          "text": "观测窗降水 0.0 mm"
+        }
+      ],
+      "degraded": [
+        "inv",
+        "rh850"
+      ],
+      "invTruth": {
+        "available": true,
+        "source": "ecmwf_ifs025_archive",
+        "t2m": 16.1,
+        "t925": 14,
+        "z925": 841,
+        "t850": 10.6,
+        "z850": 1552,
+        "index": 0.428,
+        "lapse": 2.65,
+        "label": "强逆温倾向",
+        "absolute": false,
+        "note": "数值模式同化场（ECMWF IFS 0.25°），非实测探空；仅作逆温交叉核验，不进 ERA5 主判定链"
+      },
+      "actual": {
+        "cloudLow": 31,
+        "cloud": 57,
+        "cloudMid": 41,
+        "cloudHigh": 19,
+        "t2m": 15.9,
+        "td2m": 12.3,
+        "cloudBase": 471,
+        "cloudTop": 902,
+        "margin": -457,
+        "precip": 0,
+        "windMs": 3.7,
+        "hours": 4
+      }
+    }
+  ]
+}
